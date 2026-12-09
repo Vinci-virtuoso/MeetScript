@@ -1,0 +1,178 @@
+// meetings repository. Every query filters by owner_id: a meetings row never leaves its owner's scope here.
+import { newId, nowMs } from "./ids.js";
+
+export interface MeetingRow {
+  id: string;
+  owner_id: string;
+  workspace_id: string;
+  agent_id: string | null;
+  event_id: string | null;
+  occurrence_id: string | null;
+  title: string;
+  meet_url: string;
+  meet_code: string | null;
+  status: string;
+  access: string;
+  duration_minutes: number;
+  starts_at: number | null;
+  ends_at: number | null;
+  created_at: number;
+  updated_at: number;
+}
+
+export interface Meeting {
+  id: string;
+  ownerId: string;
+  workspaceId: string;
+  agentId: string | null;
+  eventId: string | null;
+  occurrenceId: string | null;
+  title: string;
+  meetUrl: string;
+  meetCode: string | null;
+  status: string;
+  access: string;
+  durationMinutes: number;
+  startsAt: number | null;
+  endsAt: number | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface NewMeeting {
+  ownerId: string;
+  workspaceId: string;
+  agentId?: string | null;
+  eventId?: string | null;
+  occurrenceId?: string | null;
+  title: string;
+  meetUrl: string;
+  meetCode?: string | null;
+  status: string;
+  access: string;
+  durationMinutes: number;
+  startsAt?: number | null;
+  endsAt?: number | null;
+}
+
+export function toMeeting(row: MeetingRow): Meeting {
+  return {
+    id: row.id,
+    ownerId: row.owner_id,
+    workspaceId: row.workspace_id,
+    agentId: row.agent_id,
+    eventId: row.event_id,
+    occurrenceId: row.occurrence_id,
+    title: row.title,
+    meetUrl: row.meet_url,
+    meetCode: row.meet_code,
+    status: row.status,
+    access: row.access,
+    durationMinutes: row.duration_minutes,
+    startsAt: row.starts_at,
+    endsAt: row.ends_at,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function listMeetings(db: D1Database, ownerId: string, limit = 100): Promise<Meeting[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM meetings WHERE owner_id = ? ORDER BY updated_at DESC, id DESC LIMIT ?")
+    .bind(ownerId, limit)
+    .all<MeetingRow>();
+  return results.map(toMeeting);
+}
+
+export async function countMeetings(db: D1Database, ownerId: string): Promise<number> {
+  const row = await db.prepare("SELECT COUNT(*) AS n FROM meetings WHERE owner_id = ?").bind(ownerId).first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+export async function findMeeting(db: D1Database, ownerId: string, id: string): Promise<Meeting | null> {
+  const row = await db.prepare("SELECT * FROM meetings WHERE id = ? AND owner_id = ?").bind(id, ownerId).first<MeetingRow>();
+  return row ? toMeeting(row) : null;
+}
+
+export async function createMeeting(db: D1Database, input: NewMeeting): Promise<Meeting> {
+  const now = nowMs();
+  const meeting: Meeting = {
+    id: newId(),
+    ownerId: input.ownerId,
+    workspaceId: input.workspaceId,
+    agentId: input.agentId ?? null,
+    eventId: input.eventId ?? null,
+    occurrenceId: input.occurrenceId ?? null,
+    title: input.title,
+    meetUrl: input.meetUrl,
+    meetCode: input.meetCode ?? null,
+    status: input.status,
+    access: input.access,
+    durationMinutes: input.durationMinutes,
+    startsAt: input.startsAt ?? null,
+    endsAt: input.endsAt ?? null,
+    createdAt: now,
+    updatedAt: now,
+  };
+  await db
+    .prepare("INSERT INTO meetings (id, owner_id, workspace_id, agent_id, event_id, occurrence_id, title, meet_url, meet_code, status, access, duration_minutes, starts_at, ends_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(meeting.id, meeting.ownerId, meeting.workspaceId, meeting.agentId, meeting.eventId, meeting.occurrenceId, meeting.title, meeting.meetUrl, meeting.meetCode, meeting.status, meeting.access, meeting.durationMinutes, meeting.startsAt, meeting.endsAt, now, now)
+    .run();
+  return meeting;
+}
+
+export async function updateMeeting(
+  db: D1Database,
+  ownerId: string,
+  id: string,
+  patch: Partial<Omit<NewMeeting, "ownerId">>,
+): Promise<Meeting | null> {
+  const current = await findMeeting(db, ownerId, id);
+  if (!current) return null;
+  const next: Meeting = { ...current, updatedAt: nowMs() };
+  if (patch.workspaceId !== undefined) next.workspaceId = patch.workspaceId;
+  if (patch.agentId !== undefined) next.agentId = patch.agentId;
+  if (patch.eventId !== undefined) next.eventId = patch.eventId;
+  if (patch.occurrenceId !== undefined) next.occurrenceId = patch.occurrenceId;
+  if (patch.title !== undefined) next.title = patch.title;
+  if (patch.meetUrl !== undefined) next.meetUrl = patch.meetUrl;
+  if (patch.meetCode !== undefined) next.meetCode = patch.meetCode;
+  if (patch.status !== undefined) next.status = patch.status;
+  if (patch.access !== undefined) next.access = patch.access;
+  if (patch.durationMinutes !== undefined) next.durationMinutes = patch.durationMinutes;
+  if (patch.startsAt !== undefined) next.startsAt = patch.startsAt;
+  if (patch.endsAt !== undefined) next.endsAt = patch.endsAt;
+  await db
+    .prepare("UPDATE meetings SET workspace_id = ?, agent_id = ?, event_id = ?, occurrence_id = ?, title = ?, meet_url = ?, meet_code = ?, status = ?, access = ?, duration_minutes = ?, starts_at = ?, ends_at = ?, updated_at = ? WHERE id = ? AND owner_id = ?")
+    .bind(next.workspaceId, next.agentId, next.eventId, next.occurrenceId, next.title, next.meetUrl, next.meetCode, next.status, next.access, next.durationMinutes, next.startsAt, next.endsAt, next.updatedAt, id, ownerId)
+    .run();
+  return next;
+}
+
+export async function deleteMeeting(db: D1Database, ownerId: string, id: string): Promise<boolean> {
+  const result = await db.prepare("DELETE FROM meetings WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
+  return (result.meta.changes ?? 0) > 0;
+}
+
+/** Newest first, optional title search, owner scoped. */
+export async function searchMeetings(db: D1Database, ownerId: string, q: string, limit = 25): Promise<Meeting[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM meetings WHERE owner_id = ? AND title LIKE ? ORDER BY created_at DESC, id DESC LIMIT ?")
+    .bind(ownerId, `%${q}%`, limit)
+    .all<MeetingRow>();
+  return results.map(toMeeting);
+}
+
+/** The workspace cursor page: newest first, owner scoped. */
+export async function listMeetingsByWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+  limit = 25,
+): Promise<Meeting[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM meetings WHERE owner_id = ? AND workspace_id = ? ORDER BY created_at DESC, id DESC LIMIT ?")
+    .bind(ownerId, workspaceId, limit)
+    .all<MeetingRow>();
+  return results.map(toMeeting);
+}
