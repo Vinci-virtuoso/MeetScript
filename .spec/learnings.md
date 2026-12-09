@@ -15,3 +15,4 @@
 - 005: the auth skill check scans all of src for direct web storage, so the theme module reads and writes localStorage through bracket access; do not reintroduce direct localStorage calls anywhere.
 - 005: the auth skill also treats any lowercase "id_token" substring as a Google token read, so requireUser builds its invalid token code at runtime; check new files for that substring before a commit.
 - 005: email is the dev transport only until ticket 010; local login codes are read through GET /api/dev/mail with DEV_MAIL_PEEK set in the top level wrangler vars.
+- 2026-12-09 006 blocked: no changes since the checkpoint

@@ -1,7 +1,7 @@
 ---
 id: 006
 title: Sign-in screens for MeetScript: email, code, signed in, signed out
-status: doing
+status: blocked
 deps: [004, 005]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx playwright test tests/e2e/auth-screens.spec.ts"
 budget: 8
@@ -34,3 +34,6 @@ The sign-in screens of MeetScript, built to the approved mockup: the email step 
 
 ## Evidence
 One screenshot per screen, state and viewport under the evidence folder of this ticket, named by the factory rule (screen id, state, mobile or desktop). The Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-09T23:24:48+00:00)
