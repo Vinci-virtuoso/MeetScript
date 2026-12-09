@@ -1,0 +1,1 @@
+plan: 49 FRs, 8 NFRs, 27 tickets (13 platform), concerns: scaffold, db, auth, authz, api, frontend, app-shell, motion, deploy, email, verify: npm run verify
