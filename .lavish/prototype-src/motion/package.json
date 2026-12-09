@@ -1,0 +1,19 @@
+{
+  "name": "meetscript-landing-motion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.549",
+    "@remotion/player": "4.0.549",
+    "gsap": "3.15.1"
+  },
+  "devDependencies": {
+    "@remotion/bundler": "4.0.549",
+    "@remotion/renderer": "4.0.549"
+  }
+}

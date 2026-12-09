@@ -30,6 +30,13 @@
   --color-accent: #b4431d;
   --color-accent-text: #fffaf3;
   --color-accent-subtle: #f6e3d7;
+  /* Journey carousel stages (landing). Text on every stage uses --color-stage-text (at least 7:1). */
+  --color-stage-1: #2c374a;
+  --color-stage-2: #7e331a;
+  --color-stage-3: #34483b;
+  --color-stage-4: #4e3d2c;
+  --color-stage-text: #fbf5ec;
+  --color-stage-muted: #d9cfc1;
 
   --color-link: #9a3a18;
   --color-focus: #2b5fc4;
@@ -54,6 +61,16 @@
   --color-glass-edge: #fffdf9b3;
   --color-scrim: #1d1a1666;
   --color-skeleton: #e7dfd2;
+
+  /* Hero object (the typewriter scene reads these at runtime; a theme change repaints it) */
+  --color-scene-body: #c9452f;
+  --color-scene-metal: #cfc9bf;
+  --color-scene-key: #1d1a16;
+  --color-scene-legend: #f4efe6;
+  --color-scene-paper: #fbf7ef;
+  --color-scene-type: #2a2520;
+  --color-scene-cite: #b4431d;
+  --color-scene-shadow: #3a2412;
 
   /* Type */
   --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
@@ -145,7 +162,9 @@
   --duration-normal: 200ms;
   --duration-slow: 300ms;
   --duration-reveal: 800ms;
-  --duration-scene: 9000ms;
+  --duration-keystroke: 120ms;
+  --duration-carriage: 360ms;
+  --duration-type-interval: 55ms;
   --motion-press-scale: 0.96;
   --motion-rise: 12px;
   --motion-rise-lg: 20px;
@@ -196,6 +215,12 @@
   --color-accent: #e98c66;
   --color-accent-text: #15120f;
   --color-accent-subtle: #3a261d;
+  --color-stage-1: #1f2735;
+  --color-stage-2: #5e2513;
+  --color-stage-3: #25332a;
+  --color-stage-4: #3a2d20;
+  --color-stage-text: #f6efe4;
+  --color-stage-muted: #cfc4b5;
 
   --color-link: #f0a181;
   --color-focus: #8fb4f5;
@@ -218,6 +243,15 @@
   --color-glass-edge: #f2ece21f;
   --color-scrim: #0a0806b8;
   --color-skeleton: #2c2620;
+
+  --color-scene-body: #b4472f;
+  --color-scene-metal: #a8a298;
+  --color-scene-key: #1a1714;
+  --color-scene-legend: #e9e2d6;
+  --color-scene-paper: #ece5d8;
+  --color-scene-type: #2a2520;
+  --color-scene-cite: #a8401d;
+  --color-scene-shadow: #050403;
 
   --shadow-xs: 0 1px 2px #0a080666;
   --shadow-sm: 0 1px 2px #0a080666, 0 4px 12px -4px #0a080680;
@@ -249,6 +283,12 @@
     --color-accent: #e98c66;
     --color-accent-text: #15120f;
     --color-accent-subtle: #3a261d;
+    --color-stage-1: #1f2735;
+    --color-stage-2: #5e2513;
+    --color-stage-3: #25332a;
+    --color-stage-4: #3a2d20;
+    --color-stage-text: #f6efe4;
+    --color-stage-muted: #cfc4b5;
 
     --color-link: #f0a181;
     --color-focus: #8fb4f5;
@@ -271,6 +311,15 @@
     --color-glass-edge: #f2ece21f;
     --color-scrim: #0a0806b8;
     --color-skeleton: #2c2620;
+
+    --color-scene-body: #b4472f;
+    --color-scene-metal: #a8a298;
+    --color-scene-key: #1a1714;
+    --color-scene-legend: #e9e2d6;
+    --color-scene-paper: #ece5d8;
+    --color-scene-type: #2a2520;
+    --color-scene-cite: #a8401d;
+    --color-scene-shadow: #050403;
 
     --shadow-xs: 0 1px 2px #0a080666;
     --shadow-sm: 0 1px 2px #0a080666, 0 4px 12px -4px #0a080680;

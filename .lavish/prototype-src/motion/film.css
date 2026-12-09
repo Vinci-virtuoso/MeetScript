@@ -1,0 +1,28 @@
+@font-face {font-family: Geist; src: url('../fonts/geist-latin.woff2') format('woff2'); font-weight: 100 900;}
+@font-face {font-family: Instrument; src: url('../fonts/instrument-serif-latin-400.woff2') format('woff2');}
+@font-face {font-family: Geist Mono; src: url('../fonts/geist-mono-latin.woff2') format('woff2'); font-weight: 100 900;}
+.film-scene { box-sizing: border-box; overflow: hidden; color: #1d1a16; background: radial-gradient(ellipse at 47% 30%, #fbf8f2, #ebe4d8 82%); font-family: Geist, sans-serif; }
+.film-scene * { box-sizing: border-box; }
+.film-overline { position: absolute; inset: 51px 67px auto; display: flex; align-items: center; gap: 12px; font: 600 15px 'Geist Mono', monospace; letter-spacing: 0.07em; }
+.film-mark { width: 15px; height: 15px; border: 2px solid #b4431d; border-radius: 4px; transform: rotate(-12deg); }
+.film-fixture { margin-left: auto; color: #5f584e; }
+.film-ticket, .film-stack { position: absolute; inset: 113px 96px auto; height: 355px; border-radius: 22px; border: 1px solid #cfc3b1; }
+.film-stack-back { background: #e4dacb; }
+.film-stack-front { background: #efe9de; }
+.film-ticket { padding: 32px 39px; background: #fffdf9; box-shadow: 0 18px 40px #1d1a1620; }
+.film-ticket-top { display: flex; align-items: center; gap: 16px; }
+.film-seal { display: grid; place-items: center; width: 51px; height: 51px; border-radius: 12px; background: #efe9de; }
+.film-label { font: 550 16px 'Geist Mono', monospace; letter-spacing: 0.06em; color: #5f584e; }
+.film-title { margin-top: 23px; font: 52px/1.03 Instrument, Georgia, serif; letter-spacing: -0.02em; }
+.film-lines { display: grid; gap: 4px; margin-top: 12px; color: #5f584e; }
+.film-lines strong { font-size: 23px; color: #1d1a16; }
+.film-lines span { font-size: 18px; }
+.film-stub { position: absolute; inset: auto auto 31px 39px; padding: 10px 14px; border: 1px dashed #8b8172; border-radius: 8px; font: 550 17px 'Geist Mono', monospace; letter-spacing: 0.02em; }
+.film-stub-source { color: #963410; background: #f6e3d7; }
+.film-track { position: absolute; inset: auto 67px 49px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 16px; padding-top: 23px; font-size: 20px; color: #5f584e; }
+.film-track-line { position: absolute; inset: 0 0 auto; height: 2px; background: #dcd3c4; }
+.film-track-line i { display: block; height: 100%; background: #b4431d; }
+.film-track > div:not(.film-track-line) { display: flex; gap: 8px; }
+.film-track b { align-self: center; font: 500 15px 'Geist Mono', monospace; }
+.film-track .active { color: #1d1a16; font-weight: 650; }
+.film-track .active b { color: #963410; }

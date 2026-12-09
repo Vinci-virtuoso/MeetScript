@@ -1,0 +1,15 @@
+import { chromium } from '/home/ubuntu/Tropos/spec-factory/node_modules/playwright/index.mjs';
+import { serve } from './srv.mjs'; import fs from 'node:fs';
+const { srv, url } = serve();
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-vsync'] });
+const pg = await b.newPage({ viewport: { width: 1280, height: 820 } });
+pg.on('pageerror', e => console.log('pageerror', e.message));
+await pg.addInitScript(() => { window.__twOpts = { autoplay: false, fill: true, preserve: true }; });
+await pg.goto(url('landing-prototype.html'));
+await pg.waitForFunction(() => document.querySelector('.tw-stage').dataset.twState === 'live', null, { timeout: 60000 });
+await pg.waitForTimeout(1500);
+const data = await pg.evaluate(() => document.querySelector('.tw-stage').__tw.capture(1120, 960, 'image/webp', 0.86));
+fs.writeFileSync('poster.b64', data.split(',')[1]);
+fs.writeFileSync('poster.webp', Buffer.from(data.split(',')[1], 'base64'));
+console.log('poster', Math.round(fs.statSync('poster.webp').size / 1024), 'KB');
+await b.close(); srv.close();

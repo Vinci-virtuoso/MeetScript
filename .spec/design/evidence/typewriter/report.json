@@ -1,0 +1,432 @@
+{
+  "date": "2026-12-09T18:21:47.726Z",
+  "chromium": "153.0.8010.12",
+  "flags": [
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    "--disable-gpu-vsync"
+  ],
+  "results": [
+    {
+      "name": "scene goes live after the poster (canvas faded in)",
+      "pass": true,
+      "detail": "live"
+    },
+    {
+      "name": "the poster stays in the DOM under the live canvas",
+      "pass": true,
+      "detail": {
+        "posterOpacity": "1"
+      }
+    },
+    {
+      "name": "the sample types on its own (autoplay, local sample)",
+      "pass": true,
+      "detail": {
+        "chars": 8,
+        "playing": true
+      }
+    },
+    {
+      "name": "sound is off by default and no audio context exists",
+      "pass": true
+    },
+    {
+      "name": "Pause stops the sample typing",
+      "pass": true,
+      "detail": {
+        "n1": 10,
+        "n2": 10
+      }
+    },
+    {
+      "name": "the Pause button turns into Play",
+      "pass": true
+    },
+    {
+      "name": "the canvas draws non-empty output",
+      "pass": true,
+      "detail": {
+        "w": 672,
+        "h": 576,
+        "drawn": 109961,
+        "ratio": 0.284
+      }
+    },
+    {
+      "name": "keys typed outside the sheet do not reach the typewriter",
+      "pass": true
+    },
+    {
+      "name": "focus on Carriage return shows its label on the lever",
+      "pass": true,
+      "detail": {
+        "hidden": false,
+        "text": "Carriage return ↵",
+        "hover": "return"
+      }
+    },
+    {
+      "name": "the focused control has a visible focus ring",
+      "pass": true
+    },
+    {
+      "name": "Type moves focus into the sheet (opt-in)",
+      "pass": true
+    },
+    {
+      "name": "a key press moves the key down, then it returns",
+      "pass": true,
+      "detail": {
+        "pressed": 0.9610593841118911,
+        "rest": 0.9747260506593485
+      }
+    },
+    {
+      "name": "typing adds the text to the paper",
+      "pass": true,
+      "detail": "Product dehello Maya"
+    },
+    {
+      "name": "the carriage moves one column per character",
+      "pass": true,
+      "detail": {
+        "before": 0.32906250000000004,
+        "after": -0.324699678998177,
+        "col": 20
+      }
+    },
+    {
+      "name": "frames differ after typing",
+      "pass": true,
+      "detail": {
+        "changedPixels": 12147
+      }
+    },
+    {
+      "name": "Enter returns the carriage to column 1",
+      "pass": true,
+      "detail": {
+        "before": -0.40218750000000014,
+        "after": 1.0603125
+      }
+    },
+    {
+      "name": "Enter feeds the paper up one line",
+      "pass": true,
+      "detail": {
+        "lineBefore": 1,
+        "lineAfter": 2,
+        "paperBefore": 0.4713007812500001,
+        "paperAfter": 0.6261835937500001
+      }
+    },
+    {
+      "name": "frames differ at measured moments of the carriage return",
+      "pass": true,
+      "detail": {
+        "samples": [
+          {
+            "carriageX": 0.17,
+            "paperBottom": 0.478,
+            "line": 2
+          },
+          {
+            "carriageX": 1.06,
+            "paperBottom": 0.626,
+            "line": 2
+          },
+          {
+            "carriageX": 1.06,
+            "paperBottom": 0.626,
+            "line": 2
+          },
+          {
+            "carriageX": 1.06,
+            "paperBottom": 0.626,
+            "line": 2
+          }
+        ],
+        "changedPixels_0_120ms": 20265,
+        "changedPixels_120_600ms": 517
+      }
+    },
+    {
+      "name": "the paper rises as lines accumulate",
+      "pass": true,
+      "detail": {
+        "before": 0.6261835937500001,
+        "after": 0.9359492187500001
+      }
+    },
+    {
+      "name": "Escape leaves the sheet, focus returns to Type, and typing stops reaching it",
+      "pass": true
+    },
+    {
+      "name": "hover on the lever shows \"Carriage return\" and a pointer cursor",
+      "pass": true,
+      "detail": {
+        "at": {
+          "x": 735.5764903850353,
+          "y": 387.5072571453114
+        },
+        "hidden": false,
+        "text": "Carriage return ↵",
+        "cursor": "pointer"
+      }
+    },
+    {
+      "name": "clicking the lever returns the carriage",
+      "pass": true,
+      "detail": {
+        "before": 4,
+        "after": 5
+      }
+    },
+    {
+      "name": "hover on the platen knob names it; a click feeds one line and keeps the column",
+      "pass": true,
+      "detail": {
+        "label": "Platen knob · feed one line",
+        "before": [
+          5,
+          0
+        ],
+        "after": [
+          6,
+          0
+        ]
+      }
+    },
+    {
+      "name": "clicking the ribbon spool switches the ink",
+      "pass": true
+    },
+    {
+      "name": "the machine tilts toward the pointer, at most 4 degrees",
+      "pass": true,
+      "detail": {
+        "right": {
+          "x": 0.05715923847746237,
+          "y": -0.00010884419652983852
+        },
+        "left": {
+          "x": -0.05760131266747412,
+          "y": -0.000002559770151890252
+        }
+      }
+    },
+    {
+      "name": "the ink ToggleGroup moves and selects with the arrow keys",
+      "pass": true
+    },
+    {
+      "name": "the ink control switches to vermilion",
+      "pass": true
+    },
+    {
+      "name": "New sheet clears the paper and counts the sheet",
+      "pass": true
+    },
+    {
+      "name": "Download saves the sheet as a text file",
+      "pass": true,
+      "detail": "meetscript-sheet-002.txt"
+    },
+    {
+      "name": "Sound turns on only after the visitor presses it",
+      "pass": true
+    },
+    {
+      "name": "control changes are announced in a polite status region",
+      "pass": true,
+      "detail": "Sound off."
+    },
+    {
+      "name": "the render loop stops off-screen",
+      "pass": true,
+      "detail": {
+        "loop": "off",
+        "frames": [
+          168,
+          168
+        ]
+      }
+    },
+    {
+      "name": "the loop resumes in view",
+      "pass": true,
+      "detail": {
+        "scrollY": 0,
+        "visible": true,
+        "pageVisible": true,
+        "hidden": false
+      }
+    },
+    {
+      "name": "the render loop stops in a hidden tab",
+      "pass": true
+    },
+    {
+      "name": "no horizontal overflow at 1280 px",
+      "pass": true
+    },
+    {
+      "name": "destroy disposes every geometry and texture and removes the canvas",
+      "pass": true,
+      "detail": {
+        "before": {
+          "geometries": 39,
+          "textures": 42
+        },
+        "after": {
+          "geometries": 0,
+          "textures": 0
+        },
+        "canvas": false,
+        "state": "poster",
+        "posterOpacity": "1"
+      }
+    },
+    {
+      "name": "evidence sequence: each step changes the carriage or the paper",
+      "pass": true,
+      "detail": [
+        {
+          "frame": 1,
+          "line": 1,
+          "col": 13,
+          "carriageX": 0.11,
+          "paperBottom": 0.471
+        },
+        {
+          "frame": 2,
+          "line": 2,
+          "col": 0,
+          "carriageX": 1.06,
+          "paperBottom": 0.626
+        },
+        {
+          "frame": 3,
+          "line": 2,
+          "col": 14,
+          "carriageX": 0.037,
+          "paperBottom": 0.626
+        },
+        {
+          "frame": 4,
+          "line": 3,
+          "col": 0,
+          "carriageX": 1.06,
+          "paperBottom": 0.781
+        },
+        {
+          "frame": 5,
+          "line": 3,
+          "col": 9,
+          "carriageX": 0.402,
+          "paperBottom": 0.781
+        },
+        {
+          "frame": 6,
+          "line": 4,
+          "col": 0,
+          "carriageX": 1.06,
+          "paperBottom": 0.936
+        }
+      ]
+    },
+    {
+      "name": "mobile: scene live",
+      "pass": true
+    },
+    {
+      "name": "mobile: no horizontal overflow at 390 px",
+      "pass": true,
+      "detail": 390
+    },
+    {
+      "name": "mobile: every typewriter control is at least 44 by 44 px",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "mobile: tapping the paper opens typing (the field takes focus)",
+      "pass": true
+    },
+    {
+      "name": "mobile: text typed after the tap reaches the paper",
+      "pass": true
+    },
+    {
+      "name": "mobile dark: scene live",
+      "pass": true
+    },
+    {
+      "name": "mobile dark: no horizontal overflow at 390 px",
+      "pass": true,
+      "detail": 390
+    },
+    {
+      "name": "mobile dark: every typewriter control is at least 44 by 44 px",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "name": "tablet: no horizontal overflow at 768 px",
+      "pass": true
+    },
+    {
+      "name": "desktop dark: scene live and repainted from dark tokens",
+      "pass": true
+    },
+    {
+      "name": "no WebGL: the poster stays, a note explains, controls hide",
+      "pass": true,
+      "detail": {
+        "state": "nowebgl",
+        "canvas": false,
+        "poster": "1",
+        "note": "flex",
+        "controls": "none"
+      }
+    },
+    {
+      "name": "reduced motion: poster only, no canvas, no autoplay",
+      "pass": true,
+      "detail": {
+        "state": "reduced",
+        "canvas": false,
+        "note": "flex"
+      }
+    },
+    {
+      "name": "reduced motion: Start the typewriter opts in, with no autoplay and no tilt",
+      "pass": true
+    },
+    {
+      "name": "reduced motion: typing still works, moves happen at once",
+      "pass": true
+    },
+    {
+      "name": "design.html reference shot keeps the still poster (repeatable shots)",
+      "pass": true
+    },
+    {
+      "name": "design.html prototype view: the landing artboard runs the live scene",
+      "pass": true
+    },
+    {
+      "name": "design.html: keys pressed in the viewer do not reach the scene without opt-in",
+      "pass": true
+    },
+    {
+      "name": "no page errors or console errors in any run",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "errors": []
+}

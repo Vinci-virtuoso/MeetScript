@@ -1,0 +1,1 @@
+design: 25 screens, 109 artboards, 150 tokens, direction: editorial, physical, exact; landing preview with three.js typewriter hero, GSAP How it works ride and Remotion journey carousel (CC0 photos); approved by the owner in Lavish

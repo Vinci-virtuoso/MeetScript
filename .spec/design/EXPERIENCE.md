@@ -23,7 +23,7 @@ Format of each row: `| S-n | name | /route | states, comma-separated | journeys 
 
 | Screen | Name | Route | States | Journeys | Purpose |
 |---|---|---|---|---|---|
-| S-1 | Landing | / | default | UJ-1 | The one idea (your meetings, with receipts), the desk recorder printing sample minutes as the live product moment, proof (they said, you get), the tagline reveal, how it works, what the agent handles, consent, FAQ and the call to get a meeting agent |
+| S-1 | Landing | / | default | UJ-1 | The one idea (your meetings, with receipts), a working typewriter that types sample minutes and that the visitor can type on (the live product moment, poster first), proof (they said, you get), the tagline reveal, how it works, what the agent handles, consent, FAQ and the call to get a meeting agent |
 | S-2 | About | /about | default | UJ-1 | The portfolio project, its consent model, the Cloudflare architecture, the honest limits and the contact route |
 | S-3 | Terms | /terms | default | UJ-1 | Authorized use, recording duties, AI output limits, availability; draft until the owner approves |
 | S-4 | Privacy | /privacy | default | UJ-1 | What is stored, where, for how long, who processes it, how deletion works; draft until the owner approves |
@@ -109,8 +109,16 @@ Format of each row: `| S-n | name | /route | states, comma-separated | journeys 
 3. Deletion blocks access at once and shows each cleanup step until it completes (S-23 deletion-pending).
 - **Failure path:** a member without the owner role sees the settings read-only with the reason (S-21 no-permission); a failed cleanup step shows Retry and never claims completion (S-23 deletion-pending).
 
+### Landing hero interaction (S-1)
+A local demo with labelled sample text; it touches no account, meeting or network.
+1. The poster paints first. When the stage is visible and the browser is idle, the typewriter fades in over it and types the sample sheet once. Pause stops it.
+2. The visitor selects Type, clicks the paper or taps it. The hidden sheet field takes focus, the stage shows a focus ring and the chip reads "Typing on the sample sheet · Esc to stop". Keys then reach the sheet; nothing else on the page listens to keys.
+3. Enter or the lever returns the carriage. The right platen knob or Line feed feeds a line. The spools or the swatches switch the ink. New sheet clears it; Download saves it as text; Sound is off until the visitor turns it on.
+4. Escape, Tab or a click elsewhere leaves the sheet. The text stays on the sheet until the page closes.
+5. Failure paths: under reduced motion the poster stays with "Start the typewriter"; without WebGL, or after a lost WebGL context, the poster stays with a one-line note. The primary action (Get your meeting agent) never depends on the scene.
+
 ## Navigation
-- **Public shell (S-1 to S-7, S-9):** an unboxed top nav on the page background (Platen): the round recorder mark and the serif wordmark at the start, the page links in the middle (How it works, Privacy, About, Sample meeting) from 1200 px, Sign in as a text link and Sign up as an outline pill at the end. Under 1200 px the page links move into a menu button; under 768 px Sign in moves into that menu too. Signed in, the end of the nav shows Open your notebook instead. The footer holds Product, Company and Legal links and the theme switch. A skip link comes first.
+- **Public shell (S-1 to S-7, S-9):** an unboxed top nav on the page background (Platen): the round platen mark and the serif wordmark at the start, the page links in the middle (How it works, Privacy, About, Sample meeting) from 1200 px, Sign in as a text link and Sign up as an outline pill at the end. Under 1200 px the page links move into a menu button; under 768 px Sign in moves into that menu too. Signed in, the end of the nav shows Open your notebook instead. The footer holds Product, Company and Legal links and the theme switch. A skip link comes first.
 - **App shell (S-8, S-10 to S-25):** from 1200 px a 248 px sidebar (wordmark, workspace Select, Home, Meetings, Inbox, Scheduled, Chat, Actions; then Your agent: Agent, Settings; the agent chip with its address and state at the bottom) beside the content sheet, a raised paper surface with a 64 px top bar (breadcrumb, Join meeting, account menu). From 768 px to 1199 px the sidebar becomes an 88 px icon rail with labels under the icons. Under 768 px a 60 px header (menu, wordmark, Join, account menu) and a glass dock at the bottom with Home, Meetings, Inbox, Scheduled and Chat; Actions, Agent and Settings sit in the menu drawer, which traps focus and closes on Escape.
 - **Settings:** a secondary pill nav (Workspace, Members, Privacy, Usage, Delivery) above the settings content.
 - **Meeting detail:** the Meetings crumb in the page header; tabs for Minutes, Transcript, Audio, Actions and Recap; the tab is in the URL (`?tab=transcript`), so back and reload keep it.
