@@ -1,1 +1,0 @@
-design: 25 screens, 108 artboards, 107 tokens, direction: quiet, precise, accountable
