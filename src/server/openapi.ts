@@ -1,0 +1,93 @@
+// OpenAPI 3.0 JSON generated from the zod schemas each route declares. zod 4 ships its own JSON
+// Schema export, so no extra dependency; the registry below is the one list of API routes.
+import { z } from "zod";
+import { ClientErrorSchema } from "../schemas/index.js";
+
+export const ErrorSchema = z
+  .object({ error: z.string().describe("snake_case error code"), message: z.string().describe("one plain sentence") })
+  .catchall(z.unknown())
+  .describe("The one error envelope (loginbase's shape plus a message).");
+
+export interface RouteDoc {
+  method: "get" | "post" | "patch" | "delete";
+  path: string;
+  summary: string;
+  tag: string;
+  auth?: "bearer" | "cookie" | "signature";
+  request?: z.ZodType;
+  responses: Record<number, z.ZodType | "empty">;
+}
+
+const HealthSchema = z.object({ status: z.string(), version: z.string(), checks: z.object({ db: z.string() }).optional() });
+const OpenApiDocumentSchema = z
+  .object({ openapi: z.string(), info: z.object({ title: z.string(), version: z.string() }) })
+  .catchall(z.unknown());
+
+export const ROUTES: RouteDoc[] = [
+  { method: "get", path: "/healthz", summary: "Liveness with a D1 check", tag: "system", responses: { 200: HealthSchema, 503: HealthSchema } },
+  { method: "get", path: "/api/health", summary: "Liveness (v1 contract)", tag: "system", responses: { 200: HealthSchema } },
+  {
+    method: "post",
+    path: "/api/client-errors",
+    summary: "Browser error boundary report",
+    tag: "system",
+    request: ClientErrorSchema,
+    responses: { 204: "empty", 400: ErrorSchema, 429: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/openapi.json",
+    summary: "This OpenAPI document",
+    tag: "system",
+    responses: { 200: OpenApiDocumentSchema },
+  },
+];
+
+function jsonSchema(schema: z.ZodType, io: "input" | "output"): Record<string, unknown> {
+  return z.toJSONSchema(schema, { target: "openapi-3.0", io, unrepresentable: "any" }) as Record<string, unknown>;
+}
+
+export function buildOpenApi(version: string, serverUrl: string): Record<string, unknown> {
+  const paths: Record<string, Record<string, unknown>> = {};
+  for (const route of ROUTES) {
+    const operation: Record<string, unknown> = {
+      summary: route.summary,
+      tags: [route.tag],
+      operationId: `${route.method}_${route.path.replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_|_$/g, "")}`,
+      responses: Object.fromEntries(
+        Object.entries(route.responses).map(([status, schema]) => [
+          status,
+          schema === "empty"
+            ? { description: "No content" }
+            : { description: Number(status) < 400 ? "OK" : "Error", content: { "application/json": { schema: jsonSchema(schema, "output") } } },
+        ]),
+      ),
+    };
+    const params = [...route.path.matchAll(/\{(\w+)\}/g)].map((m) => ({ name: m[1], in: "path", required: true, schema: { type: "string" } }));
+    if (params.length) operation.parameters = params;
+    if (route.request) operation.requestBody = { required: true, content: { "application/json": { schema: jsonSchema(route.request, "input") } } };
+    if (route.auth === "bearer") operation.security = [{ bearerAuth: [] }];
+    if (route.auth === "cookie") operation.security = [{ sessionCookie: [] }];
+    if (route.auth === "signature") operation.security = [{ signature: [] }];
+    paths[route.path] ??= {};
+    paths[route.path]![route.method] = operation;
+  }
+  return {
+    openapi: "3.0.3",
+    info: {
+      title: "MeetScript API",
+      version,
+      description: "Every error answers { error: <code>, message, ...fields }. Every response carries X-Request-Id.",
+    },
+    servers: [{ url: serverUrl }],
+    components: {
+      securitySchemes: {
+        bearerAuth: { type: "http", scheme: "bearer", bearerFormat: "JWT" },
+        sessionCookie: { type: "apiKey", in: "cookie", name: "MeetScript_session" },
+        signature: { type: "apiKey", in: "header", name: "X-Signature" },
+      },
+      schemas: { Error: jsonSchema(ErrorSchema, "output") },
+    },
+    paths,
+  };
+}

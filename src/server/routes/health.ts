@@ -5,10 +5,12 @@ import { errorFields, log } from "../log.js";
 
 export const healthRoutes = new Hono<{ Bindings: Env }>();
 
-healthRoutes.on(["POST", "PUT", "PATCH", "DELETE"], "/api/health", () => {
+// @public liveness probe, no user data
+healthRoutes.on(["POST", "PUT", "PATCH", "DELETE", "OPTIONS"], "/api/health", () => {
   throw new ApiError(405, "method_not_allowed", "Use GET for this route.", {}, { Allow: "GET" });
 });
 
+// @public liveness probe, no user data
 healthRoutes.get("/api/health", (c) => jsonResponse({ status: "ok", version: c.env.APP_VERSION }));
 
 healthRoutes.get("/healthz", async (c) => {

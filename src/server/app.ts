@@ -3,8 +3,11 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { ApiError, errorResponse } from "./http.js";
 import { errorFields, log } from "./log.js";
+import { corsAllowlist } from "./middleware/cors.js";
+import { originCheck } from "./middleware/origin.js";
 import { requestMiddleware, type RequestVariables } from "./middleware/request.js";
 import { healthRoutes } from "./routes/health.js";
+import { systemRoutes } from "./routes/system.js";
 
 export type AppEnv = { Bindings: Env; Variables: RequestVariables };
 
@@ -18,6 +21,9 @@ export interface CreateAppOptions {
   /** Middleware run right after the request middleware (src/fetch.ts uses it to expose waitUntil). */
   prepare?: MiddlewareHandler<AppEnv>;
 }
+
+/** Routes a browser never calls with a cookie: the signed webhook and the anonymous events beacon. */
+const ORIGIN_EXEMPT = (path: string) => path === "/api/events" || path.startsWith("/api/webhooks/");
 
 export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
@@ -40,7 +46,14 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
     return errorResponse("internal", "Something went wrong on the server.", 500);
   });
 
+  // Security baseline on the JSON surface: CORS allowlist and origin check on every write.
+  app.use("/api/*", corsAllowlist());
+  app.use("/auth/*", corsAllowlist());
+  app.use("/api/*", originCheck({ exempt: ORIGIN_EXEMPT }));
+  app.use("/auth/*", originCheck());
+
   app.route("/", healthRoutes);
+  app.route("/", systemRoutes);
 
   app.all("/api/*", () => {
     throw new ApiError(404, "not_found", "There is no API route at this path.");
