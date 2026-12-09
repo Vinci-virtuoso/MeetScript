@@ -1,7 +1,9 @@
 // The API shell: the one error envelope, parseBody with zod, the CORS allowlist and origin check,
 // POST /api/client-errors, and GET /api/openapi.json built from the ROUTES registry.
 import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import { signAccessToken } from "loginbase";
 import { beforeEach, describe, expect, it, vi, type MockInstance } from "vitest";
+import { createAgent, findAgentByUserId, findOrCreateUser } from "../../src/db/index.js";
 import worker from "../../src/server/app.js";
 
 const ORIGIN = "http://127.0.0.1:8787";
@@ -209,5 +211,38 @@ describe("GET /api/openapi.json", () => {
   it("does not list the /api catch-all", async () => {
     const doc = await json<{ paths: Record<string, unknown> }>(await call("/api/openapi.json"));
     expect(doc.paths["/api/*"]).toBeUndefined();
+  });
+});
+
+describe("authorization at the route boundary", () => {
+  it("answers 404 not_found for a row another user owns and leaves the row unchanged", async () => {
+    const { user: owner } = await findOrCreateUser(env.DB, "ana-owner@example.com");
+    const { user: other } = await findOrCreateUser(env.DB, "bo-other@example.com");
+    const agent = await createAgent(env.DB, {
+      ownerId: owner.id,
+      userId: owner.id,
+      displayName: "Ana's agent",
+      address: "ana@agent.meetscript.test",
+      status: "active",
+      revision: 1,
+    });
+
+    const ownerToken = await signAccessToken(env.JWT_SECRET!, owner.id, "session-owner");
+    const owned = await call("/api/agent", { headers: { Authorization: `Bearer ${ownerToken}` } });
+    expect(owned.status).toBe(200);
+    expect(((await json<{ agent: { id: string } }>(owned)).agent.id)).toBe(agent.id);
+
+    const otherToken = await signAccessToken(env.JWT_SECRET!, other.id, "session-other");
+    const refused = await call("/api/agent", { headers: { Authorization: `Bearer ${otherToken}` } });
+    expect(refused.status).toBe(404);
+    expectEnvelope(await json<Record<string, unknown>>(refused), "not_found");
+
+    expect(await findAgentByUserId(env.DB, owner.id, owner.id)).toEqual(agent);
+  });
+
+  it("answers 401 without a valid Bearer token", async () => {
+    const response = await call("/api/agent");
+    expect(response.status).toBe(401);
+    expectEnvelope(await json<Record<string, unknown>>(response), "unauthorized");
   });
 });
