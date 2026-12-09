@@ -121,9 +121,9 @@
 <tr><td><code>FR-SHELL-5</code></td><td>Home</td><td><code>014</code></td></tr>
 <tr><td><code>FR-SHELL-6</code></td><td>Account</td><td><code>014</code></td></tr>
 <tr><td><code>FR-SHELL-7</code></td><td>Theme</td><td><code>012</code></td></tr>
-<tr><td><code>FR-MOTION-1</code></td><td>Poster first</td><td><code>015a, 015d</code></td></tr>
-<tr><td><code>FR-MOTION-2</code></td><td>Reduced motion and no WebGL</td><td><code>015a, 015b, 015c, 015d</code></td></tr>
-<tr><td><code>FR-MOTION-3</code></td><td>Motion follows the storyboard</td><td><code>015a, 015b, 015c, 015d</code></td></tr>
+<tr><td><code>FR-MOTION-1</code></td><td>Poster first</td><td><code>030, 015</code></td></tr>
+<tr><td><code>FR-MOTION-2</code></td><td>Reduced motion and no WebGL</td><td><code>030, 031, 032, 015</code></td></tr>
+<tr><td><code>FR-MOTION-3</code></td><td>Motion follows the storyboard</td><td><code>030, 031, 032, 015</code></td></tr>
 <tr><td><code>FR-MOTION-4</code></td><td>Honest return loops</td><td><code>028</code></td></tr>
 <tr><td><code>FR-MAIL-1</code></td><td>One seam</td><td><code>010</code></td></tr>
 <tr><td><code>FR-MAIL-2</code></td><td>Idempotent notifications</td><td><code>010</code></td></tr>
@@ -190,7 +190,7 @@ flowchart TD
 <tr><td><code>authz</code></td><td>1</td><td>actions <code>agent.read</code> to <code>guest.read</code></td></tr>
 <tr><td><code>frontend</code></td><td>1</td><td>no <code>input-otp</code>; one six-digit input</td></tr>
 <tr><td><code>app-shell</code></td><td>1</td><td>no pricing teaser; the mockup copy</td></tr>
-<tr><td><code>motion</code></td><td>1</td><td>typewriter scene, GSAP ScrollTrigger, Remotion Player; native scroll, no Lenis</td></tr>
+<tr><td><code>motion</code></td><td>1</td><td>typewriter scene, GSAP ScrollTrigger, Remotion Player; native scroll; Lenis installed by 015, never started</td></tr>
 <tr><td><code>email</code></td><td>1</td><td>the code, the recap, the failure notice</td></tr>
 <tr><td><code>deploy</code></td><td>1</td><td>checks <code>/healthz</code>, <code>/</code>, <code>/api/openapi.json</code></td></tr>
 </tbody>
@@ -204,7 +204,7 @@ flowchart TD
           <li>Chosen: a Cloudflare Container for capture. Rejected: a VM or a managed capture.</li>
           <li>Chosen: Queues and Workflows for long work. Rejected: work inside a request.</li>
           <li>Chosen: a prerendered landing with the poster first. Rejected: an SSR landing.</li>
-          <li>Chosen: native scroll, no Lenis. The motion skill lists Lenis; the approved design rejects it (design deviation).</li>
+          <li>Chosen: native scroll. The motion platform ticket 015 installs Lenis; nothing starts it, as the approved design rejects smooth scroll (design deviation).</li>
         </ul>
       </div>
     </section>
@@ -257,10 +257,10 @@ flowchart TD
 <tr><td><code>012</code></td><td>App shell: nav, footer, theme switch, SEO, OG image, sitemap, robots, 404</td><td><code>004, 006</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npm run db:migrate &amp;&amp; npx vitest run tests/worker/seo.test.ts &amp;&amp; npx playwright test tests/e2e/shell.spec.ts</code></td></tr>
 <tr><td><code>013</code></td><td>Marketing pages: landing, about, terms, privacy</td><td><code>012</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npm run db:migrate &amp;&amp; npx playwright test tests/e2e/marketing.spec.ts</code></td></tr>
 <tr><td><code>014</code></td><td>Home and account pages: first run, empty, sessions, sign out everywhere</td><td><code>012</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npm run db:migrate &amp;&amp; npx vitest run tests/worker/sessions.test.ts &amp;&amp; npx playwright test tests/e2e/home-account.spec.ts</code></td></tr>
-<tr><td><code>015a</code></td><td>Hero typewriter island: poster first, lazy three.js, stop rules</td><td><code>013</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npx playwright test tests/e2e/landing-typewriter.spec.ts</code></td></tr>
-<tr><td><code>015b</code></td><td>How it works scene ride: GSAP ScrollTrigger horizontal ride</td><td><code>013</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npx playwright test tests/e2e/landing-scene-ride.spec.ts</code></td></tr>
-<tr><td><code>015c</code></td><td>Journey carousel: Remotion Player, lazy import, CC0 photos</td><td><code>013</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npx playwright test tests/e2e/landing-carousel.spec.ts</code></td></tr>
-<tr><td><code>015d</code></td><td>Landing reveals and budget: GSAP reveals, tagline, LCP, CLS, axe</td><td><code>013</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npx playwright test tests/e2e/landing-reveals.spec.ts &amp;&amp; bash scripts/budget-check.mjs</code></td></tr>
+<tr><td><code>015</code></td><td>Landing motion: poster first, GSAP and Lenis islands, lazy three.js scene, reduced motion</td><td><code>013</code></td><td><code>npm run verify</code></td></tr>
+<tr><td><code>030</code></td><td>Hero typewriter island: poster first, lazy three.js, stop rules</td><td><code>015</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npx playwright test tests/e2e/landing-typewriter.spec.ts</code></td></tr>
+<tr><td><code>031</code></td><td>How it works scene ride: GSAP ScrollTrigger horizontal ride</td><td><code>015</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npx playwright test tests/e2e/landing-scene-ride.spec.ts</code></td></tr>
+<tr><td><code>032</code></td><td>Journey carousel: Remotion Player, lazy import, CC0 photos</td><td><code>015</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npx playwright test tests/e2e/landing-carousel.spec.ts</code></td></tr>
 <tr><td><code>016</code></td><td>Agent identity, onboarding and workspace</td><td><code>007, 012</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npm run db:migrate &amp;&amp; npx vitest run --project worker tests/worker/agent.test.ts &amp;&amp; npx playwright test tests/e2e/agent-onboarding.spec.ts</code></td></tr>
 <tr><td><code>017</code></td><td>Home overview and meetings library</td><td><code>016</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npm run db:migrate &amp;&amp; npx vitest run --project worker tests/worker/home-meetings.test.ts &amp;&amp; npx playwright test tests/e2e/home-meetings.spec.ts</code></td></tr>
 <tr><td><code>018</code></td><td>Join a meeting from a pasted link</td><td><code>016, 017</code></td><td><code>npm run dev:vars &amp;&amp; npm run build &amp;&amp; npm run db:migrate &amp;&amp; npx vitest run --project worker tests/worker/join.test.ts &amp;&amp; npx playwright test tests/e2e/join.spec.ts</code></td></tr>
@@ -296,10 +296,10 @@ flowchart LR
   006 --> 012
   012 --> 013
   012 --> 014
-  013 --> 015a
-  013 --> 015b
-  013 --> 015c
-  013 --> 015d
+  015 --> 030
+  015 --> 031
+  015 --> 032
+  013 --> 015
   007 --> 016
   012 --> 016
   016 --> 017
@@ -361,7 +361,7 @@ flowchart LR
         <table>
           <thead><tr><th>Screen</th><th>Name</th><th>Route</th><th>FRs</th><th>Journeys</th><th>Tickets</th></tr></thead>
           <tbody>
-<tr><td><code>S-1</code></td><td>Landing</td><td><code>/</code></td><td><code>FR-SHELL-1, FR-MOTION-1, FR-MOTION-2, FR-MOTION-3</code></td><td><code>UJ-1</code></td><td><code>013, 015a, 015b, 015c, 015d</code></td></tr>
+<tr><td><code>S-1</code></td><td>Landing</td><td><code>/</code></td><td><code>FR-SHELL-1, FR-MOTION-1, FR-MOTION-2, FR-MOTION-3</code></td><td><code>UJ-1</code></td><td><code>013, 030, 031, 032, 015</code></td></tr>
 <tr><td><code>S-2</code></td><td>About</td><td><code>/about</code></td><td><code>FR-SHELL-2</code></td><td><code>UJ-1</code></td><td><code>013</code></td></tr>
 <tr><td><code>S-3</code></td><td>Terms</td><td><code>/terms</code></td><td><code>FR-SHELL-2</code></td><td><code>UJ-1</code></td><td><code>013</code></td></tr>
 <tr><td><code>S-4</code></td><td>Privacy</td><td><code>/privacy</code></td><td><code>FR-SHELL-2</code></td><td><code>UJ-1</code></td><td><code>013</code></td></tr>

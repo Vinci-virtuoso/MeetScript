@@ -1,8 +1,8 @@
 ---
-id: 015a
+id: 030
 title: Hero typewriter island for MeetScript: poster first, lazy three.js, stop rules
 status: draft
-deps: [013]
+deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-typewriter.spec.ts"
 budget: 8
 scope_out: [".spec/design/*", "src/styles/tokens.css", "migrations/*", "src/db/*", "src/server/*", "src/payments/*", "src/layouts/*", "src/site.ts"]
@@ -10,7 +10,7 @@ realizes: [FR-MOTION-1, FR-MOTION-2, FR-MOTION-3]
 screens: [landing]
 skills: [motion, frontend, app-shell]
 ---
-# 015a - Hero typewriter island for MeetScript: poster first, lazy three.js, stop rules
+# 030 - Hero typewriter island for MeetScript: poster first, lazy three.js, stop rules
 
 ## Context
 The hero lane of the landing that ticket 013 built. Port `tw/typewriter-scene.mjs` and `tw/entry.mjs` from `.lavish/prototype-src/` as the `HeroScene` React island; do not invent new motion. three.js loads only through a dynamic `import("three")` after the poster paints. Realizes FR-MOTION-1 (poster first, lazy three.js), FR-MOTION-2 (reduced-motion and no-WebGL fallbacks) and the hero rows of FR-MOTION-3; architecture section Front end and design system.

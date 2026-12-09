@@ -1,8 +1,8 @@
 ---
-id: 015b
+id: 031
 title: How it works scene ride for MeetScript: GSAP ScrollTrigger horizontal ride
 status: draft
-deps: [013]
+deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-scene-ride.spec.ts"
 budget: 8
 scope_out: [".spec/design/*", "src/styles/tokens.css", "migrations/*", "src/db/*", "src/server/*", "src/payments/*", "src/layouts/*", "src/site.ts"]
@@ -10,7 +10,7 @@ realizes: [FR-MOTION-2, FR-MOTION-3]
 screens: [landing]
 skills: [motion, frontend, app-shell]
 ---
-# 015b - How it works scene ride for MeetScript: GSAP ScrollTrigger horizontal ride
+# 031 - How it works scene ride for MeetScript: GSAP ScrollTrigger horizontal ride
 
 ## Context
 The How it works section of the landing. Port `motion/steps-scroll.mjs` from `.lavish/prototype-src/` with GSAP ScrollTrigger; do not invent new motion. The ride pins from 768 px wide and 600 px tall and scrubs a horizontal track through three scenes; below that size it stacks and scrubs each scene. Realizes FR-MOTION-3 (the Steps scene row of the storyboard) and its FR-MOTION-2 fallback; architecture section Front end and design system.
@@ -25,7 +25,7 @@ The How it works section of the landing. Port `motion/steps-scroll.mjs` from `.l
 - **Given** the section at 390, 768 and 1280 px in light and dark **when** axe runs **then** there is no serious violation and the illustrations are `aria-hidden`.
 
 ## Implementation notes
-- `npm install gsap@3.15.1` (exact, matching the prototype). Native scroll stays; do not install or start Lenis (the approved design rejects it, architecture Motion deviation).
+- `npm install gsap@3.15.0` (exact, the motion platform version; the prototype used 3.15.1 with the same API). Native scroll stays; do not start Lenis (ticket 015 installs it; the approved design rejects smooth scroll, architecture Motion deviation).
 - `src/components/landing/SceneRide.tsx` ports `.lavish/prototype-src/motion/steps-scroll.mjs` inside `gsap.context()`; pin, snap (`inertia: false`, `directional: false`), the 7-degree velocity skew cap and the progress rail come from that file, not from new motion.
 - Scene 2 reuses the approved glass treatment and the solid `--color-band` fallback; no color literal and no new asset.
 - `tests/e2e/landing-scene-ride.spec.ts` scrolls in small steps and asserts the pin, the per-scene states and the snap, as `.lavish/prototype-src/landing-verify.mjs` does; motion scenarios run under `test.use({ reducedMotion: "no-preference" })`. Name GSAP in `THIRD-PARTY.md`.

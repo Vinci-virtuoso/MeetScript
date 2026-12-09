@@ -117,9 +117,9 @@ These are the selected platform skills' requirements, copied word for word. The 
 
 #### Motion
 
-- **FR-MOTION-1 Poster first.** Given a visitor opens `/` on a mid-range phone, when the page loads, then the hero poster image is the largest contentful paint within 2.5 s at p75, the layout does not shift (CLS < 0.1), and three.js is requested only after the first paint. (tickets 015a, 015d)
-- **FR-MOTION-2 Reduced motion and no WebGL.** Given the visitor's system asks for reduced motion, or the browser has no WebGL, when the landing renders, then the poster stays, no scene runs, native scroll stays, nothing is pinned or scroll-jacked, and every section is readable without movement. (tickets 015a, 015b, 015c, 015d)
-- **FR-MOTION-3 Motion follows the storyboard.** Given the approved `## Motion storyboard`, when the landing is scrolled, then each listed element moves with its trigger, motion, duration and easing, and no other element moves; a scene that leaves the viewport or a hidden tab stops rendering. (tickets 015a, 015b, 015c, 015d)
+- **FR-MOTION-1 Poster first.** Given a visitor opens `/` on a mid-range phone, when the page loads, then the hero poster image is the largest contentful paint within 2.5 s at p75, the layout does not shift (CLS < 0.1), and three.js is requested only after the first paint. (tickets 030, 015)
+- **FR-MOTION-2 Reduced motion and no WebGL.** Given the visitor's system asks for reduced motion, or the browser has no WebGL, when the landing renders, then the poster stays, no scene runs, native scroll stays, nothing is pinned or scroll-jacked, and every section is readable without movement. (tickets 030, 031, 032, 015)
+- **FR-MOTION-3 Motion follows the storyboard.** Given the approved `## Motion storyboard`, when the landing is scrolled, then each listed element moves with its trigger, motion, duration and easing, and no other element moves; a scene that leaves the viewport or a hidden tab stops rendering. (tickets 030, 031, 032, 015)
 - **FR-MOTION-4 Honest return loops.** Given a returning user, when they come back, then home opens on their last saved object, a reminder email arrives only when they turned it on, and a shared link opens a read-only view; the product has no exit-intent popup, no blocked back navigation, no confirm-shaming copy and no fake scarcity or live counter. (ticket 028)
 
 #### Email

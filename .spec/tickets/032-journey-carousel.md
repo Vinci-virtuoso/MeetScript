@@ -1,8 +1,8 @@
 ---
-id: 015c
+id: 032
 title: Journey carousel for MeetScript: Remotion Player, lazy import, CC0 photos
 status: draft
-deps: [013]
+deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-carousel.spec.ts"
 budget: 8
 scope_out: [".spec/design/*", "src/styles/tokens.css", "migrations/*", "src/db/*", "src/server/*", "src/payments/*", "src/layouts/*", "src/site.ts"]
@@ -10,7 +10,7 @@ realizes: [FR-MOTION-2, FR-MOTION-3]
 screens: [landing]
 skills: [motion, frontend, app-shell]
 ---
-# 015c - Journey carousel for MeetScript: Remotion Player, lazy import, CC0 photos
+# 032 - Journey carousel for MeetScript: Remotion Player, lazy import, CC0 photos
 
 ## Context
 The What your agent handles section of the landing. Port `motion/AgentCarousel.jsx` and `motion/carousel-mount.jsx` from `.lavish/prototype-src/` with Remotion and the Remotion Player; do not invent new motion. The Player must load through a dynamic `import()` when the section nears the viewport so the landing stays inside the motion budget. Realizes FR-MOTION-3 (the Journey carousel row of the storyboard) and its FR-MOTION-2 fallback; architecture section Front end and design system.

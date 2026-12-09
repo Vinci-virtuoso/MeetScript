@@ -62,7 +62,7 @@ Platform concerns (the skill decided; only deltas are listed):
 | authz | platform/authz/SKILL.md version 1 | actions `agent.read`, `agent.write`, `workspace.read`, `workspace.write`, `meeting.read`, `meeting.write`, `meeting.delete`, `action.write`, `chat.ask`, `inbox.write`, `schedule.write`, `delivery.read`, `delivery.write`, `guest.read` |
 | frontend | platform/frontend/SKILL.md version 1 | product components in `src/components/`; no `input-otp` (one six-digit `<input>`) |
 | app-shell | platform/app-shell/SKILL.md version 1 | `PAGES` carries the product routes of section 8b; landing copy is the mockup's; no pricing teaser (payments not selected) |
-| motion | platform/motion/SKILL.md version 1 | the hero scene is the typewriter from `.lavish/prototype-src/`; `three@0.186.1`, `gsap@3.15.1`, `remotion@4.0.549`, `@remotion/player@4.0.549`, `react` and `react-dom` `19.2.0`; no Lenis (design deviation: native scroll) |
+| motion | platform/motion/SKILL.md version 1 | the hero scene is the typewriter from `.lavish/prototype-src/`; `three@0.186.1`, `gsap@3.15.0`, `remotion@4.0.549`, `@remotion/player@4.0.549`, `react` and `react-dom` `19.2.0`; no Lenis (design deviation: native scroll) |
 | email | platform/email/SKILL.md version 1 | messages: the sign-in code, the recap, the owner's failure notification |
 | deploy | platform/deploy/SKILL.md version 1 | HTTP checks `/healthz`, `/`, `/api/openapi.json`; `REQUIRED_SECRETS` the union of the selected skills' `secrets:` |
 
@@ -238,13 +238,13 @@ The approved design is the UI. `tokens_path` is `src/styles/tokens.css`; ticket 
 
 - **Framework:** Astro 7 SSR pages with React 19 islands (`client:load`), served from the Worker static assets (the scaffold's `ASSETS`); shadcn components under `src/components/ui/` mapped onto the tokens via `@theme inline reference` in `src/styles/global.css`. The first route stays inside the budget because the landing is prerendered static HTML and three.js is a lazy island; other routes code-split per page with `client:load` islands only where interaction exists.
 - **Breakpoints:** the mockup's `@container app (min-width: N)` rules become `@media (min-width: N)` with the same widths — `768px` and `1200px` (phone is the default). The historical 1024 and 1100 px breakpoints are replaced.
-- **Motion deviation:** the motion skill lists Lenis smooth scrolling; the approved design uses native scroll and does not use Lenis (`DESIGN.md`, Motion storyboard). Do not install or start Lenis. Record this as a deviation, never a silent skip.
+- **Motion deviation:** the motion skill installs Lenis in ticket 015 (a fixed platform template). The approved design uses native scroll (`DESIGN.md`, Motion storyboard), so Lenis is installed by 015 but never started: no `startLenis()` call on any page. Tickets 030 to 032 port the prototype motion on native scroll.
 
 **Routes** (one row per page route; every `S-n` of the screen table appears; `Auth` is `public` or `user` — no `pro`, payments not selected):
 
 | Path | Page | Screen | Auth | Data loaded | Ticket |
 |---|---|---|---|---|---|
-| / | src/pages/index.astro | S-1 | public | none (prerendered) | 013, 015a, 015b, 015c, 015d |
+| / | src/pages/index.astro | S-1 | public | none (prerendered) | 013, 030, 031, 032, 015 |
 | /about | src/pages/about.astro | S-2 | public | none | 013 |
 | /terms | src/pages/terms.astro | S-3 | public | none | 013 |
 | /privacy | src/pages/privacy.astro | S-4 | public | none | 013 |
@@ -347,7 +347,7 @@ The approved design is the UI. `tokens_path` is `src/styles/tokens.css`; ticket 
 
 | Requirement | Files | Tickets |
 |---|---|---|
-| FR-SCAF-1..3, FR-DB-1..2, FR-API-1..4, FR-AUTH-1..6, FR-AUTHZ-1..2, FR-FE-1..3, FR-SHELL-1..7, FR-MOTION-1..3, FR-MAIL-1..3, FR-DEP-1..3 | the skills' files under `src/`, `migrations/`, `scripts/`, `tests/` | 001, 002, 003, 004, 005, 006, 007, 010, 011, 012, 013, 014, 015a, 015b, 015c, 015d |
+| FR-SCAF-1..3, FR-DB-1..2, FR-API-1..4, FR-AUTH-1..6, FR-AUTHZ-1..2, FR-FE-1..3, FR-SHELL-1..7, FR-MOTION-1..3, FR-MAIL-1..3, FR-DEP-1..3 | the skills' files under `src/`, `migrations/`, `scripts/`, `tests/` | 001, 002, 003, 004, 005, 006, 007, 010, 011, 012, 013, 014, 030, 031, 032, 015 |
 | FR-MOTION-4 | `src/components/Home.tsx`, `src/components/Account.tsx`, `src/server/routes/guest.ts`, `src/email/*` | 028 |
 | FR-1 | `src/db/agents.ts`, `src/server/routes/agent.ts`, `src/pages/onboarding/*`, `src/pages/app/agent/*` | 016 |
 | FR-2 | `src/server/routes/home.ts`, `src/components/Home.tsx`, `src/pages/app/index.astro` | 017 |
