@@ -88,6 +88,7 @@ for (const viewport of VIEWPORTS) {
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(/#main$/);
       await expect(page.locator("#main")).toBeFocused();
+      await page.locator("#main").evaluate((element) => (element as HTMLElement).blur());
 
       await expect(page.getByRole("link", { name: "Sign up" })).toBeVisible();
       if (viewport.width < 1200) {
@@ -96,12 +97,15 @@ for (const viewport of VIEWPORTS) {
         const signIn = page.getByRole("link", { name: "Sign in", exact: true }).first();
         await expect(signIn).toBeVisible();
         if (viewport.width >= 768) await expect(signIn).toBeVisible();
+        await page.getByRole("button", { name: "Close the menu" }).click();
+        await expect(page.getByRole("button", { name: "Open the menu" })).toHaveAttribute("aria-expanded", "false");
       } else {
         await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "How it works" })).toBeVisible();
         await expect(page.getByRole("link", { name: "Sign in", exact: true }).first()).toBeVisible();
       }
 
       await expect(page.locator("select")).toHaveCount(0);
+      await page.mouse.move(0, 0);
       await expectNoSeriousViolations(page);
 
       if (viewport.name !== "tablet") {
@@ -113,13 +117,16 @@ for (const viewport of VIEWPORTS) {
       await page.getByRole("button", { name: "Dark" }).click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
       await expectNoSeriousViolations(page);
-      if (viewport.name !== "tablet") {
-        await page.screenshot({ path: `evidence/012/S-1-default-${viewport.name}-dark.png`, fullPage: true });
-      }
 
+      // The mockup's dark state is the System choice under a dark color scheme.
       await page.getByRole("button", { name: "System" }).click();
       await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
       expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("system");
+      await page.emulateMedia({ colorScheme: "dark" });
+      if (viewport.name !== "tablet") {
+        await page.screenshot({ path: `evidence/012/S-1-default-${viewport.name}-dark.png`, fullPage: true });
+      }
+      await page.emulateMedia({ colorScheme: "light" });
     });
   });
 }
@@ -168,7 +175,11 @@ for (const viewport of [VIEWPORTS[0]!, VIEWPORTS[2]!]) {
       await page.getByTestId("theme-switch").scrollIntoViewIfNeeded();
       await page.getByRole("button", { name: "Dark" }).click();
       await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      await page.getByRole("button", { name: "System" }).click();
+      await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
+      await page.emulateMedia({ colorScheme: "dark" });
       await page.screenshot({ path: `evidence/012/S-5-default-${viewport.name}-dark.png`, fullPage: true });
+      await page.emulateMedia({ colorScheme: "light" });
     });
   });
 }
