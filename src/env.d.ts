@@ -10,6 +10,8 @@ interface Env {
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
   MAILYSEND_API_KEY?: string;
   RESEND_API_KEY?: string;
+  // The live Mailysend Worker, bound in the deploy envs only.
+  MAILYSEND?: Fetcher;
 }
 
 // nodejs_compat gives Workers node:async_hooks; the workers types do not declare the module.

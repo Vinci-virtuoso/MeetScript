@@ -57,7 +57,10 @@
       "ratelimits": [
         { "name": "RATE_LIMITER", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } },
         { "name": "AUTH_RATE_LIMITER", "namespace_id": "3102", "simple": { "limit": 10, "period": 60 } }
-      ]
+      ],
+      // The live Mailysend Worker. Deploy envs only: a binding to a Worker that is not running
+      // locally makes `wrangler dev` answer 503, and locally the adapter falls back to HTTPS or dev.
+      "services": [{ "binding": "MAILYSEND", "service": "sei-mailysend" }]
     },
     "production": {
       "name": "meetscript",
@@ -85,7 +88,10 @@
       "ratelimits": [
         { "name": "RATE_LIMITER", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } },
         { "name": "AUTH_RATE_LIMITER", "namespace_id": "3102", "simple": { "limit": 10, "period": 60 } }
-      ]
+      ],
+      // The live Mailysend Worker. Deploy envs only: a binding to a Worker that is not running
+      // locally makes `wrangler dev` answer 503, and locally the adapter falls back to HTTPS or dev.
+      "services": [{ "binding": "MAILYSEND", "service": "sei-mailysend" }]
     }
   }
 }

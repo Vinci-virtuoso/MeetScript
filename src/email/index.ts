@@ -1,15 +1,21 @@
-// The email seam. Until the email skill is selected the dev transport is the only transport: it
-// writes the login code to the log and keeps it for GET /api/dev/mail locally. No mail key is read
-// here yet, so no local or test run can send a real message.
+// The email seam. Primary: Mailysend through the MAILYSEND service binding (HTTPS fallback to
+// MAILYSEND_API_URL). Fallback: Resend. Without a key the dev transport writes to the log, so the
+// app still signs people in locally and in a preview with no mail key.
 import { createDevEmail } from "./dev.js";
+import { createMailysendEmail, normalizeMailysendUrl } from "./mailysend.js";
 import type { EmailProvider } from "./provider.js";
+import { createResendEmail } from "./resend.js";
 
 export type { EmailMessage, EmailProvider } from "./provider.js";
 
-export type EmailTransport = "dev";
+export type EmailTransport = "mailysend" | "resend" | "dev";
 
 export interface EmailEnv {
   EMAIL_FROM?: string;
+  MAILYSEND_API_URL?: string;
+  MAILYSEND_API_KEY?: string;
+  MAILYSEND?: { fetch(input: Request | string, init?: RequestInit): Promise<Response> } | null;
+  RESEND_API_KEY?: string;
 }
 
 /** `"Name <addr>"` or `"addr"` into the adapter's from shape. */
@@ -20,10 +26,23 @@ export function parseFrom(value: string | undefined): { email: string; name: str
   return { name: "", email: raw || "login@meetscript.local" };
 }
 
-export function emailTransport(_env: EmailEnv): EmailTransport {
+export function emailTransport(env: EmailEnv): EmailTransport {
+  if (env.MAILYSEND_API_KEY && normalizeMailysendUrl(env.MAILYSEND_API_URL)) return "mailysend";
+  if (env.RESEND_API_KEY) return "resend";
   return "dev";
 }
 
 export function createEmailProvider(env: EmailEnv): EmailProvider {
-  return createDevEmail(parseFrom(env.EMAIL_FROM));
+  const from = parseFrom(env.EMAIL_FROM);
+  switch (emailTransport(env)) {
+    case "mailysend":
+      return createMailysendEmail(env.MAILYSEND_API_KEY!, from, {
+        baseUrl: normalizeMailysendUrl(env.MAILYSEND_API_URL)!,
+        binding: env.MAILYSEND ?? null,
+      });
+    case "resend":
+      return createResendEmail(env.RESEND_API_KEY!, from);
+    default:
+      return createDevEmail(from);
+  }
 }
