@@ -1,0 +1,97 @@
+---
+// The shell every MeetScript page renders inside: the skip link, the screen-map navigation, the
+// public account entry, the theme switch and the footer. Each island carries its own ErrorBoundary
+// root so a failed render reports to POST /api/client-errors and the rest of the shell keeps working.
+import Base from "./Base.astro";
+import { ThemeSwitch } from "../components/shell/ThemeSwitch";
+import { ShellProbe } from "../components/shell/ShellProbe";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
+const path = Astro.url.pathname;
+const probe = Astro.url.searchParams.has("probe");
+const documentTitle = title.includes("MeetScript") ? title : `${title} | MeetScript`;
+
+const primary = [
+  { href: "/", label: "Home" },
+  { href: "/app/meetings", label: "Meetings" },
+  { href: "/app/actions", label: "Actions" },
+  { href: "/app/chat", label: "Chat" },
+  { href: "/app/inbox", label: "Inbox" },
+  { href: "/app/scheduled", label: "Scheduled" },
+  { href: "/app/settings/workspace", label: "Settings" },
+];
+
+const legal = [
+  { href: "/about", label: "About" },
+  { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+];
+
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+const linkClass = (active: boolean) =>
+  `inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium transition-colors ${
+    active ? "bg-surface-selected text-text" : "text-text-muted hover:bg-surface-subtle hover:text-text"
+  }`;
+---
+
+<Base title={documentTitle} description={description}>
+  <a
+    href="#main"
+    class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-[60] focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-md focus:bg-surface-raised focus:px-4 focus:text-text focus:shadow-raised"
+  >
+    Skip to content
+  </a>
+  <div class="mx-auto flex min-h-screen w-full max-w-[var(--layout-site)] flex-col px-4 md:px-8 min-[1200px]:px-12">
+    <header class="flex flex-wrap items-center gap-x-3 gap-y-2 py-3">
+      <a href="/" aria-label="MeetScript home" class="inline-flex min-h-11 items-center gap-2 rounded-md px-1 text-text">
+        <span aria-hidden="true" class="relative flex size-7 items-center justify-center rounded-full border-2 border-action">
+          <span class="size-2 rounded-full bg-brand"></span>
+        </span>
+        <span class="font-heading text-2xl leading-none tracking-title">MeetScript</span>
+      </a>
+
+      <nav aria-label="Main" class="order-3 flex w-full flex-wrap items-center gap-1 md:order-none md:w-auto">
+        {primary.map((item) => (
+          <a href={item.href} class={linkClass(isCurrent(item.href))} aria-current={isCurrent(item.href) ? "page" : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="ms-auto flex items-center gap-2">
+        <a href="/sign-in" class="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-text underline-offset-4 hover:underline">
+          Sign in
+        </a>
+        <ThemeSwitch client:load />
+        {probe && <ShellProbe client:load />}
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1" class="flex-1 pb-12">
+      <slot />
+    </main>
+
+    <footer class="mt-8 flex flex-col gap-2 border-t border-border py-4 text-sm text-text-muted">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <p class="max-w-[var(--layout-prose)]">MeetScript. The meeting agent that writes minutes with receipts.</p>
+        <nav aria-label="Legal" class="flex flex-wrap items-center gap-1">
+          {legal.map((item) => (
+            <a href={item.href} class={linkClass(isCurrent(item.href))} aria-current={isCurrent(item.href) ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+      <p class="font-mono text-xs tracking-label">Google Meet only · No paid plans</p>
+    </footer>
+  </div>
+  <script>
+    import { applyStoredTheme } from "../scripts/theme";
+    applyStoredTheme();
+  </script>
+</Base>

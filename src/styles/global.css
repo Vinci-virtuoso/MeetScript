@@ -1,0 +1,182 @@
+/* Tailwind v4 entry for MeetScript. The design tokens are NOT redeclared here: every page loads
+   /tokens.css (a byte copy of .spec/design/tokens.css), and this file maps shadcn's semantic names
+   onto those custom properties. `inline reference` writes the token var straight into the utility
+   and emits no variable of its own, so light, dark and system themes keep working through
+   [data-theme] without a `dark` class and without a self-referencing border cycle. */
+@import "tailwindcss";
+@import "./font.css";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source "../";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme inline reference {
+  /* shadcn semantic names -> MeetScript tokens */
+  --color-background: var(--color-bg);
+  --color-foreground: var(--color-text);
+  --color-card: var(--color-surface-raised);
+  --color-card-foreground: var(--color-text);
+  --color-popover: var(--color-surface-raised);
+  --color-popover-foreground: var(--color-text);
+  --color-primary: var(--color-action);
+  --color-primary-foreground: var(--color-action-text);
+  --color-secondary: var(--color-surface);
+  --color-secondary-foreground: var(--color-text);
+  --color-muted: var(--color-surface-subtle);
+  --color-muted-foreground: var(--color-text-muted);
+  --color-accent: var(--color-accent-subtle);
+  --color-accent-foreground: var(--color-text);
+  --color-destructive: var(--color-danger);
+  --color-destructive-foreground: var(--color-danger-solid-text);
+  --color-border: var(--color-border);
+  --color-input: var(--color-border-control);
+  --color-ring: var(--color-focus);
+
+  /* Product names for direct use in islands, pages and product components */
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-subtle: var(--color-surface-subtle);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-surface-selected: var(--color-surface-selected);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-border-control: var(--color-border-control);
+  --color-link: var(--color-link);
+  --color-focus: var(--color-focus);
+  --color-action: var(--color-action);
+  --color-action-hover: var(--color-action-hover);
+  --color-action-text: var(--color-action-text);
+  --color-accent-subtle: var(--color-accent-subtle);
+  --color-accent-text: var(--color-accent-text);
+  --color-brand: var(--color-accent);
+  --color-brand-hover: var(--color-accent);
+  --color-brand-soft: var(--color-accent-subtle);
+  --color-brand-text: var(--color-accent-text);
+  --color-danger: var(--color-danger);
+  --color-danger-solid: var(--color-danger-solid);
+  --color-danger-solid-text: var(--color-danger-solid-text);
+  --color-danger-soft: var(--color-danger-bg);
+  --color-success: var(--color-success);
+  --color-success-soft: var(--color-success-bg);
+  --color-warning: var(--color-warning);
+  --color-warning-soft: var(--color-warning-bg);
+  --color-info: var(--color-info);
+  --color-info-soft: var(--color-info-bg);
+  --color-skeleton: var(--color-skeleton);
+  --color-band: var(--color-band);
+  --color-band-text: var(--color-band-text);
+  --color-band-muted: var(--color-band-muted);
+  --color-glass: var(--color-glass);
+  --color-glass-edge: var(--color-glass-edge);
+  --color-scrim: var(--color-scrim);
+  --color-stage-1: var(--color-stage-1);
+  --color-stage-2: var(--color-stage-2);
+  --color-stage-3: var(--color-stage-3);
+  --color-stage-4: var(--color-stage-4);
+  --color-stage-text: var(--color-stage-text);
+  --color-stage-muted: var(--color-stage-muted);
+
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  --text-xs: var(--text-caption);
+  --text-sm: var(--text-sm);
+  --text-base: var(--text-base);
+  --text-lg: var(--text-lead);
+  --text-xl: var(--text-h3);
+  --text-2xl: var(--text-h2);
+  --text-caption: var(--text-caption);
+  --text-meta: var(--text-meta);
+  --text-lead: var(--text-lead);
+  --text-h3: var(--text-h3);
+  --text-h2: var(--text-h2);
+  --text-title-sm: var(--text-title-sm);
+  --text-title: var(--text-title);
+  --text-display-sm: var(--text-display-sm);
+  --text-display: var(--text-display);
+  --text-display-xl: var(--text-display-xl);
+
+  --leading-display: var(--leading-display);
+  --leading-title: var(--leading-title);
+  --leading-heading: var(--leading-heading);
+  --leading-snug: var(--leading-snug);
+  --leading-normal: var(--leading-normal);
+  --leading-relaxed: var(--leading-relaxed);
+
+  --tracking-display: var(--tracking-display);
+  --tracking-title: var(--tracking-title);
+  --tracking-heading: var(--tracking-heading);
+  --tracking-eyebrow: var(--tracking-eyebrow);
+  --tracking-label: var(--tracking-label);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-md);
+  --radius-xl: var(--radius-lg);
+  --radius-2xl: var(--radius-xl);
+  --radius-3xl: var(--radius-xl);
+  --radius-4xl: var(--radius-pill);
+  --radius-full: var(--radius-pill);
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-raised: var(--shadow-md);
+  --shadow-pop: var(--shadow-lg);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+    }
+  }
+  html {
+    background: var(--color-bg);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    margin: 0;
+    color: var(--color-text);
+    background: var(--color-bg);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: var(--weight-regular);
+    line-height: var(--leading-normal);
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+  }
+  * {
+    border-color: var(--color-border);
+  }
+  :focus-visible {
+    outline: var(--border-focus) solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  /* A theme change repaints at once instead of animating colour. */
+  html[data-theme-switching],
+  html[data-theme-switching] *,
+  html[data-theme-switching] *::before,
+  html[data-theme-switching] *::after {
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

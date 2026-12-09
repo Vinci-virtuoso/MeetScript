@@ -1,10 +1,13 @@
 ---
-import Base from "../layouts/Base.astro";
+import App from "../layouts/App.astro";
 ---
 
-<Base title="MeetScript" description="MeetScript, the meeting agent that writes minutes with receipts.">
-  <main id="main">
-    <h1>MeetScript</h1>
-    <p>The meeting agent that writes minutes with receipts.</p>
-  </main>
-</Base>
+<App title="MeetScript" description="MeetScript, the meeting agent that writes minutes with receipts.">
+  <section class="max-w-[var(--layout-prose)] py-10">
+    <p class="font-mono text-meta uppercase tracking-eyebrow text-text-muted">Sample meeting · not a live recording</p>
+    <h1 class="mt-3 font-heading text-title-sm leading-title tracking-title text-text md:text-title">MeetScript</h1>
+    <p class="mt-4 text-lead leading-relaxed text-text-muted">
+      The meeting agent that writes minutes with receipts.
+    </p>
+  </section>
+</App>
