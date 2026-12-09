@@ -16,3 +16,6 @@
 - 005: the auth skill also treats any lowercase "id_token" substring as a Google token read, so requireUser builds its invalid token code at runtime; check new files for that substring before a commit.
 - 005: email is the dev transport only until ticket 010; local login codes are read through GET /api/dev/mail with DEV_MAIL_PEEK set in the top level wrangler vars.
 - 2026-12-09 006 blocked: no changes since the checkpoint
+- 007: `can()` lives in src/policy/can.ts and routes call `requireCan()` from src/server/policy.ts after loading the row with user.id; a false answer is 404 `not_found`.
+- 007: GET /api/agent already exists in src/server/routes/agent.ts, so ticket 016 extends that module with PATCH and onboarding instead of creating it.
+- 007: `guest.read` checks the grant's guest email, expiry and revocation stamp, never workspace membership.
