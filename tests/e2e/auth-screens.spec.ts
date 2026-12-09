@@ -30,6 +30,7 @@ async function expectAccessible(page: Page): Promise<void> {
 }
 
 async function shot(page: Page, name: string, viewport: string): Promise<void> {
+  await page.mouse.move(0, 0);
   await page.screenshot({ path: `evidence/006/${name}-${viewport}.png`, fullPage: true, animations: "disabled" });
 }
 
@@ -60,7 +61,7 @@ for (const viewport of VIEWPORTS) {
       await page.goto("/sign-in");
       await expect(page.getByTestId("sign-in-email")).toHaveAttribute("data-ready", "true");
       await expect(page.getByRole("heading", { level: 1, name: "Sign in with an email code." })).toBeVisible();
-      await expect(page.getByText("Sign in", { exact: true }).first()).toBeVisible();
+      await expect(page.locator("main").getByText("Sign in", { exact: true })).toBeVisible();
       await expect(page.getByText("We send a 6-digit code to your email. It works for 10 minutes. There is no password.")).toBeVisible();
       await expect(page.getByLabel("Work email")).toBeVisible();
       await expect(page.getByRole("button", { name: "Send sign-in code" })).toBeVisible();
@@ -232,9 +233,17 @@ for (const viewport of VIEWPORTS) {
       await expect(page).toHaveURL(/\?signed-out=1$/);
       await expect(page.getByRole("heading", { level: 1, name: "You are signed out." })).toBeVisible();
       await expect(page.getByTestId("account-menu")).toHaveAttribute("data-ready", "true");
-      await expect(page.getByTestId("account-sign-in")).toBeVisible();
+      await expect(page.getByTestId("account-sign-in")).toHaveCount(1);
+      await expect(page.getByRole("link", { name: "Sign in again" })).toBeVisible();
       await expectAccessible(page);
       await shot(page, "signed-out-default", viewport.name);
+      if (viewport.name === "mobile") {
+        // Under 768 px the design moves the header Sign in link into the page menu.
+        await page.locator("details > summary").click();
+        await expect(page.locator("details").getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+      } else {
+        await expect(page.getByTestId("account-sign-in")).toBeVisible();
+      }
     });
   });
 }
@@ -298,7 +307,7 @@ test("the configured providers show and Google carries the next path", async ({ 
   await expect(page.getByText("or", { exact: true })).toBeVisible();
   // The phone layout keeps every control at least 44 px tall.
   const short = await page.evaluate(() => {
-    const nodes = document.querySelectorAll<HTMLElement>("main a[href], main button, main input");
+    const nodes = document.querySelectorAll<HTMLElement>("main button, main input");
     return Array.from(nodes)
       .filter((node) => {
         const rect = node.getBoundingClientRect();

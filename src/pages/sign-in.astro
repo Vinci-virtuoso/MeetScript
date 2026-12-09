@@ -1,0 +1,27 @@
+---
+import { env } from "cloudflare:workers";
+import App from "../layouts/App.astro";
+import { SignIn } from "../components/SignIn";
+import { githubConfigured } from "../server/auth/login";
+import { googleConfigured } from "../server/auth/google";
+
+const bindings = env as unknown as Env;
+const params = Astro.url.searchParams;
+const signUp = params.get("intent") === "signup";
+---
+
+<App title={signUp ? "Create your agent" : "Sign in"} description="Sign in to MeetScript with a 6-digit email code. It works for 10 minutes and there is no password.">
+  <div class="mx-auto w-full max-w-[var(--layout-auth)] px-4 py-8 md:px-0 md:pt-16">
+    <SignIn
+      client:load
+      mode={signUp ? "sign-up" : "sign-in"}
+      step="email"
+      next={params.get("next") ?? "/app"}
+      email={params.get("email") ?? undefined}
+      provider={params.get("provider") ?? undefined}
+      oauthError={params.get("error") ?? undefined}
+      githubEnabled={githubConfigured(bindings)}
+      googleEnabled={googleConfigured(bindings)}
+    />
+  </div>
+</App>
