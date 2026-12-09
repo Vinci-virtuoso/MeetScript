@@ -1,7 +1,7 @@
 ---
 id: 007
 title: Authorization policies for MeetScript
-status: ready
+status: doing
 deps: [005]
 verify: "npx vitest run --project unit src/policy/can.test.ts"
 budget: 8
