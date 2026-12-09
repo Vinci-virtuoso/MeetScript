@@ -1,0 +1,50 @@
+---
+// The public footer: the brand block, the Product, Company and Legal columns from PAGES, the base
+// line and the theme switch. Every link comes from the registry, none is written by hand.
+import { ThemeSwitch } from "./ThemeSwitch";
+import { PAGES, SITE, type FooterGroup } from "../../site.js";
+
+const columns: Array<{ heading: string; group: FooterGroup }> = [
+  { heading: "Product", group: "product" },
+  { heading: "Company", group: "company" },
+  { heading: "Legal", group: "legal" },
+];
+const linksFor = (group: FooterGroup) => PAGES.filter((page) => page.footer?.includes(group));
+---
+
+<footer class="mt-20 border-t border-border">
+  <div class="mx-auto grid w-full max-w-[var(--layout-site)] gap-8 px-4 pb-8 pt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] md:px-8 min-[1200px]:px-12">
+    <div class="grid max-w-[36ch] content-start gap-3">
+      <a href="/" aria-label={`${SITE.name} home`} class="inline-flex min-h-11 items-center gap-2 rounded-md text-text">
+        <span aria-hidden="true" class="grid size-[30px] place-items-center rounded-full shadow-[inset_0_0_0_2px_var(--color-text)]">
+          <span class="size-2.5 rounded-full bg-brand"></span>
+        </span>
+        <span aria-hidden="true" class="font-heading text-[1.625rem] leading-none tracking-title">{SITE.name}</span>
+      </a>
+      <p class="max-w-[36ch] text-sm leading-normal text-text-muted">{SITE.description}</p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-6 md:grid-cols-3">
+      {columns.map((column) => (
+        <div class="min-w-0">
+          <h2 class="mb-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted">{column.heading}</h2>
+          {linksFor(column.group).map((page) => (
+            <a href={page.path} class="flex min-h-11 items-center text-sm text-text [overflow-wrap:anywhere] hover:underline">
+              {page.footerLabel ?? page.label ?? page.title}
+            </a>
+          ))}
+          {column.group === "company" && (
+            <a href={`mailto:${SITE.contact}`} class="flex min-h-11 items-center text-sm text-text [overflow-wrap:anywhere] hover:underline">
+              {SITE.contact}
+            </a>
+          )}
+        </div>
+      ))}
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-6 md:col-span-2">
+      <p class="font-mono text-meta tracking-label text-text-muted">Runs on Cloudflare · Google Meet only · No paid plans</p>
+      <ThemeSwitch client:load />
+    </div>
+  </div>
+</footer>

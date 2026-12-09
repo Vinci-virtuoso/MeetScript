@@ -2,11 +2,20 @@
 // The head shared by every page. /tokens.css is a byte copy of the approved design tokens and is
 // loaded first on every page. /fonts.css carries the design's self-hosted type (Instrument Serif,
 // Geist and Geist Mono); scripts/copy-styles.mjs copies both files into public/ before dev and build.
+// The title, description, canonical URL and Open Graph tags come from the page and fall back to SITE.
+import { SITE } from "../site.js";
+
 interface Props {
   title: string;
   description?: string;
+  canonical?: string;
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const { title, description = SITE.description, canonical, noindex = false } = Astro.props;
+const documentTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const path = Astro.url.pathname;
+const canonicalUrl = canonical ?? `${SITE.origin}${path}`;
+const ogImage = `${SITE.origin}/og.png`;
 ---
 
 <!doctype html>
@@ -14,11 +23,29 @@ const { title, description } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <title>{documentTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={documentTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={documentTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/tokens.css" />
     <link rel="stylesheet" href="/fonts.css" />
+    <script>
+      import { applyStoredTheme } from "../scripts/theme";
+      applyStoredTheme();
+    </script>
     <slot name="head" />
   </head>
   <body>

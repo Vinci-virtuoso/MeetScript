@@ -1,0 +1,30 @@
+---
+import App from "../layouts/App.astro";
+import { requestId } from "../server/log.js";
+
+const rawId = requestId(Astro.request);
+const parts = rawId.split("-");
+const id = parts.length >= 3 ? `${parts[0]!.slice(0, 4)}-${parts[1]}-${parts[2]!.slice(0, 4)}` : rawId.slice(0, 13);
+---
+
+<App title="Page not found" description="The page or meeting is not available. It may not exist, or your account may not have access to it." current="/404" noindex>
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 min-[1200px]:px-12">
+    <div class="grid max-w-[640px] gap-6 py-16">
+      <p aria-hidden="true" class="font-heading text-display leading-none text-text-muted">404</p>
+      <h1 class="font-heading text-title-sm leading-title tracking-title text-text md:text-title">This page is not here.</h1>
+      <p class="max-w-[var(--layout-prose)] text-lead leading-relaxed text-text-muted">
+        The page or meeting is not available. It may not exist, or your account may not have access to it.
+      </p>
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/" class="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-action-text shadow-key">Go to the home page</a>
+        <a href="/sign-in" class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-text no-underline">
+          Sign in with a different email
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+      <p class="font-mono text-meta tracking-label text-text-muted">Request ID <span class="font-mono">{id}</span></p>
+    </div>
+  </div>
+</App>

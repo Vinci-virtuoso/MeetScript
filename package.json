@@ -9,7 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/og-image.mjs && astro build",
     "predev": "node scripts/copy-styles.mjs",
     "prebuild": "node scripts/copy-styles.mjs",
     "preview": "wrangler dev -c dist/server/wrangler.json --port 8787 --ip 127.0.0.1 --persist-to .wrangler/state",

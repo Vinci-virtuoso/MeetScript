@@ -1,0 +1,27 @@
+---
+import App from "../layouts/App.astro";
+import { SITE } from "../site.js";
+---
+
+<App title="About" description="Who makes MeetScript, how the meeting agent works and the honest limits of the preview." current="/about">
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 pb-16 pt-10 md:px-8 md:pt-16 min-[1200px]:px-12">
+    <article class="prose max-w-[var(--layout-prose)]">
+      <h1 class="font-heading text-title-sm leading-title tracking-title text-text md:text-title">About MeetScript</h1>
+      <p class="mt-4 text-lead leading-relaxed text-text-muted">
+        MeetScript is a personal meeting agent for Google Meet. It joins visibly as a participant, records only with consent and writes minutes with a source for every claim.
+      </p>
+      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">How it works</h2>
+      <p class="mt-3 leading-relaxed text-text">
+        You give the agent a Meet link or invite its address to a calendar event. It joins under its own name, records the audio, transcribes the meeting and turns the transcript into minutes. Every factual line carries a receipt stub back to the segment it came from.
+      </p>
+      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">The honest limits</h2>
+      <p class="mt-3 leading-relaxed text-text">
+        Capture is off in this preview. The interface says so before any input and no page claims a live recording. The application runs on Cloudflare, and the only outside services are the approved email transports.
+      </p>
+      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">Contact</h2>
+      <p class="mt-3 leading-relaxed text-text">
+        Write to <a class="font-medium text-link underline underline-offset-4" href={`mailto:${SITE.contact}`}>{SITE.contact}</a>.
+      </p>
+    </article>
+  </div>
+</App>

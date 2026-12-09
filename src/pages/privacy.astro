@@ -1,0 +1,35 @@
+---
+import App from "../layouts/App.astro";
+import { SITE } from "../site.js";
+---
+
+<App title="Privacy" description="What MeetScript stores, where it lives, how long it stays and how deletion works." current="/privacy">
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 pb-16 pt-10 md:px-8 md:pt-16 min-[1200px]:px-12">
+    <article class="prose max-w-[var(--layout-prose)]">
+      <p class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">Draft until the owner approves</p>
+      <h1 class="mt-3 font-heading text-title-sm leading-title tracking-title text-text md:text-title">Privacy</h1>
+      <p class="mt-4 text-lead leading-relaxed text-text-muted">
+        MeetScript keeps the meeting record you can check: the transcript, the minutes, the sources and the deliveries. This page says what is stored, where and for how long.
+      </p>
+      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">What is stored</h2>
+      <p class="mt-3 leading-relaxed text-text">
+        Your verified email, the workspace and its members, the meetings your agent attended, the transcript segments, the minutes, the source links and the recap delivery states. Audio is stored in a private bucket and is never a public URL.
+      </p>
+      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">Where it lives</h2>
+      <p class="mt-3 leading-relaxed text-text">
+        The application and its data run on Cloudflare: D1 for the relational record, R2 for audio and manifests, KV for short-lived sign-in counters. Approved email transports send the sign-in code and the recap.
+      </p>
+      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">How long it stays</h2>
+      <p class="mt-3 leading-relaxed text-text">
+        Audio and content follow the retention you set for the workspace. A source past its audio retention keeps the transcript and says the audio expired.
+      </p>
+      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">Deletion</h2>
+      <p class="mt-3 leading-relaxed text-text">
+        An owner can delete all meeting content after typing the workspace name. Access stops at once and the cleanup steps show their real state until they complete.
+      </p>
+      <p class="mt-3 leading-relaxed text-text">
+        Questions go to <a class="font-medium text-link underline underline-offset-4" href={`mailto:${SITE.contact}`}>{SITE.contact}</a>.
+      </p>
+    </article>
+  </div>
+</App>

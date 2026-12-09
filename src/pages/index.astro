@@ -1,13 +1,22 @@
 ---
 import App from "../layouts/App.astro";
+import { SITE } from "../site.js";
 ---
 
-<App title="MeetScript" description="MeetScript, the meeting agent that writes minutes with receipts.">
-  <section class="max-w-[var(--layout-prose)] py-10">
-    <p class="font-mono text-meta uppercase tracking-eyebrow text-text-muted">Sample meeting · not a live recording</p>
-    <h1 class="mt-3 font-heading text-title-sm leading-title tracking-title text-text md:text-title">MeetScript</h1>
-    <p class="mt-4 text-lead leading-relaxed text-text-muted">
-      The meeting agent that writes minutes with receipts.
-    </p>
-  </section>
+<App title={`${SITE.name}: ${SITE.tagline}`} description={SITE.description} current="/">
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 pb-16 pt-8 md:px-8 md:pt-12 min-[1200px]:px-12">
+    <section class="grid max-w-[var(--layout-hero-copy)] gap-5">
+      <p class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">
+        <span class="mr-2 inline-block size-2 rounded-full bg-brand"></span>Sample meeting · not a live recording
+      </p>
+      <h1 class="font-heading text-title-sm leading-title tracking-title text-text md:text-title">Meetings, with receipts.</h1>
+      <p class="max-w-[var(--layout-prose)] text-lead leading-relaxed text-text-muted">
+        MeetScript attends visibly, records with consent and writes minutes you can check against what was said.
+      </p>
+      <div class="flex flex-wrap items-center gap-4 pt-2">
+        <a href="/sign-in?intent=signup" class="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-action-text shadow-key">Get your meeting agent</a>
+        <a href="/about" class="inline-flex min-h-11 items-center text-sm font-medium text-text underline-offset-4 hover:underline">How it works</a>
+      </div>
+    </section>
+  </div>
 </App>

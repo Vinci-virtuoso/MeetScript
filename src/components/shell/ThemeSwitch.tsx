@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { cn } from "@/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { applyTheme, readTheme, storeTheme, type Theme } from "../../scripts/theme";
 
 const ITEMS: Array<{ value: Theme; label: string }> = [
@@ -44,38 +44,29 @@ function ThemeSwitchControl() {
     setReady(true);
   }, []);
 
-  function choose(value: Theme): void {
+  function choose(next: string[]): void {
+    const value = next[0];
+    if (value !== "light" && value !== "dark" && value !== "system") return;
     setTheme(value);
     storeTheme(value);
     applyTheme(value);
   }
 
   return (
-    <div
-      role="group"
+    <ToggleGroup
       aria-label="Theme"
+      value={[theme]}
+      onValueChange={choose}
       data-testid="theme-switch"
       data-ready={ready ? "true" : undefined}
-      className="inline-flex items-center gap-1 rounded-full border border-border bg-surface p-1"
     >
       {ITEMS.map((item) => (
-        <button
-          key={item.value}
-          type="button"
-          aria-pressed={theme === item.value}
-          onClick={() => choose(item.value)}
-          className={cn(
-            "inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-medium transition-colors",
-            theme === item.value
-              ? "bg-action text-action-text"
-              : "text-text-muted hover:bg-surface-subtle hover:text-text",
-          )}
-        >
+        <ToggleGroupItem key={item.value} value={item.value} aria-label={item.label}>
           <Icon value={item.value} />
           <span>{item.label}</span>
-        </button>
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
 

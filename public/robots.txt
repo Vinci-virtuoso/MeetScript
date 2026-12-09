@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /app
+Disallow: /account
+Disallow: /api
+Disallow: /auth
+
+Sitemap: https://meetscript.divineweb.co/sitemap.xml
