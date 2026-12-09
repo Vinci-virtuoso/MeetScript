@@ -25,3 +25,6 @@
 - 011: scripts/deploy.sh keeps only JWT_SECRET required; the GitHub/Google pairs and mail keys are OPTIONAL_SECRETS because the architecture keeps provider keys unset and the email seam falls back to dev.
 - 011: the deploy builds with `CLOUDFLARE_ENV=<env> astro build` and then runs migrations and `wrangler deploy` against `dist/server/wrangler.json`, because `--env` on deploy does not rewrite the generated config.
 - 011: the HTTP checks are `/healthz`, `/` and `/api/openapi.json`; `wrangler.jsonc` already carries both envs with distinct names, divineweb.co origins and custom-domain routes.
+- 012: Tailwind reads `text-[var(--text-title)]` as a color; use the theme size utilities (`text-title`, `text-display`) for token font sizes.
+- 012: the app-shell check wants about, terms, privacy and 404 files even when a later ticket writes their final copy, so ship a real shell and real prose early.
+- 012: `src/site.ts` drives nav, footer, sitemap and og.png; add `publicNav`, `appNav` and `footer` flags to PAGES instead of writing links by hand.
