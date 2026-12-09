@@ -1,0 +1,90 @@
+{
+  // MeetScript. Top level is the local config (astro dev, wrangler dev and vitest); the preview and
+  // production envs are the two deploy targets. Non-inheritable keys are repeated in each env on
+  // purpose: wrangler does not merge arrays from the top level into an env.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meetscript",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true, "head_sampling_rate": 1 },
+  "vars": {
+    "APP_VERSION": "0.2.0",
+    "APP_ORIGIN": "http://127.0.0.1:8787",
+    "EMAIL_FROM": "MeetScript <login@meetscript.local>",
+    "MAILYSEND_API_URL": "",
+    "CAPTURE_ENABLED": "false",
+    "CONSENT_VERSION": "draft-1"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "meetscript",
+      "database_id": "76d6ea15-6b99-4f8d-9c6c-b925b7de770a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [{ "binding": "AUTH_KV", "id": "cf5843fa4a38b8e3fb15600bbf86f264" }],
+  "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "meetscript_events" }],
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } },
+    { "name": "AUTH_RATE_LIMITER", "namespace_id": "3102", "simple": { "limit": 10, "period": 60 } }
+  ],
+  "env": {
+    "preview": {
+      "name": "meetscript-preview",
+      // The custom domain: `wrangler deploy` attaches the host; APP_ORIGIN is the same host.
+      "routes": [{ "pattern": "meetscript-preview.divineweb.co", "custom_domain": true }],
+      "observability": { "enabled": true, "head_sampling_rate": 1 },
+      "vars": {
+        "APP_VERSION": "0.2.0",
+        "APP_ORIGIN": "https://meetscript-preview.divineweb.co",
+        "EMAIL_FROM": "MeetScript <noreply@mail.divineweb.co>",
+        "MAILYSEND_API_URL": "https://sei-mailysend.tropos.workers.dev",
+        "CAPTURE_ENABLED": "false",
+        "CONSENT_VERSION": "draft-1"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "meetscript-preview",
+          "database_id": "7fab293d-82a2-47e8-a901-1b906767724f",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [{ "binding": "AUTH_KV", "id": "1fbfb88323641db1f3643aa0fcdf5842" }],
+      "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "meetscript_events" }],
+      "ratelimits": [
+        { "name": "RATE_LIMITER", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } },
+        { "name": "AUTH_RATE_LIMITER", "namespace_id": "3102", "simple": { "limit": 10, "period": 60 } }
+      ]
+    },
+    "production": {
+      "name": "meetscript",
+      // Never *.workers.dev: Google OAuth refuses it and sign-in cookies bind to one host.
+      "routes": [{ "pattern": "meetscript.divineweb.co", "custom_domain": true }],
+      "observability": { "enabled": true, "head_sampling_rate": 1 },
+      "vars": {
+        "APP_VERSION": "0.2.0",
+        "APP_ORIGIN": "https://meetscript.divineweb.co",
+        "EMAIL_FROM": "MeetScript <noreply@mail.divineweb.co>",
+        "MAILYSEND_API_URL": "https://sei-mailysend.tropos.workers.dev",
+        "CAPTURE_ENABLED": "false",
+        "CONSENT_VERSION": "draft-1"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "meetscript",
+          "database_id": "76d6ea15-6b99-4f8d-9c6c-b925b7de770a",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [{ "binding": "AUTH_KV", "id": "cf5843fa4a38b8e3fb15600bbf86f264" }],
+      "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "meetscript_events" }],
+      "ratelimits": [
+        { "name": "RATE_LIMITER", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } },
+        { "name": "AUTH_RATE_LIMITER", "namespace_id": "3102", "simple": { "limit": 10, "period": 60 } }
+      ]
+    }
+  }
+}

@@ -1,38 +1,27 @@
 ---
-import '@fontsource/inter/400.css';
-import '@fontsource/inter/500.css';
-import '@fontsource/inter/600.css';
-import '../styles/global.css';
-const { title = 'MeetScript — your meetings, with receipts.' } = Astro.props;
+// The head shared by every page. /tokens.css is a byte copy of the approved design tokens and is
+// loaded first on every page. /fonts.css carries the design's self-hosted type (Instrument Serif,
+// Geist and Geist Mono); scripts/copy-styles.mjs copies both files into public/ before dev and build.
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="A quiet meeting notebook with precise evidence and visible recording controls."
-    />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    <script is:inline>
-      try {
-        const t = localStorage.getItem('ms-theme') || 'system';
-        document.documentElement.dataset.theme =
-          t === 'system'
-            ? matchMedia('(prefers-color-scheme:dark)').matches
-              ? 'dark'
-              : 'light'
-            : t;
-      } catch {}
-    </script>
+    {description && <meta name="description" content={description} />}
+    <meta name="color-scheme" content="light dark" />
+    <link rel="stylesheet" href="/tokens.css" />
+    <link rel="stylesheet" href="/fonts.css" />
+    <slot name="head" />
   </head>
   <body>
-    <a class="skip" href="#main">
-      Skip to content
-    </a>
     <slot />
   </body>
 </html>

@@ -1,0 +1,331 @@
+/* MeetScript design tokens. The single source of every visual value.
+   The build copies this file byte for byte (src/styles/tokens.css).
+   Direction: warm paper, ink and one vermilion accent that means "the agent is
+   recording". Instrument Serif for display, Geist for UI, Geist Mono for time
+   codes and metadata. Dark mode is designed: raised surfaces get lighter, the
+   accent loses chroma, shadows give way to tone. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Neutral ramp (warm paper, OKLCH hue about 80) */
+  --color-bg: #f4efe6;
+  --color-surface: #fbf8f2;
+  --color-surface-raised: #fffdf9;
+  --color-surface-subtle: #ebe4d8;
+  --color-surface-sunken: #efe9de;
+  --color-surface-selected: #e4dacb;
+  --color-border: #dcd3c4;
+  --color-border-control: #8b8172;
+  --color-text: #1d1a16;
+  --color-text-muted: #5f584e;
+
+  /* The one filled action: an ink pill (Platen) */
+  --color-action: #1d1a16;
+  --color-action-hover: #38322a;
+  --color-action-text: #fbf8f2;
+
+  /* Accent: vermilion. It marks the agent and live recording, nothing else */
+  --color-accent: #b4431d;
+  --color-accent-text: #fffaf3;
+  --color-accent-subtle: #f6e3d7;
+  /* Journey carousel stages (landing). Text on every stage uses --color-stage-text (at least 7:1). */
+  --color-stage-1: #2c374a;
+  --color-stage-2: #7e331a;
+  --color-stage-3: #34483b;
+  --color-stage-4: #4e3d2c;
+  --color-stage-text: #fbf5ec;
+  --color-stage-muted: #d9cfc1;
+
+  --color-link: #9a3a18;
+  --color-focus: #2b5fc4;
+
+  /* Semantic */
+  --color-success: #2f6a3a;
+  --color-success-bg: #e3eedb;
+  --color-warning: #7f560b;
+  --color-warning-bg: #f5e8c6;
+  --color-danger: #a3243f;
+  --color-danger-bg: #f8e2e5;
+  --color-danger-solid: #a3243f;
+  --color-danger-solid-text: #fffaf3;
+  --color-info: #2b5a88;
+  --color-info-bg: #e1eaf3;
+
+  /* Pacing band on the landing (Linea section changes), glass chrome, overlays */
+  --color-band: #1d1a16;
+  --color-band-text: #f4efe6;
+  --color-band-muted: #b9afa1;
+  --color-glass: #fbf8f2c7;
+  --color-glass-edge: #fffdf9b3;
+  --color-scrim: #1d1a1666;
+  --color-skeleton: #e7dfd2;
+
+  /* Hero object (the typewriter scene reads these at runtime; a theme change repaints it) */
+  --color-scene-body: #c9452f;
+  --color-scene-metal: #cfc9bf;
+  --color-scene-key: #1d1a16;
+  --color-scene-legend: #f4efe6;
+  --color-scene-paper: #fbf7ef;
+  --color-scene-type: #2a2520;
+  --color-scene-cite: #b4431d;
+  --color-scene-shadow: #3a2412;
+
+  /* Type */
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-caption: 0.75rem;
+  --text-meta: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lead: 1.125rem;
+  --text-h3: 1.25rem;
+  --text-h2: 1.75rem;
+  --text-title-sm: 2.25rem;
+  --text-title: 2.75rem;
+  --text-display-sm: 3.25rem;
+  --text-display: 4.25rem;
+  --text-display-xl: 5.5rem;
+
+  --leading-display: 0.98;
+  --leading-title: 1.05;
+  --leading-heading: 1.25;
+  --leading-snug: 1.35;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+
+  --tracking-display: -0.015em;
+  --tracking-title: -0.01em;
+  --tracking-heading: -0.005em;
+  --tracking-eyebrow: 0.12em;
+  --tracking-label: 0.04em;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  /* Space: 4 px base */
+  --space-0: 0;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  --size-control: 44px;
+  --size-control-sm: 36px;
+  --size-control-lg: 52px;
+  --size-key: 32px;
+  --size-icon: 20px;
+  --size-icon-sm: 16px;
+  --size-avatar: 36px;
+  --size-header: 64px;
+  --size-dock: 64px;
+  --size-day: 112px;
+
+  /* Shape: one rounded family */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --border-hairline: 1px;
+  --border-focus: 2px;
+
+  /* Elevation: warm, soft, layered */
+  --shadow-xs: 0 1px 2px #2a1d1012;
+  --shadow-sm: 0 1px 2px #2a1d1012, 0 4px 12px -4px #2a1d101a;
+  --shadow-md: 0 1px 2px #2a1d1014, 0 12px 32px -12px #2a1d102e;
+  --shadow-lg: 0 2px 6px #2a1d101a, 0 28px 72px -20px #2a1d1047;
+  --shadow-sheet: inset 0 1px 0 #fffdf9cc, 0 1px 2px #2a1d100f, 0 24px 60px -32px #2a1d1033;
+  --shadow-key: inset 0 1px 0 #fffdf926, 0 1px 2px #2a1d1033, 0 8px 20px -8px #2a1d1059;
+
+  /* Motion */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-reveal: 800ms;
+  --duration-keystroke: 120ms;
+  --duration-carriage: 360ms;
+  --duration-type-interval: 55ms;
+  --motion-press-scale: 0.96;
+  --motion-rise: 12px;
+  --motion-rise-lg: 20px;
+  --motion-stagger: 70ms;
+  --motion-blur: 4px;
+
+  /* Layers */
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-dock: 20;
+  --z-dropdown: 30;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+
+  /* Layout */
+  --layout-site: 1280px;
+  --layout-content: 1200px;
+  --layout-prose: 68ch;
+  --layout-sidebar: 248px;
+  --layout-rail: 88px;
+  --layout-evidence: 360px;
+  --layout-form: 560px;
+  --layout-auth: 440px;
+  --layout-dialog: 600px;
+  --layout-dialog-confirm: 480px;
+  --layout-hero-copy: 560px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #15120f;
+  --color-surface: #1e1a16;
+  --color-surface-raised: #28231e;
+  --color-surface-subtle: #2f2923;
+  --color-surface-sunken: #191612;
+  --color-surface-selected: #3a322a;
+  --color-border: #3a332b;
+  --color-border-control: #8d8374;
+  --color-text: #f2ece2;
+  --color-text-muted: #bdb3a5;
+
+  --color-action: #f2ece2;
+  --color-action-hover: #ddd4c6;
+  --color-action-text: #15120f;
+
+  --color-accent: #e98c66;
+  --color-accent-text: #15120f;
+  --color-accent-subtle: #3a261d;
+  --color-stage-1: #1f2735;
+  --color-stage-2: #5e2513;
+  --color-stage-3: #25332a;
+  --color-stage-4: #3a2d20;
+  --color-stage-text: #f6efe4;
+  --color-stage-muted: #cfc4b5;
+
+  --color-link: #f0a181;
+  --color-focus: #8fb4f5;
+
+  --color-success: #9dd3a2;
+  --color-success-bg: #1f2a1d;
+  --color-warning: #e8c27a;
+  --color-warning-bg: #2f2614;
+  --color-danger: #f39aab;
+  --color-danger-bg: #341c21;
+  --color-danger-solid: #b8304f;
+  --color-danger-solid-text: #fffaf3;
+  --color-info: #9cc3ea;
+  --color-info-bg: #1a2632;
+
+  --color-band: #0d0b09;
+  --color-band-text: #f2ece2;
+  --color-band-muted: #b3a99b;
+  --color-glass: #1e1a16cc;
+  --color-glass-edge: #f2ece21f;
+  --color-scrim: #0a0806b8;
+  --color-skeleton: #2c2620;
+
+  --color-scene-body: #b4472f;
+  --color-scene-metal: #a8a298;
+  --color-scene-key: #1a1714;
+  --color-scene-legend: #e9e2d6;
+  --color-scene-paper: #ece5d8;
+  --color-scene-type: #2a2520;
+  --color-scene-cite: #a8401d;
+  --color-scene-shadow: #050403;
+
+  --shadow-xs: 0 1px 2px #0a080666;
+  --shadow-sm: 0 1px 2px #0a080666, 0 4px 12px -4px #0a080680;
+  --shadow-md: 0 1px 2px #0a080673, 0 12px 32px -12px #0a0806a6;
+  --shadow-lg: 0 2px 6px #0a080680, 0 28px 72px -20px #0a0806cc;
+  --shadow-sheet: inset 0 1px 0 #f2ece214, 0 1px 2px #0a080666, 0 24px 60px -32px #0a0806b3;
+  --shadow-key: inset 0 1px 0 #f2ece233, 0 1px 2px #0a080680, 0 8px 20px -8px #0a0806b3;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --color-bg: #15120f;
+    --color-surface: #1e1a16;
+    --color-surface-raised: #28231e;
+    --color-surface-subtle: #2f2923;
+    --color-surface-sunken: #191612;
+    --color-surface-selected: #3a322a;
+    --color-border: #3a332b;
+    --color-border-control: #8d8374;
+    --color-text: #f2ece2;
+    --color-text-muted: #bdb3a5;
+
+    --color-action: #f2ece2;
+    --color-action-hover: #ddd4c6;
+    --color-action-text: #15120f;
+
+    --color-accent: #e98c66;
+    --color-accent-text: #15120f;
+    --color-accent-subtle: #3a261d;
+    --color-stage-1: #1f2735;
+    --color-stage-2: #5e2513;
+    --color-stage-3: #25332a;
+    --color-stage-4: #3a2d20;
+    --color-stage-text: #f6efe4;
+    --color-stage-muted: #cfc4b5;
+
+    --color-link: #f0a181;
+    --color-focus: #8fb4f5;
+
+    --color-success: #9dd3a2;
+    --color-success-bg: #1f2a1d;
+    --color-warning: #e8c27a;
+    --color-warning-bg: #2f2614;
+    --color-danger: #f39aab;
+    --color-danger-bg: #341c21;
+    --color-danger-solid: #b8304f;
+    --color-danger-solid-text: #fffaf3;
+    --color-info: #9cc3ea;
+    --color-info-bg: #1a2632;
+
+    --color-band: #0d0b09;
+    --color-band-text: #f2ece2;
+    --color-band-muted: #b3a99b;
+    --color-glass: #1e1a16cc;
+    --color-glass-edge: #f2ece21f;
+    --color-scrim: #0a0806b8;
+    --color-skeleton: #2c2620;
+
+    --color-scene-body: #b4472f;
+    --color-scene-metal: #a8a298;
+    --color-scene-key: #1a1714;
+    --color-scene-legend: #e9e2d6;
+    --color-scene-paper: #ece5d8;
+    --color-scene-type: #2a2520;
+    --color-scene-cite: #a8401d;
+    --color-scene-shadow: #050403;
+
+    --shadow-xs: 0 1px 2px #0a080666;
+    --shadow-sm: 0 1px 2px #0a080666, 0 4px 12px -4px #0a080680;
+    --shadow-md: 0 1px 2px #0a080673, 0 12px 32px -12px #0a0806a6;
+    --shadow-lg: 0 2px 6px #0a080680, 0 28px 72px -20px #0a0806cc;
+    --shadow-sheet: inset 0 1px 0 #f2ece214, 0 1px 2px #0a080666, 0 24px 60px -32px #0a0806b3;
+    --shadow-key: inset 0 1px 0 #f2ece233, 0 1px 2px #0a080680, 0 8px 20px -8px #0a0806b3;
+  }
+}
