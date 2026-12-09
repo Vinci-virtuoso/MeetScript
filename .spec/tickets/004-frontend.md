@@ -1,7 +1,7 @@
 ---
 id: 004
 title: Frontend foundation for MeetScript: Tailwind on tokens, shadcn, app shell
-status: doing
+status: done
 deps: [001]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx playwright test tests/e2e/shell.spec.ts"
 budget: 8
