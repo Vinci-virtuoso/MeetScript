@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACTIONS, can, type Action, type GuestResource, type OwnedResource } from "./can.js";
+import { ACTIONS, can, type Action, type GuestResource, type OwnedResource, type Resource } from "./can.js";
 
 const owner = { id: "u1", email: "ana@example.com" };
 const other = { id: "u2", email: "bo@example.com" };
@@ -68,8 +68,9 @@ describe("can() with a missing user", () => {
 
 describe("can() with a missing resource", () => {
   it("refuses every action in the union", () => {
+    const check = can as unknown as (user: typeof owner, action: Action, resource?: Resource) => boolean;
     for (const action of ACTIONS) {
-      expect(can(owner, action as never), action).toBe(false);
+      expect(check(owner, action), action).toBe(false);
     }
   });
 });
