@@ -55,6 +55,12 @@ export function AccountMenu({ next }: { next: string }) {
 
   return (
     <div className="flex items-center gap-2" data-testid="account-signed-in" data-ready="true">
+      <a
+        href="/app"
+        className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-text underline-offset-4 hover:underline min-[1200px]:hidden"
+      >
+        Open your notebook
+      </a>
       <div className="hidden items-center gap-1 min-[1200px]:flex" aria-label="Your notebook">
         {APP_LINKS.map((page) => (
           <a

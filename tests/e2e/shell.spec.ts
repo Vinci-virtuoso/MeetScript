@@ -131,17 +131,29 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-test("signed-in nav shows the app links and the account menu", async ({ page }) => {
-  await signedIn(page);
-  await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/");
-  await expect(page.getByTestId("account-signed-in")).toBeVisible();
-  await expect(page.getByTestId("account-menu")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Meetings" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Inbox" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0);
-  await expectNoSeriousViolations(page);
-});
+for (const viewport of VIEWPORTS) {
+  test.describe(`the signed-in nav at ${viewport.width} px`, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height } });
+
+    test("shows the app links and the account menu", async ({ page }) => {
+      await signedIn(page);
+      await page.goto("/");
+      await expect(page.getByTestId("account-signed-in")).toBeVisible();
+      await expect(page.getByTestId("account-menu")).toBeVisible();
+      await expect(page.getByRole("link", { name: "Sign up" })).toHaveCount(0);
+      if (viewport.width >= 1200) {
+        await expect(page.getByRole("link", { name: "Meetings" })).toBeVisible();
+        await expect(page.getByRole("link", { name: "Inbox" })).toBeVisible();
+      } else {
+        await expect(page.getByRole("link", { name: "Open your notebook" })).toBeVisible();
+      }
+      await page.getByTestId("account-menu").locator("summary").click();
+      await expect(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: "Your agent" })).toBeVisible();
+      await expectNoSeriousViolations(page);
+    });
+  });
+}
 
 test("the theme choice holds on the next page and System removes it", async ({ page }) => {
   await signedOut(page);
