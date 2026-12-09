@@ -1,7 +1,7 @@
 ---
 id: 006
 title: Sign-in screens for MeetScript: email, code, signed in, signed out
-status: ready
+status: doing
 deps: [004, 005]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx playwright test tests/e2e/auth-screens.spec.ts"
 budget: 8
