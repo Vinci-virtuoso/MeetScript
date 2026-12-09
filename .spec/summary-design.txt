@@ -1,1 +1,0 @@
-design: 25 screens, 109 artboards, 134 tokens, direction: editorial, physical, exact
