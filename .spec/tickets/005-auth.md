@@ -1,7 +1,7 @@
 ---
 id: 005
 title: Sign-in for MeetScript: loginbase at /auth with the web cookie layer and Google
-status: doing
+status: done
 deps: [002, 003]
 verify: "npx vitest run --project worker tests/worker/auth.test.ts tests/worker/google.test.ts"
 budget: 8
