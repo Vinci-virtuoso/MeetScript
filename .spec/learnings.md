@@ -19,3 +19,6 @@
 - 007: `can()` lives in src/policy/can.ts and routes call `requireCan()` from src/server/policy.ts after loading the row with user.id; a false answer is 404 `not_found`.
 - 007: GET /api/agent already exists in src/server/routes/agent.ts, so ticket 016 extends that module with PATCH and onboarding instead of creating it.
 - 007: `guest.read` checks the grant's guest email, expiry and revocation stamp, never workspace membership.
+- 010: the email seam shipped as dev-only in 005; 010 added the Mailysend and Resend adapters behind the same `EmailProvider` port, so app code only ever calls `createEmailProvider(env).send`.
+- 010: `MAILYSEND` is a service binding in env.preview and env.production only; a top-level binding makes `wrangler dev` answer 503, and the adapter then uses the https `MAILYSEND_API_URL` or the dev transport.
+- 010: mail send tests must stub fetch and assert the endpoint plus the bearer and `idempotency-key` headers, because a transport assertion alone passes with the wrong adapter.
