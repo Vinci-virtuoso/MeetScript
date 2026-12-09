@@ -1,0 +1,84 @@
+/* Tropos design viewer. The factory copies this file next to design.html and plan.html.
+   Never edit the copies. Every class is prefixed ds- so it cannot collide with the
+   product's own CSS inside the artboards. */
+ds-screens, ds-tokens { display: block; min-width: 0; }
+.ds-toolbar [hidden], .ds-proto-bar[hidden] { display: none; }
+
+.ds-toolbar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 16px; padding: 0 0 12px; border-bottom: 1px solid var(--hair, #c9d1da); font: 12px "IBM Plex Mono", ui-monospace, monospace; }
+.ds-group { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--line, #1d2733); }
+.ds-group > span { padding: 5px 8px; color: var(--muted, #5b6673); border-right: 1px solid var(--line, #1d2733); }
+.ds-group button { font: inherit; padding: 5px 10px; border: 0; border-right: 1px solid var(--hair, #c9d1da); background: var(--paper, #fff); color: var(--ink, #1d2733); cursor: pointer; }
+.ds-group button:last-child { border-right: 0; }
+.ds-group button[aria-pressed="true"] { background: var(--ink, #1d2733); color: var(--paper, #fff); }
+.ds-group button:focus-visible, .ds-toolbar select:focus-visible { outline: 2px solid var(--accent, #1f5fa8); outline-offset: 2px; }
+.ds-toolbar select { font: inherit; padding: 5px 8px; border: 1px solid var(--line, #1d2733); background: var(--paper, #fff); color: var(--ink, #1d2733); max-width: 100%; }
+.ds-count { color: var(--muted, #5b6673); margin-left: auto; }
+
+.ds-board { display: flex; flex-wrap: wrap; gap: 32px 28px; align-items: flex-start; min-width: 0; }
+.ds-cell { margin: 0; min-width: 0; max-width: 100%; }
+.ds-cell[hidden] { display: none; }
+.ds-cell figcaption { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 8px; font: 11px "IBM Plex Mono", ui-monospace, monospace; color: var(--muted, #5b6673); }
+.ds-cell figcaption b { color: var(--ink, #1d2733); font-weight: 600; }
+.ds-cell figcaption .ds-state { border: 1px solid var(--hair, #c9d1da); padding: 0 6px; }
+.ds-cell figcaption .ds-note { flex-basis: 100%; max-width: var(--ds-vw, 390px); color: var(--ink, #1d2733); white-space: normal; }
+.ds-scaler { zoom: var(--ds-fit, 1); width: var(--ds-vw, 390px); }
+
+/* The artboard is the product's app root: its own theme, fonts and query container. */
+.ds-artboard {
+  width: var(--ds-vw, 390px); min-height: var(--ds-vh, 844px);
+  container: app / inline-size; position: relative; overflow: hidden; isolation: isolate;
+  background: var(--color-bg); color: var(--color-text);
+  font-family: var(--font-body); font-size: var(--text-base, 16px); line-height: var(--leading-normal, 1.5);
+  text-align: left; box-shadow: 0 0 0 1px var(--hair, #c9d1da), 0 18px 40px -24px rgba(29, 39, 51, .35);
+}
+.ds-prototype .ds-cell figcaption .ds-state { display: none; }
+
+/* Device frames (iPhone 393 and Pixel 412 viewports). The artboard is the screen: fixed
+   height, its own scroll, the status bar over its top safe area and the home indicator or
+   gesture bar over its bottom safe area. Viewer chrome only; the product draws none of it. */
+.ds-statusbar, .ds-homebar { display: none; }
+.ds-device .ds-scaler { position: relative; width: calc(var(--ds-vw, 393px) + 2 * var(--ds-bezel, 12px)); padding: var(--ds-bezel, 12px); border-radius: 58px; background: #15171a; box-shadow: inset 0 0 0 1px #3a3f46, 0 0 0 1px #0b0c0e, 0 22px 50px -26px rgba(11, 12, 14, .55); }
+.ds-device-pixel .ds-scaler { border-radius: 44px; background: #23262b; }
+.ds-device .ds-artboard { height: var(--ds-vh, 852px); min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; border-radius: 46px; box-shadow: none; }
+.ds-device-pixel .ds-artboard { border-radius: 34px; }
+.ds-device .ds-artboard::-webkit-scrollbar { display: none; }
+.ds-device .ds-statusbar { display: flex; align-items: center; position: absolute; z-index: 5; left: var(--ds-bezel); right: var(--ds-bezel); top: var(--ds-bezel); height: 59px; padding: 0 30px 0 50px; font: 600 16px/1 -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif; color: #000; pointer-events: none; }
+.ds-device .ds-statusbar svg { width: 66px; height: 12px; margin-left: auto; }
+.ds-device .ds-cutout { position: absolute; left: 50%; top: 11px; width: 124px; height: 36px; margin-left: -62px; border-radius: 20px; background: #000; }
+.ds-device-pixel .ds-statusbar { height: 48px; border-radius: 34px 34px 0 0; padding: 0 22px 0 26px; font: 500 14px/1 "Roboto", "Google Sans", system-ui, sans-serif; }
+.ds-device-pixel .ds-cutout { top: 14px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; }
+.ds-device .ds-homebar { display: block; position: absolute; z-index: 5; left: 50%; bottom: calc(var(--ds-bezel) + 8px); width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: #000; pointer-events: none; }
+.ds-device-pixel .ds-homebar { width: 108px; height: 4px; margin-left: -54px; bottom: calc(var(--ds-bezel) + 10px); }
+.ds-device .ds-scaler[data-theme="dark"] .ds-statusbar { color: #fff; }
+.ds-device .ds-statusbar.ds-statusbar-light { color: #fff; }
+.ds-device-iphone .ds-statusbar.ds-statusbar-light { background: none !important; color: #000; }
+.ds-device-iphone .ds-scaler[data-theme="dark"] .ds-statusbar.ds-statusbar-light { color: #fff; }
+.ds-device .ds-scaler[data-theme="dark"] .ds-homebar { background: #fff; }
+.ds-proto-bar { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; font: 12px "IBM Plex Mono", ui-monospace, monospace; color: var(--muted, #5b6673); }
+.ds-proto-bar button { font: inherit; padding: 4px 10px; border: 1px solid var(--line, #1d2733); background: var(--paper, #fff); color: var(--ink, #1d2733); cursor: pointer; }
+.ds-proto-bar button[disabled] { opacity: .4; cursor: default; }
+
+/* Shot mode (design-shots.mjs): one artboard alone at 100%, nothing else on the page. */
+html.ds-shot, html.ds-shot body { margin: 0; background: #fff; }
+.ds-shot-root { padding: 20px; display: inline-block; }
+.ds-shot-root .ds-artboard { box-shadow: none; }
+
+/* Token panel (rendered from the design-tokens style block). */
+.ds-tokens-group { margin: 0 0 18px; }
+.ds-tokens-group h4 { margin: 0 0 8px; font: 500 11px "IBM Plex Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #5b6673); }
+.ds-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.ds-swatch { border: 1px solid var(--hair, #c9d1da); min-width: 0; }
+.ds-chip { display: grid; grid-template-columns: 1fr 1fr; height: 54px; }
+.ds-chip i { display: block; }
+.ds-swatch div { padding: 6px 8px; font: 11px/1.4 "IBM Plex Mono", ui-monospace, monospace; overflow-wrap: anywhere; }
+.ds-swatch div b { display: block; font-weight: 500; color: var(--ink, #1d2733); }
+.ds-swatch div span { color: var(--muted, #5b6673); }
+.ds-type-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 0; border-bottom: 1px solid var(--hair, #c9d1da); }
+.ds-type-row code { font: 11px "IBM Plex Mono", ui-monospace, monospace; color: var(--muted, #5b6673); overflow-wrap: anywhere; }
+.ds-type-row p { margin: 0; line-height: 1.15; overflow-wrap: anywhere; color: var(--ink, #1d2733); }
+.ds-scale { display: grid; gap: 6px; }
+.ds-scale-row { display: grid; grid-template-columns: minmax(0, 150px) minmax(0, 1fr); gap: 12px; align-items: center; font: 11px "IBM Plex Mono", ui-monospace, monospace; color: var(--muted, #5b6673); }
+.ds-bar { height: 10px; background: var(--accent, #1f5fa8); max-width: 100%; }
+.ds-shapes { display: flex; flex-wrap: wrap; gap: 14px; }
+.ds-shape { width: 92px; text-align: center; font: 11px/1.4 "IBM Plex Mono", ui-monospace, monospace; color: var(--muted, #5b6673); }
+.ds-shape i { display: block; height: 64px; margin: 0 0 6px; background: var(--paper, #fff); border: 1px solid var(--hair, #c9d1da); }
