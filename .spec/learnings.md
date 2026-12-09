@@ -22,3 +22,6 @@
 - 010: the email seam shipped as dev-only in 005; 010 added the Mailysend and Resend adapters behind the same `EmailProvider` port, so app code only ever calls `createEmailProvider(env).send`.
 - 010: `MAILYSEND` is a service binding in env.preview and env.production only; a top-level binding makes `wrangler dev` answer 503, and the adapter then uses the https `MAILYSEND_API_URL` or the dev transport.
 - 010: mail send tests must stub fetch and assert the endpoint plus the bearer and `idempotency-key` headers, because a transport assertion alone passes with the wrong adapter.
+- 011: scripts/deploy.sh keeps only JWT_SECRET required; the GitHub/Google pairs and mail keys are OPTIONAL_SECRETS because the architecture keeps provider keys unset and the email seam falls back to dev.
+- 011: the deploy builds with `CLOUDFLARE_ENV=<env> astro build` and then runs migrations and `wrangler deploy` against `dist/server/wrangler.json`, because `--env` on deploy does not rewrite the generated config.
+- 011: the HTTP checks are `/healthz`, `/` and `/api/openapi.json`; `wrangler.jsonc` already carries both envs with distinct names, divineweb.co origins and custom-domain routes.
