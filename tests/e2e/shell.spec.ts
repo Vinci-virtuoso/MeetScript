@@ -97,7 +97,7 @@ for (const viewport of VIEWPORTS) {
         await expect(signIn).toBeVisible();
         if (viewport.width >= 768) await expect(signIn).toBeVisible();
       } else {
-        await expect(page.getByRole("link", { name: "How it works" })).toBeVisible();
+        await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "How it works" })).toBeVisible();
         await expect(page.getByRole("link", { name: "Sign in", exact: true }).first()).toBeVisible();
       }
 
