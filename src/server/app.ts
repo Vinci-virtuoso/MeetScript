@@ -10,6 +10,7 @@ import { errorFields, log } from "./log.js";
 import { corsAllowlist } from "./middleware/cors.js";
 import { originCheck } from "./middleware/origin.js";
 import { requestMiddleware, type RequestVariables } from "./middleware/request.js";
+import { agentRoutes } from "./routes/agent.js";
 import { devRoutes } from "./routes/dev.js";
 import { healthRoutes } from "./routes/health.js";
 import { meRoutes } from "./routes/me.js";
@@ -65,6 +66,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.route("/", healthRoutes);
   app.route("/", systemRoutes);
   app.route("/", devRoutes);
+  app.route("/", agentRoutes as unknown as Hono<AppEnv>);
   app.route("/", meRoutes as unknown as Hono<AppEnv>);
   app.route("/", authWebRoutes as unknown as Hono<AppEnv>);
   app.route("/", authGoogleRoutes as unknown as Hono<AppEnv>);
