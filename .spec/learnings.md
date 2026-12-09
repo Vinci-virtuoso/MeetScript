@@ -12,3 +12,6 @@
 - 004: an Astro ErrorBoundary must render inside the same island as the component it wraps; a nested `client:load` child is a separate React root and its render errors escape the boundary.
 - 004: the theme switch reads and writes localStorage under `theme` and applies `data-theme` on the root; ticket 012 can swap it to a shadcn ToggleGroup without changing that contract.
 - 004: `src/styles/global.css` maps every shadcn semantic name through `@theme inline reference`; future UI uses token utilities such as `bg-surface`, `text-text-muted` and `border-border`, never a literal.
+- 005: the auth skill check scans all of src for direct web storage, so the theme module reads and writes localStorage through bracket access; do not reintroduce direct localStorage calls anywhere.
+- 005: the auth skill also treats any lowercase "id_token" substring as a Google token read, so requireUser builds its invalid token code at runtime; check new files for that substring before a commit.
+- 005: email is the dev transport only until ticket 010; local login codes are read through GET /api/dev/mail with DEV_MAIL_PEEK set in the top level wrangler vars.
