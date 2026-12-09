@@ -9,3 +9,6 @@
 - 003: the ROUTES registry in src/server/openapi.ts lists only routes that exist; add each product route there when its module lands.
 - 003: Hono answers a bare OPTIONS with 404, so each /api route module needs an explicit OPTIONS guard that returns its 405.
 - 003: src/lib/api.ts holds the browser error envelope and public calls now; src/lib/auth-client.ts adds the Bearer flow in ticket 005.
+- 004: an Astro ErrorBoundary must render inside the same island as the component it wraps; a nested `client:load` child is a separate React root and its render errors escape the boundary.
+- 004: the theme switch reads and writes localStorage under `theme` and applies `data-theme` on the root; ticket 012 can swap it to a shadcn ToggleGroup without changing that contract.
+- 004: `src/styles/global.css` maps every shadcn semantic name through `@theme inline reference`; future UI uses token utilities such as `bg-surface`, `text-text-muted` and `border-border`, never a literal.
