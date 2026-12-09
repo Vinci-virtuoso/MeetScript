@@ -10,9 +10,11 @@ status: draft
 > The interaction spec. The screen table is read by the factory: each row needs one mockup
 > artboard per state, and each screen needs at least one ticket that builds it.
 >
-> Routes and flows preserve the existing implementation (`src/components/Notebook.tsx`) and the
-> supplied route table (`docs/cloudflare-rebuild/DESIGN.md`), extended with the revised
-> personal-agent routes (`docs/agent-infrastructure/PRD.md`, FR-A08). The public sample at
+> Routes, flows and product behavior preserve the existing implementation (`src/components/Notebook.tsx`)
+> and the supplied route table (`docs/cloudflare-rebuild/DESIGN.md`), extended with the revised
+> personal-agent routes (`docs/agent-infrastructure/PRD.md`, FR-A08). The visual layer is the owner's
+> redesign (`/home/ubuntu/Tropos/.inbox/meetscript-redesign/BRIEF.md`, decision `design-handoff-gaps`):
+> it changes how every screen looks and moves, not what a screen does. The public sample at
 > `/sample` mirrors the app routes with labelled fixtures; it is the Home `sample` state here.
 > Live capture stays off (`CAPTURE_ENABLED=false`); every entry path says so honestly.
 
@@ -21,7 +23,7 @@ Format of each row: `| S-n | name | /route | states, comma-separated | journeys 
 
 | Screen | Name | Route | States | Journeys | Purpose |
 |---|---|---|---|---|---|
-| S-1 | Landing | / | default | UJ-1 | The one idea (your meetings, with receipts), the sample minutes as the live product moment, proof, how it works, consent, FAQ and the call to get a meeting agent |
+| S-1 | Landing | / | default | UJ-1 | The one idea (your meetings, with receipts), the desk recorder printing sample minutes as the live product moment, proof (they said, you get), the tagline reveal, how it works, what the agent handles, consent, FAQ and the call to get a meeting agent |
 | S-2 | About | /about | default | UJ-1 | The portfolio project, its consent model, the Cloudflare architecture, the honest limits and the contact route |
 | S-3 | Terms | /terms | default | UJ-1 | Authorized use, recording duties, AI output limits, availability; draft until the owner approves |
 | S-4 | Privacy | /privacy | default | UJ-1 | What is stored, where, for how long, who processes it, how deletion works; draft until the owner approves |
@@ -33,7 +35,7 @@ Format of each row: `| S-n | name | /route | states, comma-separated | journeys 
 | S-10 | Home | /app | default, first-run, empty, loading, error, sample | UJ-1, UJ-2 | Overview: continue with the last meeting or the live capture, recent minutes, open actions, the next scheduled meeting and the usage line |
 | S-11 | Account | /account | default, loading, error | UJ-8 | Profile and verified email, your meeting agent, the recap failure email opt-in, theme, signed-in devices, sign out everywhere, account deletion blocker |
 | S-12 | Onboarding | /onboarding | default, invitation, error | UJ-1 | Create the first workspace or accept a membership invitation, approve the recording disclosure, meet the agent |
-| S-13 | Meetings | /app/meetings | default, empty, no-results, loading, error, long-list | UJ-2, UJ-5 | Search and filter every meeting with its date, duration, status and access |
+| S-13 | Meetings | /app/meetings | default, empty, no-results, loading, error, long-list, offline | UJ-2, UJ-5 | Search and filter every meeting with its date, duration, status and access |
 | S-14 | Meeting detail | /app/meetings/:id | default, recording, waiting, processing, partial, auth-required, transcript, recap, empty, loading, error, guest | UJ-2, UJ-3, UJ-4, UJ-5 | The meeting: status strip and Stop, cited minutes, transcript, audio, actions and recap delivery |
 | S-15 | Join meeting | /app (dialog) | default, scheduled, error, quota, duplicate, unavailable, loading, success | UJ-2 | Paste a Meet link, choose Now or Scheduled, access, duration and recipients, confirm consent |
 | S-16 | Chat | /app/chat | default, empty, no-evidence, streaming, loading, error | UJ-6 | Ask a question across authorized meetings and follow each claim to its source |
@@ -108,25 +110,25 @@ Format of each row: `| S-n | name | /route | states, comma-separated | journeys 
 - **Failure path:** a member without the owner role sees the settings read-only with the reason (S-21 no-permission); a failed cleanup step shows Retry and never claims completion (S-23 deletion-pending).
 
 ## Navigation
-- **Public shell (S-1 to S-7, S-9):** top nav with the wordmark, About, Sign in (link) and Sign up (outline button); signed in, it shows Open notebook instead. Footer with About, Privacy, Terms and the theme switch. A skip link comes first.
-- **App shell (S-8, S-10 to S-25):** at 1024 px and up a 224 px sidebar (wordmark, workspace name, Overview, Meetings, Inbox, Scheduled, Chat, Actions; then Agent, Settings, Account at the bottom) and a 64 px top bar (breadcrumb, theme switch, account menu, Join meeting). Under 1024 px a 56 px header with the menu button, the wordmark and Join meeting; the sidebar opens as a drawer that traps focus and closes on Escape.
-- **Settings:** a secondary nav (Workspace, Members, Privacy, Usage, Delivery) above the settings content.
-- **Meeting detail:** Back to meetings in the page header; tabs for Minutes, Transcript, Audio, Actions and Recap; the tab is in the URL (`?tab=transcript`), so back and reload keep it.
+- **Public shell (S-1 to S-7, S-9):** an unboxed top nav on the page background (Platen): the round recorder mark and the serif wordmark at the start, the page links in the middle (How it works, Privacy, About, Sample meeting) from 1200 px, Sign in as a text link and Sign up as an outline pill at the end. Under 1200 px the page links move into a menu button; under 768 px Sign in moves into that menu too. Signed in, the end of the nav shows Open your notebook instead. The footer holds Product, Company and Legal links and the theme switch. A skip link comes first.
+- **App shell (S-8, S-10 to S-25):** from 1200 px a 248 px sidebar (wordmark, workspace Select, Home, Meetings, Inbox, Scheduled, Chat, Actions; then Your agent: Agent, Settings; the agent chip with its address and state at the bottom) beside the content sheet, a raised paper surface with a 64 px top bar (breadcrumb, Join meeting, account menu). From 768 px to 1199 px the sidebar becomes an 88 px icon rail with labels under the icons. Under 768 px a 60 px header (menu, wordmark, Join, account menu) and a glass dock at the bottom with Home, Meetings, Inbox, Scheduled and Chat; Actions, Agent and Settings sit in the menu drawer, which traps focus and closes on Escape.
+- **Settings:** a secondary pill nav (Workspace, Members, Privacy, Usage, Delivery) above the settings content.
+- **Meeting detail:** the Meetings crumb in the page header; tabs for Minutes, Transcript, Audio, Actions and Recap; the tab is in the URL (`?tab=transcript`), so back and reload keep it.
 - **Back:** the browser back button always works; no history traps. Overlays close with Escape and return focus.
 
 ## Experience rules
 | Rule | Target | Pattern |
 |---|---|---|
-| Input feedback | under 100 ms | pressed state (scale 0.96, 120 ms) on every button; checkbox and toggle states change at once; optimistic action completion |
+| Input feedback | under 100 ms | pressed state (scale 0.96, 150 ms) on every button; checkbox, switch and toggle states change at once; optimistic action completion |
 | Waits | skeleton after 300 ms | skeletons in the final geometry with a visible status label; no full-page spinner; the status strip shows the real stage, never a percentage |
-| Layout shift | CLS under 0.1 | the poster reserves 560 by 440; skeletons match rows; the field error line is reserved by the field gap; toasts overlay, never push |
+| Layout shift | CLS under 0.1 | the hero poster carries its width and height (1120 by 960) and the canvas sits on top of it; skeletons match rows; the field error takes the field gap; toasts overlay, never push |
 | Writes | never lost | optimistic action edits with Undo in the toast; revision checks show a conflict instead of overwriting; failed writes keep the input and offer Retry; destructive steps that cannot be undone use a typed confirmation |
 | Long lists | 100x the data | server pagination of 25 rows with page links and a count (Meetings at 2,431 rows); Scheduled shows 90 days, 100 occurrences at most, then pages; long-list states drawn |
 | Forms | errors at the field | validate on blur and on submit; the error under the field names the cause and the fix; the first invalid field takes focus; input kept |
 | Keyboard | every action | visible 2 px focus ring; logical order; tabs with arrows; Escape closes dialogs, sheets, menus and listboxes; Enter sends in chat, Shift+Enter adds a line |
 | State | kept | meeting filters, the search, the tab and the scroll position live in the URL or session state; chat and action edit drafts survive navigation |
-| Offline or slow | clear | an offline banner under the header; reads show the last loaded data marked as not current; writes queue only for action edits and send on reconnect; Join and Stop never queue and say they need a connection |
-| Touch | 44 by 44 px | every control is 44 px high on phones; chips get a 44 px hit area; Stop recording is never in an overflow menu |
+| Offline or slow | clear | an ink offline bar above the content with the time of the last loaded data (S-13 offline); reads stay visible and marked as not current; only action edits queue and send on reconnect; Join and Stop never queue and say they need a connection |
+| Touch | 44 by 44 px | every control is 44 px high on phones; dock items are 52 px; source stubs get a 44 px hit area through a pseudo-element; Stop recording is never in an overflow menu |
 | Capture honesty | always | no bot presence, transcript, progress or audio activity is shown unless the server observed it; a stale heartbeat says "Connection lost — checking capture" |
 
 ## Copy and voice
@@ -135,3 +137,4 @@ Format of each row: `| S-n | name | /route | states, comma-separated | journeys 
 - Errors say what happened and what to do next, beside the field: "Use a Google Meet link such as https://meet.google.com/abc-defg-hij."
 - Status copy states only what the server observed. Unknown stays unknown: "Unknown speaker", "Unassigned", "No due date found".
 - Samples always say "Sample meeting — not a live recording".
+- Motion never claims an outcome: the code slots settle only after the server verifies the code, and the send key folds only after the server accepts the question. A recap is "queued", "accepted by the provider" or "delivered" only when the server has that evidence.

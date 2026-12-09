@@ -13,261 +13,303 @@ platform_screens: [app-shell, auth]
 > is used. The mockup (`.lavish/design.html`) is drawn from both, and every UI ticket builds
 > against the mockup. Build agents use these token and component names verbatim.
 >
-> Source of truth: this is an existing web rebuild. The supplied design in
-> `docs/cloudflare-rebuild/DESIGN.md`, `theme.css` and `tokens.json` is binding, and the revised
-> scope in `docs/agent-infrastructure/` adds the agent, inbox, scheduled and delivery screens.
-> Every color, size, radius, spacing step and motion value below comes from the supplied design;
-> this file renames them to the factory roles and fills the gaps the factory requires. Each gap
-> is listed under "Deviations and gaps" at the end and is part of the open `needs-decision`.
+> Source of truth: this is the owner's redesign of an existing web rebuild (decision
+> `design-handoff-gaps`, brief `/home/ubuntu/Tropos/.inbox/meetscript-redesign/BRIEF.md`). The new
+> visual system replaces the historical look (`docs/cloudflare-rebuild/theme.css`, Inter, green
+> accent). Product behavior, routes, privacy, the six digit server-verified email code, no billing,
+> the Cloudflare-only runtime and every approval gate stay as specified in `docs/agent-infrastructure/`.
 > No payments: the owner ruled out billing, pricing, checkout and subscriptions.
 
 ## Direction
-- **First user and context:** one person who runs or attends many Google Meet calls each week (a product designer, a researcher, an engineering lead) and owns one MeetScript meeting agent. They review minutes and approve invitations at a desk on a laptop, and check a live recording or stop it from a phone between rooms.
-- **Feeling:** quiet, precise, accountable - **signature idea:** minutes with receipts. Every factual line of the minutes carries a small source chip (`03:24 · transcript`) that opens the exact transcript segment it came from.
-- **Phone first or desktop first:** desktop first. The supplied layout is a 224 px sidebar desk tool; review and approval happen at a desk. Every screen still holds at 390 px, and the live controls (Stop recording, the status strip) are reachable at the top of the meeting on a phone.
+- **First user and context:** one person who runs or attends many Google Meet calls each week (a product designer, a researcher, an engineering lead) and owns one MeetScript meeting agent. They approve invitations and review minutes at a desk on a laptop, and check or stop a live recording from a phone between rooms.
+- **Feeling:** editorial, physical, exact - **signature idea:** minutes with receipts. Every factual line of the minutes ends in a dashed receipt stub (`03:24 ↗`) that opens the exact transcript segment it came from; on the landing a vermilion desk recorder prints those lines onto a paper tape.
+- **Phone first or desktop first:** desktop first for review and approval (sidebar desk tool from 1200 px), with a designed phone layout, not a shrunk one: a glass dock for the five daily places and Stop recording always at the top of the meeting.
+
+### Owner references (binding inputs, inspected)
+| Reference | Evidence inspected | What this design takes | What it does not take |
+|---|---|---|---|
+| Platen hero and navbar (owner's first choice) | `video/platen.mp4`, eight frames in `video/frames/`, `video/INSPECTION.md` | Unboxed nav (mark, serif wordmark, centered links, Sign in text and a pill); spaced mono eyebrow with a red dot and a fine rule; oversized narrow serif headline with an italic second line and a red full stop; ink pill with an inset round key; one physical object with a grounded shadow; a mono counter row under the object; translucent rounded controls bottom right | Its typewriter model, logo, copy, theme swatches, pricing link and "machine is live" claim |
+| Linea landing | `linea-*.png`, `linea.html`, `linea-text.txt` | Pacing by section color (cream to ink bands), the split "they say / you read" demonstration (our proof), a sticky product frame beside numbered steps, mobile reflow with copy above the object | Its capsule nav, photos, review counts, testimonials and statistics |
+| Quarto OTP (Code and Chill) | pasted demo notes in `BRIEF.md` | Per-slot charge and settle while the server checks, adapted to six slots | The four digits, the fixed demo code, the pretend delay, success before the server answers |
+| Dart send button (Code and Chill) | pasted demo notes in `BRIEF.md` | The key folding into a plane as focused feedback after the server accepts the question | The fixed "Sent" timeline |
+| AI thinking and tool calls (21st.dev, jahed) | `ai-thinking-tool-calls.png`, `chat-reference.md` | A collapsible activity trace above the answer (shadcn `Trace`) | Private reasoning text, shell, file or deploy tools |
+| Notched project card (21st.dev, Maud Benaddi) | `card-demo-*.png`, `card-reference.png` | The concave lower corner with a round open control, a badge on the cover, title and mono tags under it, in an asymmetric one wide and two narrow layout | Photos, three equal cards, its jokes |
+| Event calendar (21st.dev, murad-sinatra) | `calendar-demo-*.png`, `calendar-reference.png` | Month grid with previous, next and Today, a selected-day agenda beside it, event chips with a time | The add-event form and colour picker (no calendar sync, no event creation) |
+| Adjustable glass dashboard (21st.dev, Automate Flows) | `dashboard-demo-*.png`, `dashboard-reference.png` | A slim rail beside a layered content sheet, a bottom dock on phones, restrained translucency with a solid fallback | Finance charts, balances, photo backdrop, glass behind reading surfaces |
 
 ## References
 Read whole from `/home/ubuntu/.hermes/skills/creative/popular-web-designs/templates/`.
 
 | Product | Source | Layout pattern | Type treatment | Component |
 |---|---|---|---|---|
-| Notion | notion.md | Content-first notebook page: one reading column capped near 72ch beside a narrow evidence rail, with section rhythm made by space and warm-white surface alternation instead of rules | Compressed display headings (negative tracking that relaxes as size drops: -0.025em at 48 px, 0 at 16 px) over 1.5 to 1.6 body leading | The whisper-border card: 1 px hairline in the palette tint, no default shadow, layered soft shadow only on overlays |
-| Cal.com | cal.md | The product UI is the hero visual: a labelled product screenshot (our sample minutes poster) beside the headline, no illustration or decoration | Semibold 600 headings with tight 1.1 to 1.2 leading against a quiet 400 body; one weight carries every heading | The scheduling list: occurrences grouped under day headings with a mono time column, the pattern of our Scheduled screen |
-| Superhuman | superhuman.md | The inbox as a two-pane triage tool: a dense message list on the left and the selected item's detail with one decisive action on the right | Generous 1.5 body leading for long reading, compact 14 px semibold labels and metadata | The restrained primary action: one filled button per view, every peer action neutral |
+| Claude | claude.md | Chapter rhythm by light and dark section alternation: the landing moves from paper to an ink band (proof), back to paper, and ends on an ink band (final call) | A serif display at one regular weight over a sans UI, with 1.6 body leading for long reading (minutes, transcript, legal pages) | The warm whisper card: a hairline in the paper tint and a soft, warm-tinted layered shadow, never a gray drop shadow (`--shadow-xs` to `--shadow-md`) |
+| Superhuman | superhuman.md | The inbox as a two-pane triage tool: a dense invitation list beside the selected invitation with one decisive action (Inbox) | Compressed display leading (0.98) with tighter tracking as size grows, against generous 1.5 body leading | The restrained primary: one filled ink button per view, every peer action an outline pill or a link |
+| Cal.com | cal.md | The product UI as the visual: real app frames (the live recording frame in How it works, the mini views in the notched cards) instead of illustrations | Mono time column with tabular figures for every time and duration (agenda, transcript, receipt stubs) | The layered card stack: ring edge, soft diffuse shadow and an inset top highlight on raised surfaces (`--shadow-sheet`, `--shadow-key`) |
 
 ## Color
-Hex values from the supplied front matter. Dark mode is designed, not inverted: raised surfaces use lighter tones (`#21362e`) instead of shadows, and the accent drops to the lower-saturation `#83d6b8`.
+One warm neutral ramp (OKLCH hue about 75 to 85, no cool grays), one accent and the four status colors. Vermilion (`--color-accent`) means "the agent is here or recording" and nothing else; the filled action is ink, so the accent never competes with Stop recording (danger crimson sits more than 15 degrees of hue away). Dark mode is designed: raised surfaces get lighter (`#1e1a16` to `#28231e`), shadows give way to tone, and the accent loses chroma (`#e98c66`).
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| --color-bg | `#f6f8f6` | `#101a18` | page canvas |
-| --color-surface | `#ffffff` | `#182622` | cards, sidebar, top bar, inputs |
-| --color-surface-raised | `#ffffff` | `#21362e` | dialogs, sheets, menus, toasts |
-| --color-surface-subtle | `#eaf1ee` | `#21362e` | secondary buttons, notices, citation chips, user chat bubbles |
-| --color-surface-selected | `#eaf1ee` | `#284b3c` | current nav item, selected row, highlighted transcript segment |
-| --color-text | `#172b29` | `#edf4ef` | body text and headings |
-| --color-text-muted | `#526763` | `#b1c5bc` | metadata, secondary text, placeholders |
-| --color-border | `#cbd7d1` | `#41564c` | hairlines between cards, rows, sections |
-| --color-border-control | `#71847c` | `#819b8c` | input, select, checkbox and outline button boundaries |
-| --color-accent | `#176b60` | `#83d6b8` | the one filled primary action, current nav text |
-| --color-accent-hover | `#115348` | `#a1e5cb` | primary action hover |
-| --color-accent-text | `#ffffff` | `#101a18` | text and icons on the accent fill |
-| --color-link | `#176b60` | `#83d6b8` | prose links, citation chip text |
-| --color-focus | `#146c94` | `#8ed1f4` | 2 px focus ring |
-| --color-success | `#216343` | `#9ddfb4` | ready, delivered, verified |
-| --color-success-bg | `#eaf5ed` | `#21362e` | success badge and alert surface |
-| --color-warning | `#80520b` | `#f2ce83` | partial, pending, needs approval, sample label |
-| --color-warning-bg | `#fff4d6` | `#21362e` | warning badge, alert, sample banner surface |
-| --color-danger | `#a12c35` | `#ffa6af` | errors, failed, denied |
-| --color-danger-bg | `#fdedef` | `#21362e` | danger badge and alert surface |
-| --color-danger-solid | `#a12c35` | `#a12c35` | filled Stop recording and destructive confirm (supplied: destructive filled buttons keep danger and white in dark) |
-| --color-danger-solid-text | `#ffffff` | `#ffffff` | text on the filled danger button |
-| --color-info | `#235d83` | `#a9d3f3` | live recording, waiting, processing, scheduled, information (the existing code maps `recording` to info; danger stays for failures) |
-| --color-info-bg | `#edf5fc` | `#21362e` | info badge and alert surface |
-| --color-overlay | `#0a18137a` | `#050c0ab3` | scrim behind dialogs and sheets |
+| --color-bg | `#f4efe6` | `#15120f` | page canvas (warm paper) |
+| --color-surface | `#fbf8f2` | `#1e1a16` | cards, inputs on the page, the footer |
+| --color-surface-raised | `#fffdf9` | `#28231e` | dialogs, sheets, menus, the continue card, OTP slots |
+| --color-surface-subtle | `#ebe4d8` | `#2f2923` | secondary fills, toggle track, tags, notched card covers |
+| --color-surface-sunken | `#efe9de` | `#191612` | the app content sheet, the transcript pane, code blocks |
+| --color-surface-selected | `#e4dacb` | `#3a322a` | current nav item, selected row, avatars |
+| --color-border | `#dcd3c4` | `#3a332b` | hairlines between rows, cards and sections |
+| --color-border-control | `#8b8172` | `#8d8374` | input, select, checkbox, outline button and source stub edges |
+| --color-text | `#1d1a16` | `#f2ece2` | body text and headings |
+| --color-text-muted | `#5f584e` | `#bdb3a5` | metadata, secondary text, placeholders |
+| --color-action | `#1d1a16` | `#f2ece2` | the one filled action per view (ink pill), toasts, count badges |
+| --color-action-hover | `#38322a` | `#ddd4c6` | ink pill hover, the inset key |
+| --color-action-text | `#fbf8f2` | `#15120f` | text and icons on the ink fill |
+| --color-accent | `#b4431d` | `#e98c66` | vermilion: the agent, live recording and the brand mark only |
+| --color-accent-text | `#fffaf3` | `#15120f` | text on a vermilion fill (reserved; no vermilion button) |
+| --color-accent-subtle | `#f6e3d7` | `#3a261d` | recording strip, cited segment, active claim, agent row |
+| --color-link | `#9a3a18` | `#f0a181` | prose links and transcript time links |
+| --color-focus | `#2b5fc4` | `#8fb4f5` | 2 px focus ring |
+| --color-success | `#2f6a3a` | `#9dd3a2` | ready, delivered, verified |
+| --color-success-bg | `#e3eedb` | `#1f2a1d` | success badge and alert surface |
+| --color-warning | `#7f560b` | `#e8c27a` | partial, needs approval, sample label, conflict |
+| --color-warning-bg | `#f5e8c6` | `#2f2614` | warning badge, alert and sample banner surface |
+| --color-danger | `#a3243f` | `#f39aab` | errors, failed, denied, field errors |
+| --color-danger-bg | `#f8e2e5` | `#341c21` | danger badge and alert surface |
+| --color-danger-solid | `#a3243f` | `#b8304f` | Stop recording and destructive confirm fill |
+| --color-danger-solid-text | `#fffaf3` | `#fffaf3` | text on the danger fill |
+| --color-info | `#2b5a88` | `#9cc3ea` | waiting, processing, scheduled, provider accepted |
+| --color-info-bg | `#e1eaf3` | `#1a2632` | info badge and alert surface |
+| --color-band | `#1d1a16` | `#0d0b09` | dark pacing bands on the landing (proof, final call), the agent card |
+| --color-band-text | `#f4efe6` | `#f2ece2` | text on a band |
+| --color-band-muted | `#b9afa1` | `#b3a99b` | secondary text on a band |
+| --color-glass | `#fbf8f2c7` | `#1e1a16cc` | translucent dock, top bar and hero controls (solid fallback: surface-raised) |
+| --color-glass-edge | `#fffdf9b3` | `#f2ece21f` | 1 px edge on glass |
+| --color-scrim | `#1d1a1666` | `#0a0806b8` | scrim behind dialogs and sheets |
+| --color-skeleton | `#e7dfd2` | `#2c2620` | skeleton blocks |
 
-Semantic state is never color alone: every badge and alert carries an icon and a text label.
+Semantic state is never color alone: every badge, strip and alert carries an icon and a text label. Glass is a treatment on chrome only (dock, top bar, hero controls); text on glass is measured against the solid fallback `--color-surface-raised`, which is what `prefers-reduced-transparency` and browsers without `backdrop-filter` render.
 
 ## Contrast
-The factory computes each pair in light and dark and rejects a pair below its minimum. Measured values (light / dark) are in the right column for reference.
+The factory computes each pair in light and dark and rejects a pair below its minimum. The measured column (light / dark) is for reference.
 
 | Foreground | Background | Minimum | Measured |
 |---|---|---|---|
-| --color-text | --color-bg | 4.5 | 13.92 / 15.88 |
-| --color-text-muted | --color-bg | 4.5 | 5.66 / 9.79 |
-| --color-text | --color-surface | 4.5 | 14.85 / 14.03 |
-| --color-text-muted | --color-surface | 4.5 | 6.04 / 8.65 |
-| --color-text-muted | --color-surface-subtle | 4.5 | 5.26 / 7.10 |
-| --color-text | --color-surface-raised | 4.5 | 14.85 / 11.51 |
-| --color-text | --color-surface-selected | 4.5 | 12.95 / 8.69 |
-| --color-accent | --color-surface-selected | 4.5 | 5.54 / 5.68 |
-| --color-accent-text | --color-accent | 4.5 | 6.35 / 10.38 |
-| --color-accent-text | --color-accent-hover | 4.5 | 8.92 / 12.33 |
-| --color-link | --color-surface | 4.5 | 6.35 / 9.17 |
-| --color-link | --color-surface-subtle | 4.5 | 5.54 / 7.52 |
-| --color-danger | --color-bg | 4.5 | 6.72 / 9.57 |
-| --color-danger | --color-surface | 4.5 | 7.17 / 8.46 |
-| --color-success | --color-success-bg | 4.5 | 6.41 / 8.36 |
-| --color-warning | --color-warning-bg | 4.5 | 6.12 / 8.54 |
-| --color-danger | --color-danger-bg | 4.5 | 6.33 / 6.94 |
-| --color-info | --color-info-bg | 4.5 | 6.43 / 8.15 |
-| --color-danger-solid-text | --color-danger-solid | 4.5 | 7.17 / 7.17 |
-| --color-border-control | --color-surface | 3 | 3.97 / 5.23 |
-| --color-border-control | --color-surface-raised | 3 | 3.97 / 4.29 |
-| --color-focus | --color-surface | 3 | 5.83 / 9.39 |
-| --color-focus | --color-bg | 3 | 5.46 / 10.63 |
+| --color-text | --color-bg | 4.5 | 15.13 / 15.88 |
+| --color-text-muted | --color-bg | 4.5 | 6.13 / 9.02 |
+| --color-text | --color-surface | 4.5 | 16.35 / 14.71 |
+| --color-text-muted | --color-surface | 4.5 | 6.62 / 8.36 |
+| --color-text | --color-surface-raised | 4.5 | 17.06 / 13.24 |
+| --color-text-muted | --color-surface-raised | 4.5 | 6.91 / 7.53 |
+| --color-text-muted | --color-surface-subtle | 4.5 | 5.55 / 6.94 |
+| --color-text-muted | --color-surface-sunken | 4.5 | 5.81 / 8.72 |
+| --color-text | --color-surface-selected | 4.5 | 12.54 / 10.70 |
+| --color-text-muted | --color-surface-selected | 4.5 | 5.08 / 6.08 |
+| --color-text | --color-accent-subtle | 4.5 | 13.94 / 12.12 |
+| --color-action-text | --color-action | 4.5 | 16.35 / 15.88 |
+| --color-action-text | --color-action-hover | 4.5 | 11.95 / 12.71 |
+| --color-accent-text | --color-accent | 4.5 | 5.38 / 7.47 |
+| --color-accent | --color-bg | 3 | 4.87 / 7.47 |
+| --color-link | --color-surface | 4.5 | 6.62 / 8.33 |
+| --color-link | --color-bg | 4.5 | 6.13 / 8.99 |
+| --color-danger | --color-bg | 4.5 | 6.36 / 8.91 |
+| --color-danger | --color-surface | 4.5 | 6.88 / 8.25 |
+| --color-danger-solid-text | --color-danger-solid | 4.5 | 7.02 / 5.66 |
+| --color-success | --color-success-bg | 4.5 | 5.40 / 8.72 |
+| --color-warning | --color-warning-bg | 4.5 | 5.32 / 8.83 |
+| --color-danger | --color-danger-bg | 4.5 | 5.90 / 7.51 |
+| --color-info | --color-info-bg | 4.5 | 5.91 / 8.34 |
+| --color-band-text | --color-band | 4.5 | 15.13 / 16.72 |
+| --color-band-muted | --color-band | 4.5 | 8.01 / 8.48 |
+| --color-border-control | --color-surface | 3 | 3.61 / 4.64 |
+| --color-border-control | --color-surface-raised | 3 | 3.77 / 4.17 |
+| --color-border-control | --color-bg | 3 | 3.35 / 5.00 |
+| --color-focus | --color-surface | 3 | 5.60 / 8.25 |
+| --color-focus | --color-bg | 3 | 5.18 / 8.90 |
+| --color-focus | --color-surface-raised | 3 | 5.84 / 7.42 |
 
 ## Typography
-One family, Inter, as supplied (the app self-hosts it with `@fontsource/inter` 400, 500 and 600; the mockup loads it from Google Fonts). Timestamps use the system monospace with tabular figures. The factory's taste list names Inter as a family to avoid; the supplied design binds it, so this design keeps it and raises the conflict in the `needs-decision`.
+Three cuts in two families: Instrument Serif for display (one regular weight, with its italic for the second line of a headline), Geist for every UI and body string, and Geist Mono (the same superfamily) for time codes, addresses and spaced eyebrows, always with tabular figures. Loaded from Google Fonts in the mockup; the app self-hosts the same files (Geist 400, 500, 600; Geist Mono 400, 500; Instrument Serif 400 and 400 italic) with `font-display: swap`. Inter is gone.
 
 | Token | Value | Use |
 |---|---|---|
-| --font-body | "Inter", system-ui, -apple-system, "Segoe UI", sans-serif | all UI and body text |
-| --font-mono | ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace | timestamps, agent address, request IDs |
-| --text-caption | 0.75rem (12 px) | badges, captions; the floor |
-| --text-timestamp | 0.8125rem (13 px) | mono timestamps, `tabular-nums` |
-| --text-sm | 0.875rem (14 px) | labels (600), metadata, table text, buttons (600) |
-| --text-base | 1rem (16 px) | body, inputs (16 px stops iOS zoom) |
-| --text-lead | 1.125rem (18 px) | hero and section leads |
-| --text-h3 | 1.125rem (18 px) | subsections, card titles (600) |
-| --text-h2 | 1.5rem (24 px) | sections (600, -0.015em) |
-| --text-h1-sm | 1.75rem (28 px) | page title under 768 px |
-| --text-h1 | 2rem (32 px) | page title (600, -0.025em) |
-| --text-display-sm | 2.25rem (36 px) | landing hero and tagline under 768 px |
-| --text-display | 3rem (48 px) | landing hero and tagline from 768 px |
-| --leading-display | 1.1 | display |
-| --leading-heading | 1.2 | h1 |
-| --leading-snug | 1.35 | h2, h3, card titles |
-| --leading-normal | 1.5 | UI text |
-| --leading-relaxed | 1.6 | body, minutes and transcript prose |
-| --tracking-display / --tracking-h1 | -0.025em | display and h1 |
-| --tracking-h2 | -0.015em | h2 |
-| --tracking-eyebrow | 0.04em | the small uppercase eyebrow labels (set with text-transform) |
-| --weight-regular / --weight-medium / --weight-semibold | 400 / 500 / 600 | body / mono timestamps / labels, buttons, headings |
+| --font-display | "Instrument Serif", "Iowan Old Style", Georgia, serif | headlines, page titles, card titles in the serif variant, the wordmark |
+| --font-body | "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif | all UI and body text |
+| --font-mono | "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace | time codes, receipt stubs, agent address, eyebrows, request IDs |
+| --text-caption | 0.75rem (12 px) | badges, eyebrows, captions; the floor |
+| --text-meta | 0.8125rem (13 px) | mono metadata and receipt stubs |
+| --text-sm | 0.875rem (14 px) | labels, table text, buttons, nav |
+| --text-base | 1rem (16 px) | body and every input (16 px stops iOS zoom) |
+| --text-lead | 1.125rem (18 px) | leads, FAQ questions, h3 |
+| --text-h3 | 1.25rem (20 px) | OTP digits, small headings |
+| --text-h2 | 1.75rem (28 px) | serif section and card titles, dialog titles, minutes summary |
+| --text-title-sm | 2.25rem (36 px) | page titles and landing section titles on phones |
+| --text-title | 2.75rem (44 px) | page titles from 768 px |
+| --text-display-sm | 3.25rem (52 px) | hero on phones, section titles from 1200 px |
+| --text-display | 4.25rem (68 px) | hero from 768 px, tagline from 1200 px |
+| --text-display-xl | 5.5rem (88 px) | hero from 1200 px |
+| --leading-display / --leading-title | 0.98 / 1.05 | serif display and titles (short lines only) |
+| --leading-heading / --leading-snug | 1.25 / 1.35 | h2, h3, labels, rows |
+| --leading-normal / --leading-relaxed | 1.5 / 1.6 | UI text / minutes, transcript, legal prose |
+| --tracking-display / --tracking-title / --tracking-heading | -0.015em / -0.01em / -0.005em | display, titles, sans headings |
+| --tracking-eyebrow / --tracking-label | 0.12em / 0.04em | uppercase mono eyebrows / mono labels and tags |
+| --weight-regular / --weight-medium / --weight-semibold | 400 / 500 / 600 | body and serif / labels, nav / buttons, card titles |
 
-Rules: minutes and transcript prose stay within `--layout-prose` (72ch). Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`. Long titles wrap; where a row truncates, the full title is in the detail view and the row's accessible name. Dates show the user's local time zone; source offsets stay elapsed `mm:ss` or `hh:mm:ss`.
+Rules: prose stays within `--layout-prose` (68ch). Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`. Case is set with `text-transform`, copy is stored in sentence case. Long names and addresses wrap (`overflow-wrap: anywhere`); where a row truncates (inbox subject, calendar chip), the full value is in the detail view and the accessible name. Dates show the user's time zone; source offsets stay elapsed `mm:ss` or `h:mm:ss`. Antialiasing is set once on the app root.
 
 ## Space, shape and elevation
 | Token | Value | Use |
 |---|---|---|
-| --space-1 | 4px | icon to label inside chips |
-| --space-2 | 8px | gaps inside a group |
-| --space-3 | 12px | control gaps, compact padding |
-| --space-4 | 16px | phone gutter, row padding, gap between groups |
-| --space-6 | 24px | card padding, grid gap, tablet gutter |
-| --space-8 | 32px | desktop gutter, page header margin |
-| --space-12 | 48px | section gap, empty state padding |
-| --space-16 | 64px | landing section rhythm |
-| --size-control | 44px | every button, input and nav link height (touch target) |
-| --size-control-sm | 32px | citation chips, compact badges-as-links (desktop only; 44 px hit area through padding on phones) |
-| --size-header / --size-topbar | 56px / 64px | phone header / desktop top bar |
-| --layout-sidebar | 224px | desktop sidebar |
-| --layout-content-max | 1240px | app content width |
-| --layout-form / --layout-auth / --layout-dialog / --layout-dialog-confirm | 560 / 420 / 560 / 480px | settings forms, auth card, join dialog, destructive confirm |
-| --radius-sm | 6px | badges, chips, code, small controls |
-| --radius-md | 10px | inputs, buttons, alerts |
-| --radius-lg | 16px | cards, dialogs, sheets |
-| --radius-pill | 999px | avatars, switch thumbs, status dots |
-| --border-hairline | 1px | every border, tinted `--color-border` or `--color-border-control` |
-| --shadow-overlay | 0 12px 40px #10231b29 (dark #050c0a5c) | dialogs and sheets only |
-| --shadow-popover | layered 8px and 1px, green-black tint | menus, listboxes, toasts |
+| --space-1 / --space-2 / --space-3 | 4 / 8 / 12px | inside a group: icon to label, control gaps, compact padding |
+| --space-4 / --space-5 / --space-6 | 16 / 20 / 24px | phone gutter, row and card padding, gap between groups |
+| --space-8 / --space-10 / --space-12 | 32 / 40 / 48px | tablet gutter, page header margin, desktop gutter |
+| --space-16 / --space-20 / --space-24 / --space-32 | 64 / 80 / 96 / 128px | landing section rhythm (80 on phones, 128 from 1200 px) |
+| --size-control / --size-control-sm / --size-control-lg | 44 / 36 / 52px | every control on phones / dense desktop rows / hero action |
+| --size-key | 32px | the inset round key in the ink pill |
+| --size-icon / --size-icon-sm | 20 / 16px | icons in controls / in metadata and badges |
+| --size-avatar | 36px | initials avatars |
+| --size-header / --size-dock | 64 / 64px | desktop top bar / phone dock |
+| --size-day | 112px | month grid day cell |
+| --layout-site / --layout-content | 1280 / 1200px | marketing width / app content width |
+| --layout-sidebar / --layout-rail | 248 / 88px | sidebar from 1200 px / icon rail from 768 px |
+| --layout-evidence | 360px | the source rail beside the minutes |
+| --layout-form / --layout-auth / --layout-dialog / --layout-dialog-confirm / --layout-hero-copy | 560 / 440 / 600 / 480 / 560px | settings forms, auth column, join dialog, destructive confirm, hero copy |
+| --layout-prose | 68ch | reading measure |
+| --radius-xs / --radius-sm / --radius-md | 6 / 10 / 14px | receipt stubs and tags / options and nav items / inputs, alerts, OTP slots |
+| --radius-lg / --radius-xl / --radius-pill | 20 / 28 / 999px | cards / dialogs, content sheet, notched covers / buttons, badges, toggles |
+| --border-hairline / --border-focus | 1 / 2px | every border / the focus ring |
+| --shadow-xs / --shadow-sm / --shadow-md / --shadow-lg | warm layered, see tokens.css | cards / continue card / menus, mini frames / dialogs, sheets, dock |
+| --shadow-sheet | inset top highlight plus a long soft drop | the app content sheet |
+| --shadow-key | inset highlight plus a tight contact shadow | the ink pill and the hero key |
+| --z-sticky / --z-dock / --z-dropdown / --z-overlay / --z-dialog / --z-toast | 10 / 20 / 30 / 40 / 50 / 60 | stacking order |
 
-Cards have a hairline border and no shadow (supplied). A selected or interactive card changes border and surface, never floats.
+One radius family (6 to 28 px, pills for controls). Nested surfaces follow outer = inner + padding where the inset is even (content sheet 28 px around 20 px cards). Shadows are tinted to the paper (`#2a1d10` alpha) in light and to near-black in dark, never gray.
 
 ## Motion
 | Token | Value | Use |
 |---|---|---|
-| --duration-fast | 120ms | press, hover, toggle, tab switch |
-| --duration-normal | 180ms | menus, listboxes, toasts in |
-| --duration-slow | 240ms | dialogs, sheets |
-| --duration-reveal | 600ms | landing section and headline reveals |
-| --duration-scene | 2400ms | the hero product moment, once |
-| --ease-standard | cubic-bezier(0.2, 0, 0, 1) | all interface motion (supplied) |
-| --ease-emphasized | cubic-bezier(0.16, 1, 0.3, 1) | landing reveals only |
-| --motion-press-scale | 0.96 | pressed button scale |
-| --motion-reveal-distance | 12px | rise of a revealed element |
+| --duration-fast | 150ms | press, hover, toggles, tab switch, receipt stub hover |
+| --duration-normal | 200ms | menus, listboxes, toasts in, accordion, OTP slot rise |
+| --duration-slow | 300ms | dialogs, sheets, the source tag |
+| --duration-reveal | 800ms | landing headline and section reveals |
+| --duration-scene | 9000ms | one pass of the hero scene |
+| --ease-standard | cubic-bezier(0.2, 0, 0, 1) | all interface motion |
+| --ease-out | cubic-bezier(0.16, 1, 0.3, 1) | landing reveals, the send key, OTP settle |
+| --ease-in-out | cubic-bezier(0.65, 0, 0.35, 1) | the hero scene camera and tape |
+| --motion-press-scale | 0.96 | pressed button scale (never on disabled) |
+| --motion-rise / --motion-rise-lg | 12 / 20px | rise of a revealed element / of a headline word |
 | --motion-stagger | 70ms | word and item stagger |
+| --motion-blur | 4px | enter blur on small text only |
 
-Transform and opacity only. A theme switch suppresses every transition for one frame, so colors change at once instead of smearing. No pulsing recording dot unless a real audio signal exists, no waveform unless derived from real audio, no endless decorative loop.
+Transform and opacity only (plus a short blur on small text). Interactive state uses transitions, not keyframes. A theme switch suppresses every transition for one frame. No pulsing recording dot unless a real audio signal exists, no waveform unless derived from real audio, no endless decorative loop: the hero scene plays once and holds, with Pause and Replay.
 
-Reduced motion: under `prefers-reduced-motion: reduce` every transition and animation is removed; state changes show at once with their static cue (color, icon, label); landing reveals show their final state; the hero shows its poster; no smooth scrolling.
+Interaction moments in the app (CSS or a small island, never a library):
+- **Code slots (Quarto idea, six digits):** while the server checks, the six slots rise 2 px in turn (`--duration-normal`, `--ease-out`, 70 ms apart) and settle; the success check appears only after the server verifies the code. Focus never moves, paste and `one-time-code` autofill work, and the slots never reorder.
+- **Send key (Dart idea):** after the server accepts the question, the send key folds into a paper plane that leaves 24 px up and right and fades (`--duration-slow`, `--ease-out`); the key comes back for the next question. A failed request keeps the question and shows Retry; nothing says "Sent" before the server does.
+
+Reduced motion: under `prefers-reduced-motion: reduce` every transition and animation drops to 0 ms; state changes show at once with their static cue (color, icon, label); landing reveals show their final state; the hero shows its poster; nothing is pinned or scrubbed and native scroll stays.
 
 ## Motion storyboard
-The landing's moving elements (motion platform skill). Element is the `data-motion` name on the artboards. Every row has a reduced-motion fallback. No three.js scene: the hero's live moment is the product itself (a DOM island over the poster), because the supplied design rejects decorative motion and a WebGL scene would not show product truth. Lenis smooth scroll is not used for the same reason; native scroll everywhere.
+The landing's moving elements (motion platform skill). Element is the `data-motion` name on the artboards. Every row has a reduced-motion fallback. The hero lane is an object-centric product moment (one hero object, short pass, poster first), not decoration: the object prints the product's output. GSAP with ScrollTrigger drives the reveals inside `gsap.context()`; three.js is imported dynamically after the first paint; Lenis is not used (native scroll).
 
 | Element | Trigger | Motion | Duration and easing | Reduced-motion fallback |
 |---|---|---|---|---|
-| Hero scene | page load, after the poster paints and the island is visible | the sample minutes card plays one pass: the decision line gets its highlight, the `03:24 · transcript` chip fills, and the cited transcript segment rises 12px and fades in under it; then it holds still (no loop) | 2400ms total, steps of 600ms, --ease-emphasized | the poster image: the final frame with the segment already shown, no movement |
-| Hero headline | page load | the two lines of the h1 rise 12px and fade in, 70ms apart; the text is readable before and after (the h1 keeps its full accessible name) | 600ms, --ease-emphasized | the headline in place, no movement |
-| Proof reveal | the proof section enters the viewport (20% visible), once | the before panel, the arrow and the after panel fade in and rise 12px, 70ms apart | 600ms, --ease-emphasized | the three panels in place |
-| Tagline reveal | the tagline section crosses the trigger line, once per word | each word moves from 30% to full opacity in reading order, one word per 70ms | 600ms per word, --ease-emphasized | the tagline at full opacity, no change |
-| Steps reveal | the how-it-works list enters the viewport, once | the three steps fade in and rise 12px, 70ms apart | 600ms, --ease-emphasized | the steps in place |
-| FAQ item | a visitor opens or closes a question (click, Enter, Space) | the answer fades in and the chevron turns 180 degrees | 180ms, --ease-standard | the answer opens at once, the chevron flips without a turn |
+| Hero scene | page load, after the poster paints, the island is visible and the browser is idle | the three.js desk recorder fades in over its poster (opacity 0 to 1 after the first rendered frame), then plays one pass: the paper tape advances 4 lines while the sample minutes print, the counter row updates (Line 01 to 04, 03:24 of 32:10); on a fine pointer the object tilts at most 4 degrees toward the pointer; it then holds still. Pause stops it, Replay runs the pass again; it stops off-screen and in a hidden tab | 9000ms pass (--duration-scene), --ease-in-out; fade-in 300ms --ease-out | the poster image (the final printed frame) with the counter at Line 04; no canvas, no tilt |
+| Hero headline | page load | the two lines of the h1 rise 20px and fade in, line by line, 70ms apart; the eyebrow, lead and actions follow at 70ms steps; the h1 keeps its full accessible name and is readable before the reveal | 800ms, --ease-out | the headline and copy in place, no movement |
+| Source tag | when the hero scene prints the decision line (or at 2400ms after load with the poster) | the "03:24 · source" tag fades in and rises 12px beside the tape | 300ms, --ease-out | the tag shown in place |
+| Proof reveal | the proof band enters the viewport (top at 82%), once | "They said" then "You get" fade in and rise 12px, 70ms apart; the cited 03:24 row and its stub highlight together | 800ms, --ease-out | both panes and the highlight in place |
+| Tagline reveal | the tagline crosses the trigger line, word by word, once | each word goes from 45% opacity to full in reading order, one word per 70ms; the sentence has one `aria-label` and the words are `aria-hidden` | 800ms per word, --ease-out | the tagline at full opacity |
+| Steps scene | from 1200 px, while the steps list scrolls past the sticky product frame | the frame stays sticky (CSS `position: sticky`, no pin) and the current step number turns vermilion; the frame cross-fades between the three step views | 300ms cross-fade, --ease-standard | the frame shows step 2 and all three steps are readable; no sticky change |
+| Journey cards | the cards enter the viewport, once | the wide card, then the two narrow cards fade in and rise 12px, 70ms apart; on hover (fine pointer) the round open control turns 45 degrees | 800ms, --ease-out; hover 150ms, --ease-standard | the cards in place; no turn |
+| FAQ item | a visitor opens or closes a question (click, Enter, Space) | the answer fades in and the chevron turns 180 degrees | 200ms, --ease-standard | the answer opens at once, the chevron flips without a turn |
+| Final call | the final band enters the viewport, once | the heading and the ink pill fade in and rise 12px, 70ms apart | 800ms, --ease-out | the heading and the action in place |
 
-Budgets (motion skill): LCP under 2.5 s with the poster as the LCP element, INP under 200 ms, CLS under 0.1 (the poster reserves its 560 by 440 box), JavaScript before any lazy chunk at most 150 KB gzip. GSAP with ScrollTrigger drives the reveals inside `gsap.context()`; no three.js import.
+Budgets (motion skill): LCP under 2.5 s with the poster `<img>` (AVIF with a WebP fallback, 1120 by 960, `fetchpriority="high"`) as the LCP element, INP under 200 ms, CLS under 0.1 (the poster carries width and height and the canvas sits on top of it), at most 150 KB gzip of JavaScript before the lazy three.js chunk, device pixel ratio capped at 2, the render loop stops off-screen and on `visibilitychange`, every geometry, material, texture and the renderer are disposed on unmount. The scene is original geometry (rounded box body, speaker grille, two knobs, a record key, a steel roller and a paper plane with the sample minutes as a canvas texture); no third-party model.
 
 ## Return loops
-Honest only (motion skill FR-MOTION-4), mapped onto the revised product:
-- **Saved object on home:** Overview opens on the meeting the user worked on last (the "Continue" card) or the live capture when one runs.
-- **Opt-in email:** on Account, "Email me when a recap cannot be sent" (the operational notification of PRD FR-A06), off by default, sent through the approved mail transport only after the owner approves it.
-- **Share loop:** the recap email's source links open the meeting read-only for that verified recipient (Meeting detail, `guest` state), after an email code. No public link, no audio URL.
+Honest only (motion skill FR-MOTION-4), mapped onto the product:
+- **Saved object on home:** Home opens on the meeting the user worked on last (the "Continue where you left off" card) or on the live capture when one runs.
+- **Opt-in email:** on Account, "Email me when a recap cannot be sent" (the operational notification of PRD FR-A06), a switch that is off by default for new users, sent through the approved mail transport only after the owner approves outbound mail.
+- **Share loop:** the recap email's source links open the meeting read-only for that verified recipient (Meeting detail `guest`, after an email code). No public link, no audio URL.
 None of: exit-intent popups, history traps, `beforeunload` outside a form with unsaved input, confirm-shaming, fake scarcity, fake live counters.
 
 ## Breakpoints
 | Name | Min width | Layout change |
 |---|---|---|
-| phone | 0 | one column; 56 px header with menu, wordmark and Join; sidebar as a drawer (Sheet); 16 px gutter; tables become labelled rows; dialogs fill the width minus 16 px |
-| tablet | 768px | 24 px gutter; two-column cards where each column has 280 px; theme switch in the header; landing hero still stacked |
-| desktop | 1024px | 224 px fixed sidebar and 64 px top bar with the breadcrumb (supplied value); landing hero in two columns |
-| wide | 1100px | meeting detail 8/4 content and evidence split; chat source panel beside the thread (supplied value) |
+| phone | 0 | one column; 16 px gutter; public nav: mark, wordmark, Sign up and a menu button; app: 60 px header (menu, wordmark, Join, account) and the glass dock (Home, Meetings, Inbox, Scheduled, Chat); dialogs rise from the bottom; tables become labelled rows; every control 44 px |
+| tablet | 768px | 32 px gutter; Sign in shows in the public nav; the app sidebar becomes an 88 px icon rail and the content sits on a raised paper sheet with a 64 px top bar; dense controls drop to 36 px; dialogs center; the month grid replaces the week strip |
+| desktop | 1200px | 48 px gutter; public page links in the nav; hero in two columns (5 to 7); the 248 px sidebar with labels, the workspace Select and the agent chip; meeting detail beside the 360 px source rail; Inbox list beside the detail; chat sources beside the thread; tables return to rows |
 
-The mockup writes these as `@container app (min-width: ...)`; the app writes them as `@media (min-width: ...)`. The supplied 1024 and 1100 px values stand in for the factory's default 1200 px.
+The mockup writes these as `@container app (min-width: ...)`; the app writes them as `@media (min-width: ...)`. The historical 1024 and 1100 px breakpoints are replaced by 768 and 1200 px.
 
 ## Components
 One row per reusable component. Each maps onto exactly one shadcn component (the build's vocabulary); the mockup draws it in that shape and class name.
 
 | Component | shadcn | Variants and sizes | States | Keyboard and screen reader |
 |---|---|---|---|---|
-| Button | Button | `btn-primary` (one per view, accent fill), `btn` (outline, subtle fill), `btn-ghost`, `btn-link`, `btn-danger` (Stop, destructive confirm); `btn-sm` (32 px, desktop dense rows), default 44 px, `btn-icon` 44 by 44 | default, hover, focus-visible, active (scale 0.96), disabled (subtle surface, readable label, reason in text beside it), loading (Spinner plus a verb label, width kept, `aria-busy`) | Enter and Space; icon-only buttons carry an `aria-label` that names the action |
-| Input | Input | text, email, url, search; one size 44 px, 16 px text | default, hover, focus-visible, disabled, error (`aria-invalid`, danger border) | label `for`; error linked by `aria-describedby` |
-| Field | Field | vertical; horizontal on settings | default, error (`has-error`, one `field-error` with `role="alert"` under the control), disabled | the label names the control; nothing else under a field outside the error state |
-| Textarea | Textarea | action edit, chat composer | default, focus-visible, error | in the composer Enter sends, Shift+Enter adds a line, IME composition never sends |
-| Select | Select | single; trigger is a button with `aria-haspopup="listbox"` | default, open, focus-visible, disabled, error | arrows move, Enter picks, Escape closes and returns focus to the trigger |
+| Button | Button | `btn-primary` (ink pill, one per view), `btn` (outline pill), `btn-ghost`, `btn-subtle`, `btn-danger` (Stop recording, destructive confirm), `btn-inverse` (on an ink band), `btn-key` (hero pill with the inset round key); `btn-sm` (36 px from 768 px, 44 px on phones), default 44 px, `btn-lg` 52 px, `btn-icon` 44 by 44 | default, hover, focus-visible, active (scale 0.96), disabled (subtle fill, readable label, the reason in text beside it), loading (spinner plus a verb label, width kept, `aria-busy`), error (the form shows the error, the button stays enabled) | Enter and Space; icon-only buttons have an `aria-label` that names the action |
+| Input | Input | text, email, url, search (with a leading icon in an InputGroup); 44 px, 16 px text; `input-mono` for links | default, hover, focus-visible, disabled, error (`aria-invalid`, danger edge) | label `for`; error linked by `aria-describedby` |
+| Field | Field | vertical; horizontal rows on settings | default, error (`has-error`, one `field-error` with `role="alert"` under the control), disabled | the label names the control; nothing sits under a field outside its error state |
+| Textarea | Textarea | action notes, chat composer | default, focus-visible, error | in the composer Enter sends, Shift+Enter adds a line, IME composition never sends |
+| Select | Select | single; the trigger is a button with `aria-haspopup="listbox"` (workspace, stop after, recap recipients, chat scope) | default, open, focus-visible, disabled, error | arrows move, Enter picks, Escape closes and returns focus to the trigger |
 | Checkbox | Checkbox | consent, action complete | default, checked, focus-visible, disabled, error | Space toggles; the label is the whole hit area |
-| Switch | Switch | account notification opt-in, standing organizer approval | off, on, focus-visible, disabled | Space toggles; label describes the on state |
-| Toggle group | ToggleGroup | theme (Light, Dark, System, icon plus label), join timing (Now, Scheduled), access (Private, Workspace) | default, pressed, focus-visible, disabled | arrows move between items, Space presses; `aria-pressed` |
-| Card | Card | default; `card-flush` for lists | default, selected (border-control and selected surface) | a card is a region with a heading; never a single giant link |
+| Switch | Switch | recap failure email, standing organizer approval, guest link access | off, on, focus-visible, disabled | Space toggles; the name describes the on state |
+| Toggle group | ToggleGroup | theme (Light, Dark, System), join timing (Now, Scheduled), access (Private, Workspace), calendar view (Month, Agenda), filter chips | default, pressed, focus-visible, disabled | arrows move, Space presses; `aria-pressed` |
+| Input OTP | InputOTP | six slots over one input | empty, typing, checking (slots rise in turn), wrong code, expired, locked, verified | one input with `autocomplete="one-time-code"` and `inputmode="numeric"`; paste allowed; the slots are visual only |
+| Card | Card | default, `card-flush` (lists), `card-sunken`, the continue card, the agent card on an ink band | default, selected, focus-within | a region with a heading; never one giant link |
+| Notched card | Card | landing journey card: cover with a concave lower corner and a round open control, badge, serif title, mono tags; wide and narrow | default, hover (control turns 45 degrees), focus-visible on the title link | the title is the link and names the destination; the round control is `aria-hidden` and out of the tab order |
 | List row | Item | meeting, action, invitation, occurrence, member, session | default, hover, selected, focus-visible, disabled | the row title is the link; secondary actions follow it in tab order |
-| Table | Table | delivery history, retention | default, empty, loading (skeleton rows) | `<th scope>`; under 768 px each row becomes a labelled block |
-| Tabs | Tabs | meeting detail: Minutes, Transcript, Audio, Actions, Recap | default, selected (2 px accent underline), focus-visible | roving tabindex, arrows and Home and End, panels labelled by their tab |
-| Dialog | Dialog | join meeting (560 px) | open, submitting, error | focus moves to the title, Escape closes, focus returns to the trigger, background inert |
-| Alert dialog | AlertDialog | destructive confirm (480 px): revoke member, delete workspace content | open, confirming | the title names the action and the object; buttons are verb plus object |
-| Sheet | Sheet | phone navigation drawer, action edit drawer, chat sources under 1100 px | open, closed | focus trapped, Escape closes, focus returns to the trigger |
-| Dropdown menu | DropdownMenu | account menu (Account, Sign out) | closed, open | arrows move, Enter picks, Escape closes |
-| Toast | Toast | sonner: success with Undo, error with Retry | in, out; an error toast stays until dismissed | `role="status"`; never over the Stop button |
-| Alert | Alert | info, warning, danger, success; the sample banner | default | an error alert uses `role="alert"`, others are static text |
-| Status strip | Alert | capture lifecycle: scheduled, joining, waiting, recording, stopping, processing, ready, partial, denied, failed | one per lifecycle state | text first, icon second; polite live region announces a stage change |
-| Citation chip | Badge | `citation`: time plus source, as a link | default, hover, focus-visible, visited, unavailable (source deleted, no title shown) | accessible name "Source: 03:24 in the transcript" |
+| Receipt stub | Badge | a source link: time plus an arrow, dashed edge | default, hover (solid edge), focus-visible, current (solid, accent fill), gone (dotted, after retention) | accessible name "Source: 03:24 in the transcript"; 44 px hit area through a pseudo-element |
+| Badge | Badge | neutral, success, warning, danger, info, accent (recording dot), outline, count | default | icon plus label; never color alone |
+| Table | Table | delivery history, sessions | default, empty, loading (skeleton rows) | `<th scope>`; under 1200 px each row becomes a labelled block |
+| Tabs | Tabs | meeting detail: Minutes, Transcript, Audio, Actions, Recap | default, selected (2 px ink rule), focus-visible | roving tabindex, arrows, Home and End; panels labelled by their tab; the list scrolls on phones with the next tab peeking |
+| Dialog | Dialog | join meeting (600 px; a bottom sheet on phones) | open, submitting, error, success | focus moves to the title, Escape closes, focus returns to the trigger, background inert |
+| Alert dialog | AlertDialog | destructive confirm (480 px): remove member, delete workspace content | open, confirming | the title names the action and the object; buttons are verb plus object; typed confirmation for deletion |
+| Sheet | Sheet | phone navigation drawer, action edit drawer, chat sources under 1200 px | open, closed | focus trapped, Escape closes, focus returns to the trigger |
+| Dropdown menu | DropdownMenu | account menu (Account, Your agent, Workspace settings, Theme, Sign out) | closed, open | arrows move, Enter picks, Escape closes |
+| Toast | Toast | sonner: success with Undo, error with Retry; ink surface | in, out; an action or error toast stays until dismissed | `role="status"`; never over Stop recording or the dock |
+| Alert | Alert | info, warning, danger, success; the sample banner; the offline bar | default | an error alert uses `role="alert"`, others are static text |
+| Status strip | Alert | capture lifecycle: scheduled, joining, waiting, recording (accent subtle), stopping, processing (stages from the server), ready, partial, auth-required, failed | one per lifecycle state | text first, icon second; a polite live region announces a stage change; Stop is a real button in the strip |
+| Trace | Trace | chat activity: question sent, meetings found, passages read, composing | running, done, error, collapsed | lines bind to real retrieval events only; the trigger is a button with `aria-expanded` |
+| Chat message | Message | user bubble (ink), assistant answer with receipt stubs | default, streaming, stopped, error | the thread is a log; announcements at sentence ends only |
+| Calendar | Calendar | month grid from 768 px, week strip on phones, day agenda | today, selected, conflict, cancelled, on hold, out of month | arrows move between days, Enter selects; each day has its full date as its name; state is text plus color |
 | Empty state | Empty | page, card | default, filtered (names the filter and offers Clear filters) | one next action |
-| Skeleton | Skeleton | rows, cards, minutes paragraphs | loading (static; no shimmer under reduced motion) | `aria-hidden`; a visible `role="status"` label says what loads |
-| Avatar | Avatar | 40 px initials (AvatarFallback), no photos of users | default | decorative when the name is next to it |
-| Badge | Badge | neutral, success, warning, danger, info, outline | default | icon plus label; never color alone |
-| Accordion | Accordion | landing FAQ | closed, open, focus-visible | Enter and Space toggle; `aria-expanded` |
-| Input OTP | InputOTP | 6 digit code | default, filled, error, disabled | one input with `autocomplete="one-time-code"`, paste allowed |
-| Pagination | Pagination | meetings, scheduled long lists | default, current, disabled | links with "Page 2" names; current has `aria-current` |
-| Chat message | Message | user, assistant, with sources | default, streaming, stopped, error | the thread is a log; announcements at sentence ends only |
-| Nav (public) | NavigationMenu | public top nav | signed out (About, Sign in, Sign up), signed in (Open notebook) | `<nav aria-label="Main">`, skip link first |
-| Nav (app) | Sidebar | desktop sidebar, phone drawer | item default, hover, current (`aria-current="page"`) | `<nav aria-label="Notebook">` |
-| Footer | none | public footer | default | links to About, Privacy, Terms; holds the theme switch |
-| Theme switch | ToggleGroup | Light, Dark, System | default, pressed, focus-visible | arrows move, Space presses; the choice persists in this browser |
-| Breadcrumb | Breadcrumb | desktop top bar | default | `<nav aria-label="Breadcrumb">`, current page has `aria-current` |
-| Separator | Separator | section dividers inside cards | default | decorative |
+| Skeleton | Skeleton | rows, cards, minutes paragraphs | loading (static) | `aria-hidden`; a visible `role="status"` label says what loads |
+| Avatar | Avatar | 36 px initials (AvatarFallback), 56 px on Account, the agent avatar (ink with a vermilion dot) | default | decorative when the name is next to it |
+| Accordion | Accordion | landing FAQ | closed, open, focus-visible | Enter and Space toggle; `aria-expanded` and `aria-controls` |
+| Pagination | Pagination | meetings, scheduled long lists | default, current, disabled | links named "Page 2"; current has `aria-current` |
+| Breadcrumb | Breadcrumb | app top bar | default | `<nav aria-label="Breadcrumb">`, current page has `aria-current` |
+| Nav (public) | NavigationMenu | unboxed top nav | signed out (Sign in, Sign up), signed in (Open your notebook) | `<nav aria-label="Main">`, skip link first, `aria-current` on the page |
+| Nav (app) | Sidebar | 248 px sidebar, 88 px rail, phone dock, phone drawer | item default, hover, current (`aria-current="page"`), count badge | `<nav aria-label="Notebook">`; the dock is `<nav aria-label="Notebook shortcuts">` |
+| Footer | none | public footer: brand, Product, Company and Legal columns, the base line and the theme switch | default | plain links |
+| Theme switch | ToggleGroup | Light, Dark, System with icons | default, pressed, focus-visible | arrows move, Space presses; the choice persists in `localStorage` under `theme` |
+| Separator | Separator | section rules inside cards and menus | default | decorative |
 
 ## Iconography and imagery
-- One icon set: the existing inline set in `src/components/Notebook.tsx` (24 px grid, round caps and joins, 1.75 px stroke, `currentColor`), extended in the same geometry for inbox, calendar, at-sign, mail, stop, clock, check, alert, sun, moon, monitor, chevron, copy, refresh and trash. 20 px in controls, 16 px in metadata and chips, 36 px in empty states.
-- Wordmark: the transcript-line notebook icon plus "MeetScript", 20 px semibold, -0.03em.
-- Imagery: no stock photos, no illustrations, no user photos. The only image is the landing poster: the sample minutes card as the product shows it, 560 by 440, one for light and one for dark, labelled "Sample meeting — not a live recording". No waveform unless derived from real audio.
-- Rive: none. The research and the owner name no character, onboarding or reward animation.
+- One icon set: inline SVG on a 24 px grid, 1.75 px stroke, round caps and joins, `currentColor`, drawn in the geometry of the existing `src/components/Notebook.tsx` set and extended (inbox, calendar, at-sign, mail, stop, return key, plane, clock, camera off, microphone off, sun, moon, monitor, chevrons, arrows, copy, refresh, trash). 20 px in controls, 16 px in metadata and badges, 28 px in empty states. Icons in buttons use `data-icon` placement.
+- Brand mark: a ring in ink with a vermilion dot (the recorder's record key) beside the Instrument Serif wordmark.
+- Imagery: no stock photos, no people photos, no illustrations. The only image is the hero poster: the original three.js desk recorder printing the sample minutes, rendered on a transparent background so it sits on paper in light and on ink in dark, labelled "Sample meeting — not a live recording". The notched cards and the steps frame use live product UI, marked as samples.
+- Rive: none. The research, the brief and the owner name no character, onboarding character or reward animation.
 
 ## Accessibility rules
-- WCAG 2.2 AA. Focus ring: `--border-focus` (2 px) solid `--color-focus` with a 2 px offset in the surface color, never removed, visible on every control in both themes.
-- Touch targets at least 44 by 44 px on phone layouts (`--size-control`); citation chips get a 44 px hit area through padding on phones.
+- WCAG 2.2 AA. Focus ring: `--border-focus` (2 px) solid `--color-focus` with a 2 px offset, on `:focus-visible`, never removed, at least 3:1 against every surface in both themes.
+- Touch targets at least 44 by 44 px on phone layouts (`--size-control`); dense 36 px controls only from 768 px; receipt stubs get a 44 px hit area through a pseudo-element; dock items are 52 px high.
 - A skip link is the first focusable element; every route moves focus to its `<h1>` after navigation and updates the document title.
-- Dialogs and sheets trap focus, close on Escape and return focus to the trigger. The phone drawer does the same.
-- Errors sit beside the field (`aria-invalid`, `aria-describedby` to one `role="alert"` span); the form keeps the input after a failure; the submit button stays enabled and validation runs on blur and on submit, except the Join button, which the supplied design keeps disabled until the link and consent are valid and then shows the reason as text beside it.
+- Dialogs, sheets and the drawer trap focus, close on Escape and return focus to the trigger; scrollable overlays use `overscroll-behavior: contain`.
+- Errors sit under the field (`has-error`, `aria-invalid`, `aria-describedby` to one `role="alert"` span with the cause and the way out); the form keeps the input; submit buttons stay enabled and validation runs on blur and on submit.
 - Status is icon plus text, never color alone. Recording state is announced in a polite live region; nothing pulses without a real signal.
-- Stream and status announcements are throttled to sentence ends or stage changes.
-- Reflow at 320 px and 400% zoom without horizontal scroll; tables become labelled rows; no `maximum-scale`.
+- Anything that moves on its own for more than 5 seconds has Pause (the hero scene).
+- Reflow at 320 px and 200% zoom without horizontal scroll (checked at 320, 390, 768 and 1280 px on all 109 artboards); no `maximum-scale`.
+- Glass has a solid fallback under `prefers-reduced-transparency` and without `backdrop-filter`; no glass behind minutes, transcripts or forms.
 - Under `prefers-reduced-motion: reduce` all motion stops (see Motion).
 - Samples are labelled "Sample meeting — not a live recording" in text, in every theme.
 
 ## Deviations and gaps
-These follow the factory hard rules or fill screens the supplied design does not draw. They are listed in the `needs-decision` raised with this design.
-1. **Typeface:** Inter kept (supplied, binding) although the factory taste rule avoids Inter.
-2. **Theme control:** the existing native `<select>` becomes a ToggleGroup (factory hard rule; the supplied design only asks for a light, dark and system selector).
-3. **Helper text:** the supplied "persistent label/helper" and the join dialog's admission sentence move into an Alert above the form; nothing sits under a field outside its error state (factory hard rule).
-4. **Landing:** the supplied landing has the hero, the sample preview, three steps, a consent note and the footer. The factory adds proof (drawn as a before and after from the existing sample fixture, no invented numbers), a tagline reveal, a FAQ (answers taken from the PRD) and a final call to action, plus the one-pass hero product moment in the storyboard.
-5. **New screens:** Agent, Inbox, Scheduled and Delivery settings, the Now or Scheduled join, and the Recap tab are drawn from PRD FR-A08 purposes and states with the existing patterns (list plus detail, cards, badges); the supplied design has no layout for them.
-6. **Sign up and auth routes:** Sign up is the Sign in page in its `sign-up` state (`/sign-in?intent=signup`); the code step keeps the existing `/sign-in/code` route. No Google or GitHub buttons, because no provider is configured.
-7. **Breakpoints:** the supplied 1024 and 1100 px values replace the factory's default 1200 px.
-8. **H1 weight:** 600, not the supplied 650, because the app loads Inter 400, 500 and 600 only and a 650 would be synthesized.
+Factory rules applied to the existing product, all recorded for the reviewer; none changes product behavior.
+1. **Typeface and palette:** replaced by the redesign (owner decision `design-handoff-gaps`): Instrument Serif, Geist and Geist Mono on warm paper with ink and vermilion, instead of the historical Inter on green.
+2. **Theme control:** the existing native `<select>` becomes a ToggleGroup (factory hard rule).
+3. **Helper text:** the join dialog's admission sentence moves into the agent preview row and an Alert; nothing sits under a field outside its error state (factory hard rule).
+4. **Landing:** the existing hero, steps and consent note become the conversion page the motion skill requires: the hero with its live product moment, proof (a before and after from the existing sample fixture, no invented numbers), the tagline reveal, how it works, what the agent handles, consent, the FAQ (answers from the PRD) and the final call.
+5. **New screens:** Agent, Inbox, Scheduled, Delivery settings, the Now or Scheduled join and the Recap tab are drawn from PRD FR-A08 purposes and states; their layouts follow the owner's references (triage list and detail, event calendar, glass shell).
+6. **Auth routes:** Sign up is the Sign in page in its `sign-up` state (`/sign-in?intent=signup`); the code step is the same page's second step, whose address the existing code sets to `/sign-in/code`. No Google or GitHub buttons, because no provider is configured.
+7. **Breakpoints:** 768 and 1200 px replace the historical 1024 and 1100 px.
+8. **Join button:** it stays enabled and validates on submit (better-accessibility), instead of the historical disabled-until-valid button.

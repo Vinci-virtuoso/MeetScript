@@ -1,7 +1,7 @@
 ---
 type: factory-state
-stage: confirmed
-updated: 2026-12-09T13:58:29+00:00
+stage: designed
+updated: 2026-12-09T16:03:20+00:00
 mode: web-handoff
 kind: web
 ---
@@ -11,3 +11,4 @@ kind: web
 - 2026-12-09T11:48:26+00:00 confirmed
 - 2026-12-09T12:27:03+00:00 designed
 - 2026-12-09T13:58:29+00:00 confirmed
+- 2026-12-09T16:03:20+00:00 designed

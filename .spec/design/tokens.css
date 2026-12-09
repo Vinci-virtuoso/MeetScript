@@ -1,194 +1,282 @@
 /* MeetScript design tokens. The single source of every visual value.
-   Colors, type sizes, radii, spacing and motion come from the supplied design
-   (docs/cloudflare-rebuild/DESIGN.md, theme.css, tokens.json); this file renames
-   them to the factory roles. The build copies this file byte for byte. */
+   The build copies this file byte for byte (src/styles/tokens.css).
+   Direction: warm paper, ink and one vermilion accent that means "the agent is
+   recording". Instrument Serif for display, Geist for UI, Geist Mono for time
+   codes and metadata. Dark mode is designed: raised surfaces get lighter, the
+   accent loses chroma, shadows give way to tone. */
 
 :root,
 [data-theme="light"] {
-  --color-bg: #f6f8f6; /* canvas: the page behind cards */
-  --color-surface: #ffffff; /* cards, sidebar, top bar, inputs */
-  --color-surface-raised: #ffffff; /* dialogs, sheets, menus, toasts (dark raises with a lighter tone) */
-  --color-surface-subtle: #eaf1ee; /* secondary buttons, notices, citation chips, user bubbles */
-  --color-surface-selected: #eaf1ee; /* the current nav item, the selected row, the highlighted segment */
-  --color-text: #172b29; /* body text and headings */
-  --color-text-muted: #526763; /* secondary text, metadata, placeholders */
-  --color-border: #cbd7d1; /* hairlines between cards, rows and sections */
-  --color-border-control: #71847c; /* input, select, checkbox and secondary button outlines */
-  --color-accent: #176b60; /* the one filled primary action, the current nav text */
-  --color-accent-hover: #115348; /* the primary action on hover */
-  --color-accent-text: #ffffff; /* text and icons on the accent fill */
-  --color-link: #176b60; /* links in prose, citation chip text */
-  --color-focus: #146c94; /* the 2 px focus ring */
-  --color-success: #216343; /* ready, delivered, verified text */
-  --color-success-bg: #eaf5ed; /* success badge and alert surface */
-  --color-warning: #80520b; /* partial, pending, sample, needs approval text */
-  --color-warning-bg: #fff4d6; /* warning badge, alert and sample banner surface */
-  --color-danger: #a12c35; /* errors, failed, denied text */
-  --color-danger-bg: #fdedef; /* danger badge and alert surface */
-  --color-danger-solid: #a12c35; /* the filled Stop recording and destructive confirm buttons */
-  --color-danger-solid-text: #ffffff; /* text on the filled danger button */
-  --color-info: #235d83; /* processing, scheduled, informational text */
-  --color-info-bg: #edf5fc; /* info badge and alert surface */
-  --color-overlay: #0a18137a; /* the scrim behind dialogs and sheets */
-  --shadow-overlay: 0 12px 40px #10231b29; /* dialogs, sheets */
-  --shadow-popover: 0 8px 24px #10231b1f, 0 1px 2px #10231b14; /* menus, listboxes, toasts */
+  color-scheme: light;
 
-  /* Type: Inter is the supplied family (self-hosted in the app with @fontsource). */
-  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --text-caption: 0.75rem;   /* 12px: badges, captions, never smaller */
-  --text-timestamp: 0.8125rem; /* 13px: mono timestamps, tabular */
-  --text-sm: 0.875rem;       /* 14px: labels, table text, metadata, buttons */
-  --text-base: 1rem;         /* 16px: body, inputs */
-  --text-lead: 1.125rem;     /* 18px: hero and section leads */
-  --text-h3: 1.125rem;       /* 18px: subsections, card titles */
-  --text-h2: 1.5rem;         /* 24px: sections */
-  --text-h1-sm: 1.75rem;     /* 28px: page title on phones */
-  --text-h1: 2rem;           /* 32px: page title */
-  --text-display-sm: 2.25rem; /* 36px: landing hero and tagline on phones */
-  --text-display: 3rem;      /* 48px: landing hero and tagline at desktop */
-  --leading-display: 1.1;
-  --leading-heading: 1.2;
+  /* Neutral ramp (warm paper, OKLCH hue about 80) */
+  --color-bg: #f4efe6;
+  --color-surface: #fbf8f2;
+  --color-surface-raised: #fffdf9;
+  --color-surface-subtle: #ebe4d8;
+  --color-surface-sunken: #efe9de;
+  --color-surface-selected: #e4dacb;
+  --color-border: #dcd3c4;
+  --color-border-control: #8b8172;
+  --color-text: #1d1a16;
+  --color-text-muted: #5f584e;
+
+  /* The one filled action: an ink pill (Platen) */
+  --color-action: #1d1a16;
+  --color-action-hover: #38322a;
+  --color-action-text: #fbf8f2;
+
+  /* Accent: vermilion. It marks the agent and live recording, nothing else */
+  --color-accent: #b4431d;
+  --color-accent-text: #fffaf3;
+  --color-accent-subtle: #f6e3d7;
+
+  --color-link: #9a3a18;
+  --color-focus: #2b5fc4;
+
+  /* Semantic */
+  --color-success: #2f6a3a;
+  --color-success-bg: #e3eedb;
+  --color-warning: #7f560b;
+  --color-warning-bg: #f5e8c6;
+  --color-danger: #a3243f;
+  --color-danger-bg: #f8e2e5;
+  --color-danger-solid: #a3243f;
+  --color-danger-solid-text: #fffaf3;
+  --color-info: #2b5a88;
+  --color-info-bg: #e1eaf3;
+
+  /* Pacing band on the landing (Linea section changes), glass chrome, overlays */
+  --color-band: #1d1a16;
+  --color-band-text: #f4efe6;
+  --color-band-muted: #b9afa1;
+  --color-glass: #fbf8f2c7;
+  --color-glass-edge: #fffdf9b3;
+  --color-scrim: #1d1a1666;
+  --color-skeleton: #e7dfd2;
+
+  /* Type */
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-body: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --text-caption: 0.75rem;
+  --text-meta: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lead: 1.125rem;
+  --text-h3: 1.25rem;
+  --text-h2: 1.75rem;
+  --text-title-sm: 2.25rem;
+  --text-title: 2.75rem;
+  --text-display-sm: 3.25rem;
+  --text-display: 4.25rem;
+  --text-display-xl: 5.5rem;
+
+  --leading-display: 0.98;
+  --leading-title: 1.05;
+  --leading-heading: 1.25;
   --leading-snug: 1.35;
   --leading-normal: 1.5;
   --leading-relaxed: 1.6;
-  --tracking-display: -0.025em;
-  --tracking-h1: -0.025em;
-  --tracking-h2: -0.015em;
-  --tracking-normal: 0em;
-  --tracking-eyebrow: 0.04em;
+
+  --tracking-display: -0.015em;
+  --tracking-title: -0.01em;
+  --tracking-heading: -0.005em;
+  --tracking-eyebrow: 0.12em;
+  --tracking-label: 0.04em;
+
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
 
-  /* Space: the supplied 4px scale. */
+  /* Space: 4 px base */
+  --space-0: 0;
+  --space-0-5: 2px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
 
-  /* Sizes */
   --size-control: 44px;
-  --size-control-sm: 32px;
+  --size-control-sm: 36px;
+  --size-control-lg: 52px;
+  --size-key: 32px;
   --size-icon: 20px;
   --size-icon-sm: 16px;
-  --size-icon-lg: 36px;
-  --size-header: 56px;
-  --size-topbar: 64px;
-  --size-avatar: 40px;
+  --size-avatar: 36px;
+  --size-header: 64px;
+  --size-dock: 64px;
+  --size-day: 112px;
 
-  /* Layout */
-  --layout-sidebar: 224px;
-  --layout-content-max: 1240px;
-  --layout-marketing-max: 1200px;
-  --layout-prose: 72ch;
-  --layout-measure: 45ch;
-  --layout-form: 560px;
-  --layout-auth: 420px;
-  --layout-dialog: 560px;
-  --layout-dialog-confirm: 480px;
-  --layout-sheet: 420px;
-  --layout-chat-rail: 240px;
-  --layout-chat-sources: 320px;
-  --layout-composer: 760px;
-  --layout-gutter-phone: 16px;
-  --layout-gutter-tablet: 24px;
-  --layout-gutter-desktop: 32px;
+  /* Shape: one rounded family */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
 
-  /* Shape: one radius family */
-  --radius-sm: 6px;   /* small controls, badges, code, citation chips */
-  --radius-md: 10px;  /* inputs, buttons, notices */
-  --radius-lg: 16px;  /* cards, dialogs */
-  --radius-pill: 999px; /* compact badges, avatars, toggle thumbs */
   --border-hairline: 1px;
   --border-focus: 2px;
-  --border-indicator: 2px;
 
-  /* Motion: the supplied tokens, plus the landing reveal */
+  /* Elevation: warm, soft, layered */
+  --shadow-xs: 0 1px 2px #2a1d1012;
+  --shadow-sm: 0 1px 2px #2a1d1012, 0 4px 12px -4px #2a1d101a;
+  --shadow-md: 0 1px 2px #2a1d1014, 0 12px 32px -12px #2a1d102e;
+  --shadow-lg: 0 2px 6px #2a1d101a, 0 28px 72px -20px #2a1d1047;
+  --shadow-sheet: inset 0 1px 0 #fffdf9cc, 0 1px 2px #2a1d100f, 0 24px 60px -32px #2a1d1033;
+  --shadow-key: inset 0 1px 0 #fffdf926, 0 1px 2px #2a1d1033, 0 8px 20px -8px #2a1d1059;
+
+  /* Motion */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --ease-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
-  --duration-fast: 120ms;
-  --duration-normal: 180ms;
-  --duration-slow: 240ms;
-  --duration-reveal: 600ms;
-  --duration-scene: 2400ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --duration-reveal: 800ms;
+  --duration-scene: 9000ms;
   --motion-press-scale: 0.96;
-  --motion-reveal-distance: 12px;
+  --motion-rise: 12px;
+  --motion-rise-lg: 20px;
   --motion-stagger: 70ms;
+  --motion-blur: 4px;
 
   /* Layers */
   --z-base: 0;
   --z-sticky: 10;
+  --z-dock: 20;
   --z-dropdown: 30;
+  --z-overlay: 40;
   --z-dialog: 50;
   --z-toast: 60;
-  color-scheme: light;
+
+  /* Layout */
+  --layout-site: 1280px;
+  --layout-content: 1200px;
+  --layout-prose: 68ch;
+  --layout-sidebar: 248px;
+  --layout-rail: 88px;
+  --layout-evidence: 360px;
+  --layout-form: 560px;
+  --layout-auth: 440px;
+  --layout-dialog: 600px;
+  --layout-dialog-confirm: 480px;
+  --layout-hero-copy: 560px;
 }
 
 [data-theme="dark"] {
-  --color-bg: #101a18;
-  --color-surface: #182622;
-  --color-surface-raised: #21362e;
-  --color-surface-subtle: #21362e;
-  --color-surface-selected: #284b3c;
-  --color-text: #edf4ef;
-  --color-text-muted: #b1c5bc;
-  --color-border: #41564c;
-  --color-border-control: #819b8c;
-  --color-accent: #83d6b8;
-  --color-accent-hover: #a1e5cb;
-  --color-accent-text: #101a18;
-  --color-link: #83d6b8;
-  --color-focus: #8ed1f4;
-  --color-success: #9ddfb4;
-  --color-success-bg: #21362e;
-  --color-warning: #f2ce83;
-  --color-warning-bg: #21362e;
-  --color-danger: #ffa6af;
-  --color-danger-bg: #21362e;
-  --color-danger-solid: #a12c35;
-  --color-danger-solid-text: #ffffff;
-  --color-info: #a9d3f3;
-  --color-info-bg: #21362e;
-  --color-overlay: #050c0ab3;
-  --shadow-overlay: 0 12px 40px #050c0a5c;
-  --shadow-popover: 0 8px 24px #050c0a4d, 0 1px 2px #050c0a33;
   color-scheme: dark;
+
+  --color-bg: #15120f;
+  --color-surface: #1e1a16;
+  --color-surface-raised: #28231e;
+  --color-surface-subtle: #2f2923;
+  --color-surface-sunken: #191612;
+  --color-surface-selected: #3a322a;
+  --color-border: #3a332b;
+  --color-border-control: #8d8374;
+  --color-text: #f2ece2;
+  --color-text-muted: #bdb3a5;
+
+  --color-action: #f2ece2;
+  --color-action-hover: #ddd4c6;
+  --color-action-text: #15120f;
+
+  --color-accent: #e98c66;
+  --color-accent-text: #15120f;
+  --color-accent-subtle: #3a261d;
+
+  --color-link: #f0a181;
+  --color-focus: #8fb4f5;
+
+  --color-success: #9dd3a2;
+  --color-success-bg: #1f2a1d;
+  --color-warning: #e8c27a;
+  --color-warning-bg: #2f2614;
+  --color-danger: #f39aab;
+  --color-danger-bg: #341c21;
+  --color-danger-solid: #b8304f;
+  --color-danger-solid-text: #fffaf3;
+  --color-info: #9cc3ea;
+  --color-info-bg: #1a2632;
+
+  --color-band: #0d0b09;
+  --color-band-text: #f2ece2;
+  --color-band-muted: #b3a99b;
+  --color-glass: #1e1a16cc;
+  --color-glass-edge: #f2ece21f;
+  --color-scrim: #0a0806b8;
+  --color-skeleton: #2c2620;
+
+  --shadow-xs: 0 1px 2px #0a080666;
+  --shadow-sm: 0 1px 2px #0a080666, 0 4px 12px -4px #0a080680;
+  --shadow-md: 0 1px 2px #0a080673, 0 12px 32px -12px #0a0806a6;
+  --shadow-lg: 0 2px 6px #0a080680, 0 28px 72px -20px #0a0806cc;
+  --shadow-sheet: inset 0 1px 0 #f2ece214, 0 1px 2px #0a080666, 0 24px 60px -32px #0a0806b3;
+  --shadow-key: inset 0 1px 0 #f2ece233, 0 1px 2px #0a080680, 0 8px 20px -8px #0a0806b3;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #101a18;
-    --color-surface: #182622;
-    --color-surface-raised: #21362e;
-    --color-surface-subtle: #21362e;
-    --color-surface-selected: #284b3c;
-    --color-text: #edf4ef;
-    --color-text-muted: #b1c5bc;
-    --color-border: #41564c;
-    --color-border-control: #819b8c;
-    --color-accent: #83d6b8;
-    --color-accent-hover: #a1e5cb;
-    --color-accent-text: #101a18;
-    --color-link: #83d6b8;
-    --color-focus: #8ed1f4;
-    --color-success: #9ddfb4;
-    --color-success-bg: #21362e;
-    --color-warning: #f2ce83;
-    --color-warning-bg: #21362e;
-    --color-danger: #ffa6af;
-    --color-danger-bg: #21362e;
-    --color-danger-solid: #a12c35;
-    --color-danger-solid-text: #ffffff;
-    --color-info: #a9d3f3;
-    --color-info-bg: #21362e;
-    --color-overlay: #050c0ab3;
-    --shadow-overlay: 0 12px 40px #050c0a5c;
-    --shadow-popover: 0 8px 24px #050c0a4d, 0 1px 2px #050c0a33;
     color-scheme: dark;
+
+    --color-bg: #15120f;
+    --color-surface: #1e1a16;
+    --color-surface-raised: #28231e;
+    --color-surface-subtle: #2f2923;
+    --color-surface-sunken: #191612;
+    --color-surface-selected: #3a322a;
+    --color-border: #3a332b;
+    --color-border-control: #8d8374;
+    --color-text: #f2ece2;
+    --color-text-muted: #bdb3a5;
+
+    --color-action: #f2ece2;
+    --color-action-hover: #ddd4c6;
+    --color-action-text: #15120f;
+
+    --color-accent: #e98c66;
+    --color-accent-text: #15120f;
+    --color-accent-subtle: #3a261d;
+
+    --color-link: #f0a181;
+    --color-focus: #8fb4f5;
+
+    --color-success: #9dd3a2;
+    --color-success-bg: #1f2a1d;
+    --color-warning: #e8c27a;
+    --color-warning-bg: #2f2614;
+    --color-danger: #f39aab;
+    --color-danger-bg: #341c21;
+    --color-danger-solid: #b8304f;
+    --color-danger-solid-text: #fffaf3;
+    --color-info: #9cc3ea;
+    --color-info-bg: #1a2632;
+
+    --color-band: #0d0b09;
+    --color-band-text: #f2ece2;
+    --color-band-muted: #b3a99b;
+    --color-glass: #1e1a16cc;
+    --color-glass-edge: #f2ece21f;
+    --color-scrim: #0a0806b8;
+    --color-skeleton: #2c2620;
+
+    --shadow-xs: 0 1px 2px #0a080666;
+    --shadow-sm: 0 1px 2px #0a080666, 0 4px 12px -4px #0a080680;
+    --shadow-md: 0 1px 2px #0a080673, 0 12px 32px -12px #0a0806a6;
+    --shadow-lg: 0 2px 6px #0a080680, 0 28px 72px -20px #0a0806cc;
+    --shadow-sheet: inset 0 1px 0 #f2ece214, 0 1px 2px #0a080666, 0 24px 60px -32px #0a0806b3;
+    --shadow-key: inset 0 1px 0 #f2ece233, 0 1px 2px #0a080680, 0 8px 20px -8px #0a0806b3;
   }
 }
