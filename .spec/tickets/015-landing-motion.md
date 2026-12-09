@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Landing motion for MeetScript: poster first, GSAP and Lenis islands, lazy three.js scene, reduced motion
-status: draft
+status: ready
 deps: [013]
 verify: "npm run verify"
 budget: 8

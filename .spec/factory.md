@@ -1,7 +1,7 @@
 ---
 type: factory-state
-stage: planned
-updated: 2026-12-09T21:14:28+00:00
+stage: gated
+updated: 2026-12-09T22:09:04+00:00
 mode: web-handoff
 kind: web
 ---
@@ -16,3 +16,4 @@ kind: web
 - 2026-12-09T20:41:56+00:00 designed
 - 2026-12-09T20:50:53+00:00 design-approved
 - 2026-12-09T21:14:28+00:00 planned
+- 2026-12-09T22:09:04+00:00 gated

@@ -1,7 +1,7 @@
 ---
 id: 021
 title: Cited chat for MeetScript: ask across meetings with sources
-status: draft
+status: ready
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/chat.test.ts && npx playwright test tests/e2e/chat.spec.ts"
 budget: 8

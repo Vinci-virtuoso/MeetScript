@@ -1,7 +1,7 @@
 ---
 id: 020
 title: Actions page for MeetScript: review, edit, complete, conflicts
-status: draft
+status: ready
 deps: [016, 019]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/actions.test.ts && npx playwright test tests/e2e/actions.spec.ts"
 budget: 8

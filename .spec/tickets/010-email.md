@@ -1,7 +1,7 @@
 ---
 id: 010
 title: Email seam for MeetScript: Mailysend, Resend fallback, dev transport
-status: draft
+status: ready
 deps: [005]
 verify: "npx vitest run src/email/index.test.ts src/email/mailysend.test.ts"
 budget: 8

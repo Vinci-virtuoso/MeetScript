@@ -1,7 +1,7 @@
 ---
 id: 027
 title: Account agent and recap-failure notifications for MeetScript
-status: draft
+status: ready
 deps: [016, 010]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent-prefs.test.ts && npx playwright test tests/e2e/account-agent.spec.ts"
 budget: 8

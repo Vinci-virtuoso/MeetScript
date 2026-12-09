@@ -1,7 +1,7 @@
 ---
 id: 011
 title: Deploy sequence for MeetScript: two envs, migrations, secrets, checks
-status: draft
+status: ready
 deps: [001]
 verify: "test -x scripts/deploy.sh && bash -n scripts/deploy.sh && grep -q 'd1 migrations apply DB --remote' scripts/deploy.sh && grep -q 'secret put' scripts/deploy.sh"
 budget: 8
