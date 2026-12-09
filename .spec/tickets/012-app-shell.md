@@ -1,7 +1,7 @@
 ---
 id: 012
 title: App shell for MeetScript: nav, footer, theme switch, SEO head, OG image, sitemap, robots, 404
-status: ready
+status: doing
 deps: [004, 006]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run tests/worker/seo.test.ts && npx playwright test tests/e2e/shell.spec.ts"
 budget: 8
