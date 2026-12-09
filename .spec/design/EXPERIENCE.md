@@ -111,9 +111,9 @@ Format of each row: `| S-n | name | /route | states, comma-separated | journeys 
 
 ### Landing hero interaction (S-1)
 A local demo with labelled sample text; it touches no account, meeting or network.
-1. The poster paints first. When the stage is visible and the browser is idle, the typewriter fades in over it and types the sample sheet once. Pause stops it.
+1. The poster paints first. When the stage is visible and the browser is idle, the typewriter fades in over it and types the sample sheet once. Selecting Type, the paper or any control stops it.
 2. The visitor selects Type, clicks the paper or taps it. The hidden sheet field takes focus, the stage shows a focus ring and the chip reads "Typing on the sample sheet · Esc to stop". Keys then reach the sheet; nothing else on the page listens to keys.
-3. Enter or the lever returns the carriage. The right platen knob or Line feed feeds a line. The spools or the swatches switch the ink. New sheet clears it; Download saves it as text; Sound is off until the visitor turns it on.
+3. Enter or the lever returns the carriage. The right platen knob or Line feed feeds a line. The spools or the swatches switch the ink. New sheet clears it; Sound is off until the visitor turns it on.
 4. Escape, Tab or a click elsewhere leaves the sheet. The text stays on the sheet until the page closes.
 5. Failure paths: under reduced motion the poster stays with "Start the typewriter"; without WebGL, or after a lost WebGL context, the poster stays with a one-line note. The primary action (Get your meeting agent) never depends on the scene.
 

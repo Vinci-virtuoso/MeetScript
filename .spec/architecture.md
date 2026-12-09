@@ -62,7 +62,7 @@ Platform concerns (the skill decided; only deltas are listed):
 | authz | platform/authz/SKILL.md version 1 | actions `agent.read`, `agent.write`, `workspace.read`, `workspace.write`, `meeting.read`, `meeting.write`, `meeting.delete`, `action.write`, `chat.ask`, `inbox.write`, `schedule.write`, `delivery.read`, `delivery.write`, `guest.read` |
 | frontend | platform/frontend/SKILL.md version 1 | product components in `src/components/`; no `input-otp` (one six-digit `<input>`) |
 | app-shell | platform/app-shell/SKILL.md version 1 | `PAGES` carries the product routes of section 8b; landing copy is the mockup's; no pricing teaser (payments not selected) |
-| motion | platform/motion/SKILL.md version 1 | the hero scene is the typewriter from `.lavish/prototype-src/`; `three@0.186.1`, `gsap@3.15.0`, `lenis@1.3.27` |
+| motion | platform/motion/SKILL.md version 1 | the hero scene is the typewriter from `.lavish/prototype-src/`; `three@0.186.1`, `gsap@3.15.1`, `remotion@4.0.549`, `@remotion/player@4.0.549`, `react` and `react-dom` `19.2.0`; no Lenis (design deviation: native scroll) |
 | email | platform/email/SKILL.md version 1 | messages: the sign-in code, the recap, the owner's failure notification |
 | deploy | platform/deploy/SKILL.md version 1 | HTTP checks `/healthz`, `/`, `/api/openapi.json`; `REQUIRED_SECRETS` the union of the selected skills' `secrets:` |
 
@@ -238,12 +238,13 @@ The approved design is the UI. `tokens_path` is `src/styles/tokens.css`; ticket 
 
 - **Framework:** Astro 7 SSR pages with React 19 islands (`client:load`), served from the Worker static assets (the scaffold's `ASSETS`); shadcn components under `src/components/ui/` mapped onto the tokens via `@theme inline reference` in `src/styles/global.css`. The first route stays inside the budget because the landing is prerendered static HTML and three.js is a lazy island; other routes code-split per page with `client:load` islands only where interaction exists.
 - **Breakpoints:** the mockup's `@container app (min-width: N)` rules become `@media (min-width: N)` with the same widths — `768px` and `1200px` (phone is the default). The historical 1024 and 1100 px breakpoints are replaced.
+- **Motion deviation:** the motion skill lists Lenis smooth scrolling; the approved design uses native scroll and does not use Lenis (`DESIGN.md`, Motion storyboard). Do not install or start Lenis. Record this as a deviation, never a silent skip.
 
 **Routes** (one row per page route; every `S-n` of the screen table appears; `Auth` is `public` or `user` — no `pro`, payments not selected):
 
 | Path | Page | Screen | Auth | Data loaded | Ticket |
 |---|---|---|---|---|---|
-| / | src/pages/index.astro | S-1 | public | none (prerendered) | 013, 015 |
+| / | src/pages/index.astro | S-1 | public | none (prerendered) | 013, 015a, 015b, 015c, 015d |
 | /about | src/pages/about.astro | S-2 | public | none | 013 |
 | /terms | src/pages/terms.astro | S-3 | public | none | 013 |
 | /privacy | src/pages/privacy.astro | S-4 | public | none | 013 |
@@ -312,7 +313,7 @@ The approved design is the UI. `tokens_path` is `src/styles/tokens.css`; ticket 
 | Footer | src/components/shell/Footer.astro | none | default |
 | Theme switch | src/components/shell/ThemeSwitch.tsx | `value`, `onValueChange` | default, pressed, focus-visible |
 | Separator | src/components/ui/separator.tsx | none | default |
-| Hero typewriter controls | src/components/motion/HeroControls.tsx | `playing`, `ink`, `onAction` | default, hover, focus-visible, pressed, playing/paused |
+| Hero typewriter controls | src/components/motion/HeroControls.tsx | `ink`, `sound`, `onAction` | default, hover, focus-visible, pressed (Sound, ink); no Pause, Play, Replay or Download |
 | Hero typewriter stage | src/components/motion/HeroScene.tsx | `label` | poster, live, typing, reduced, no WebGL |
 
 **Data in the UI:** private reads use `apiFetch` and revalidate on navigation and after a write (server-first, no client cache of private content; it is cleared on sign-out). Action edits are optimistic with Undo in a toast and roll back on a revision conflict; failed writes keep the input and offer Retry. Lists prefetch the next page on hover or focus of the pagination control. Every route renders a skeleton that matches the final geometry after 300 ms and an `ErrorBoundary` per island that reports to `POST /api/client-errors`. Guest and account screens never expose a raw audio URL.
@@ -346,7 +347,7 @@ The approved design is the UI. `tokens_path` is `src/styles/tokens.css`; ticket 
 
 | Requirement | Files | Tickets |
 |---|---|---|
-| FR-SCAF-1..3, FR-DB-1..2, FR-API-1..4, FR-AUTH-1..6, FR-AUTHZ-1..2, FR-FE-1..3, FR-SHELL-1..7, FR-MOTION-1..3, FR-MAIL-1..3, FR-DEP-1..3 | the skills' files under `src/`, `migrations/`, `scripts/`, `tests/` | 001, 002, 003, 004, 005, 006, 007, 010, 011, 012, 013, 014, 015 |
+| FR-SCAF-1..3, FR-DB-1..2, FR-API-1..4, FR-AUTH-1..6, FR-AUTHZ-1..2, FR-FE-1..3, FR-SHELL-1..7, FR-MOTION-1..3, FR-MAIL-1..3, FR-DEP-1..3 | the skills' files under `src/`, `migrations/`, `scripts/`, `tests/` | 001, 002, 003, 004, 005, 006, 007, 010, 011, 012, 013, 014, 015a, 015b, 015c, 015d |
 | FR-MOTION-4 | `src/components/Home.tsx`, `src/components/Account.tsx`, `src/server/routes/guest.ts`, `src/email/*` | 028 |
 | FR-1 | `src/db/agents.ts`, `src/server/routes/agent.ts`, `src/pages/onboarding/*`, `src/pages/app/agent/*` | 016 |
 | FR-2 | `src/server/routes/home.ts`, `src/components/Home.tsx`, `src/pages/app/index.astro` | 017 |

@@ -18,11 +18,14 @@ function sceneTimeline(panel) {
       .from(q('.sx-stamp'), {scale: 2.6, rotate: -28, autoAlpha: 0, ease: 'power4.in', duration: 0.32}, 0.95)
       .to(q('.sx-invite'), {keyframes: {x: [0, 7, -5, 3, 0]}, duration: 0.22, ease: 'none'}, 1.27);
   } else if (kind === 'attend') {
-    tl.from(q('.sx-tile:not(.is-agent)'), {scale: 0.6, autoAlpha: 0, stagger: 0.08, duration: 0.45}, 0.05)
+    tl.from(q('.sx-call-bg'), {scale: 1.18, autoAlpha: 0, duration: 0.7}, 0)
+      .from(q('.sx-meet'), {y: 50, scale: 0.94, autoAlpha: 0, duration: 0.55}, 0.1)
+      .from(q('.sx-tile:not(.is-agent)'), {scale: 0.6, autoAlpha: 0, stagger: 0.08, duration: 0.45}, 0.25)
       .from(q('.sx-tile.is-agent'), {yPercent: 120, rotate: -6, autoAlpha: 0, ease: 'back.out(1.6)', duration: 0.6}, 0.45)
       .from(q('.sx-ring'), {scale: 1.35, autoAlpha: 0, duration: 0.4}, 0.85)
       .from(q('.sx-stopbar'), {yPercent: -140, autoAlpha: 0, duration: 0.45}, 0.95)
-      .from(q('.sx-toast'), {y: 30, autoAlpha: 0, duration: 0.4}, 1.15);
+      .from(q('.sx-dock-btn'), {y: 20, autoAlpha: 0, stagger: 0.05, duration: 0.3}, 1.05)
+      .from(q('.sx-toast'), {y: 30, autoAlpha: 0, duration: 0.4}, 1.2);
   } else {
     tl.from(q('.sx-line'), {x: -40, autoAlpha: 0, stagger: 0.1, duration: 0.4}, 0.05)
       .from(q('.sx-sheet'), {x: 90, rotate: 5, autoAlpha: 0, duration: 0.55}, 0.3)

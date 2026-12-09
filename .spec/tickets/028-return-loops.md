@@ -13,7 +13,7 @@ skills: [motion, email]
 # 028 - Honest return loops for MeetScript: continue card, reminder opt-in, share link
 
 ## Context
-The motion skill's FR-MOTION-4, as product work. Three honest loops only: home opens on the user's last saved meeting (the continue card); the recap-failure reminder is an opt-in on Account sent through the email seam; the recap email's source link opens the meeting read-only for that verified recipient. None of the forbidden patterns: no exit-intent popup, no blocked back navigation, no confirm-shaming copy, no fake scarcity or live counters. Follow the motion skill and the PRD FR-MOTION-4. The landing motion itself is ticket 015.
+The motion skill's FR-MOTION-4, as product work. Three honest loops only: home opens on the user's last saved meeting (the continue card); the recap-failure reminder is an opt-in on Account sent through the email seam; the recap email's source link opens the meeting read-only for that verified recipient. None of the forbidden patterns: no exit-intent popup, no blocked back navigation, no confirm-shaming copy, no fake scarcity or live counters. Follow the motion skill and the PRD FR-MOTION-4. The landing motion itself is tickets 015a, 015b, 015c and 015d.
 
 ## Acceptance criteria (Gherkin)
 - **Given** a returning user **when** they open Home **then** the continue card is the meeting they worked on last, ready to continue, or the live capture when one runs.

@@ -31,14 +31,11 @@ function landing() {
     <div class="glass-bar tw-controls" role="group" aria-label="Typewriter controls">
       <div class="tw-inks" role="group" aria-label="Ink"><button type="button" class="tw-ink" data-tw-ink="type" aria-pressed="true" aria-label="Black ink"><span class="swatch swatch-type" aria-hidden="true"></span></button><button type="button" class="tw-ink" data-tw-ink="cite" aria-pressed="false" aria-label="Vermilion ink" tabindex="-1"><span class="swatch swatch-cite" aria-hidden="true"></span></button></div>
       <span class="tw-sep" aria-hidden="true"></span>
-      <button type="button" class="btn btn-ghost btn-sm" data-tw-action="type" data-motion="Typing">${ic('keyboard')}Type</button>
+      <button type="button" class="btn btn-ghost btn-sm tw-tip" data-tw-action="type" aria-label="Stop the sample and type" data-motion="Typing">${ic('keyboard')}Type</button>
       <button type="button" class="btn btn-ghost btn-icon btn-sm tw-tip" data-tw-action="return" aria-label="Carriage return" data-motion="Carriage return">${ic('returnKey')}</button>
       <button type="button" class="btn btn-ghost btn-icon btn-sm tw-tip" data-tw-action="feed" aria-label="Line feed" data-motion="Line feed">${ic('lineFeed')}</button>
       <button type="button" class="btn btn-ghost btn-icon btn-sm tw-tip" data-tw-action="sheet" aria-label="New sheet">${ic('newSheet')}</button>
-      <button type="button" class="btn btn-ghost btn-icon btn-sm tw-tip" data-tw-action="download" aria-label="Download the sheet">${ic('download')}</button>
       <button type="button" class="btn btn-ghost btn-icon btn-sm tw-tip" data-tw-action="sound" aria-pressed="false" aria-label="Sound">${ic('volumeOff').replace('<svg', '<svg data-tw-icon="volumeOff"')}${ic('volume').replace('<svg', '<svg data-tw-icon="volume" hidden')}</button>
-      <span class="tw-sep" aria-hidden="true"></span>
-      <button type="button" class="btn btn-ghost btn-sm" data-tw-action="sample" aria-label="Pause the sample typing" data-motion="Sample typing">${ic('pause').replace('<svg', '<svg data-tw-icon="pause"')}${ic('play').replace('<svg', '<svg data-tw-icon="play" hidden')}${ic('replay').replace('<svg', '<svg data-tw-icon="replay" hidden')}<span data-tw-text>Pause</span></button>
     </div>
     <p class="tw-note tw-note-reduced">Motion is reduced on this device, so this is a still frame.<button type="button" class="btn btn-sm" data-tw-action="start">${ic('keyboard')}Start the typewriter</button></p>
     <p class="tw-note tw-note-nowebgl">This browser cannot draw the 3D typewriter, so this is a still frame of the sample sheet.</p>
@@ -78,9 +75,13 @@ function landing() {
 <div class="sx-invite-row sx-guests"><span class="small muted">Guests</span><span class="badge">Priya Raman</span><span class="badge">Dmitri Volkov</span><span class="badge badge-accent sx-agent-chip"><span class="rec"></span><span class="mono">7k2q9f@agent.meetscript.app</span></span></div>
 ${stamp('Approved')}</div></div></li>
 <li class="sx-panel" data-sx="attend"><div class="sx-copy"><span class="sx-num" aria-hidden="true">02</span><h3 class="sx-title">It attends where everyone can see it</h3><p class="lead">The agent joins as “MeetScript — recording” with camera and microphone off. The host admits it, and you can stop it at any moment.</p></div>
-<div class="sx-visual" aria-hidden="true"><div class="sx-meet">
-<div class="sx-stopbar"><span class="rec"></span><span>Recording · 12:48</span><span class="btn btn-danger btn-sm sx-stop">Stop recording</span></div>
-<div class="sx-grid">${[['PR', 'Priya Raman'], ['DV', 'Dmitri Volkov'], ['MO', 'Maya Okafor']].map(([a, n]) => `<div class="sx-tile"><span class="avatar">${a}</span><span class="small">${n}</span></div>`).join('')}<div class="sx-tile is-agent"><span class="sx-ring"></span><span class="avatar avatar-agent">MS</span><span class="small"><b>MeetScript — recording</b></span><span class="caption">Mic off · Camera off</span></div></div>
+<div class="sx-visual" aria-hidden="true"><div class="sx-call">
+<img class="sx-call-bg" src="${PHOTOS[1]}" width="900" height="900" alt="">
+<div class="sx-meet">
+<div class="sx-stopbar"><span class="rec"></span><span class="sx-call-title"><b>Design crit</b><span class="meta">12:48</span></span><span class="btn btn-danger btn-sm sx-stop">${icSm('stop')}Stop recording</span></div>
+<div class="sx-grid">${[['PR', 'Priya Raman', 'Host'], ['DV', 'Dmitri Volkov', ''], ['MO', 'Maya Okafor', '']].map(([a, n, r]) => `<div class="sx-tile"><span class="avatar">${a}</span><span class="small">${n}</span>${r ? `<span class="sx-tile-tag caption">${r}</span>` : ''}</div>`).join('')}<div class="sx-tile is-agent"><span class="sx-ring"></span><span class="avatar avatar-agent">MS</span><span class="small"><b>MeetScript — recording</b></span><span class="sx-tile-state caption">${icSm('micOff')}${icSm('camOff')}Mic and camera off</span></div></div>
+<div class="sx-dock">${['micOff', 'camOff', 'users', 'chat'].map((i) => `<span class="sx-dock-btn">${icSm(i)}</span>`).join('')}<span class="sx-dock-btn is-leave">${icSm('phone')}</span></div>
+</div>
 <p class="toast sx-toast"><span class="msg">Priya Raman admitted your agent</span></p></div></div></li>
 <li class="sx-panel" data-sx="receive"><div class="sx-copy"><span class="sx-num" aria-hidden="true">03</span><h3 class="sx-title">Minutes arrive with receipts</h3><p class="lead">Each approved recipient gets the minutes by email. Every decision and action links to the transcript segment it came from.</p></div>
 <div class="sx-visual" aria-hidden="true"><div class="sx-receipts">

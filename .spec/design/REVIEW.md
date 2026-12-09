@@ -45,6 +45,8 @@ GSAP and carousel revision: Chromium scrolled the served landing in small steps 
 
 Design system alignment: the scene ride and journey carousel now use only tokens and existing components (Badge, Tag, Source stub, `btn-danger btn-sm`, Toast, Avatar, `btn-icon btn-inverse`), the type scale (`--text-display-xl` numerals, `--text-title-sm`/`--text-title` headings, `lead` copy), the `.wrap` gutters (16, 32, 48 px) and `--space-20` section rhythm. The Remotion composition reads its colours, mono face, type sizes, radius, hairline, tracking and shadows from the live tokens. Stage colours are in the Color table with nine contrast pairs (all at least 5.74:1). The ring and corner notes clear the title block at every size. Removed the dead CSS of the replaced steps frame, notched cards and card film.
 
+Owner feedback on the plan page: removed the hero's Pause, Play, Replay and Download controls (the sample still stops on Type, which is now named "Stop the sample and type", on the paper, any control, off-screen and in a hidden tab), and rebuilt the How it works Meet call as frosted glass over the blurred CC0 meeting photo with a solid fallback.
+
 Still not verified: the full WebGL suite on the latest revision, real GPU and phone performance, INP, sound, screen reader, zoom and RTL. The 53-check `report.json` was overwritten by the interrupted rerun; screenshots of the partial rerun are in `.spec/design/evidence/typewriter/`.
 
 ## Verdict
