@@ -52,3 +52,6 @@
 - 2026-12-10 030 blocked: no changes since the checkpoint
 - 2026-12-10 031 blocked: no changes since the checkpoint
 - 2026-12-10 032 blocked: no changes since the checkpoint
+- 006: the code screen lives at `/sign-in/code?email=&cooldown=&next=`; the email step transitions in place and replaces the URL, so a test can force every code state from the URL alone.
+- 006: placeholder provider secrets in `.dev.vars` count as configured, so both OAuth buttons render in local screenshots; the hidden branch is the empty-secret env, not a query flag.
+- 006: the account menu is hand-built on plain buttons to keep `style=` off every rendered page; a base-ui `Menu.Positioner` would add inline positioning styles and fail the no-inline-style check.
