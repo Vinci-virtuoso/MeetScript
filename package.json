@@ -49,6 +49,7 @@
     "class-variance-authority": "0.7.1",
     "cn": "0.5.0",
     "hono": "4.13.24",
+    "jose": "6.2.13",
     "loginbase": "3.1.0",
     "lucide-react": "1.61.0",
     "react": "19.3.1",

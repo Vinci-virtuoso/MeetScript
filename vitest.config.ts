@@ -23,6 +23,10 @@ export default defineConfig(async () => {
                 bindings: {
                   TEST_MIGRATIONS: migrations,
                   JWT_SECRET: "test-jwt-secret",
+                  GITHUB_OAUTH_CLIENT_ID: "test-client-id",
+                  GITHUB_OAUTH_CLIENT_SECRET: "test-client-secret",
+                  GOOGLE_OAUTH_CLIENT_ID: "test-google-client",
+                  GOOGLE_OAUTH_CLIENT_SECRET: "test-google-secret",
                 },
               },
             }),

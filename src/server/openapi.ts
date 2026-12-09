@@ -1,7 +1,7 @@
 // OpenAPI 3.0 JSON generated from the zod schemas each route declares. zod 4 ships its own JSON
 // Schema export, so no extra dependency; the registry below is the one list of API routes.
 import { z } from "zod";
-import { ClientErrorSchema } from "../schemas/index.js";
+import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 
 export const ErrorSchema = z
   .object({ error: z.string().describe("snake_case error code"), message: z.string().describe("one plain sentence") })
@@ -19,6 +19,7 @@ export interface RouteDoc {
 }
 
 const HealthSchema = z.object({ status: z.string(), version: z.string(), checks: z.object({ db: z.string() }).optional() });
+const MeSchema = z.object({ user: PublicUserSchema });
 const OpenApiDocumentSchema = z
   .object({ openapi: z.string(), info: z.object({ title: z.string(), version: z.string() }) })
   .catchall(z.unknown());
@@ -33,6 +34,14 @@ export const ROUTES: RouteDoc[] = [
     tag: "system",
     request: ClientErrorSchema,
     responses: { 204: "empty", 400: ErrorSchema, 429: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/me",
+    summary: "The signed-in user",
+    tag: "auth",
+    auth: "bearer",
+    responses: { 200: MeSchema, 401: ErrorSchema },
   },
   {
     method: "get",

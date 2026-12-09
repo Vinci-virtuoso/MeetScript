@@ -13,7 +13,8 @@
     "EMAIL_FROM": "MeetScript <login@meetscript.local>",
     "MAILYSEND_API_URL": "",
     "CAPTURE_ENABLED": "false",
-    "CONSENT_VERSION": "draft-1"
+    "CONSENT_VERSION": "draft-1",
+    "DEV_MAIL_PEEK": "1"
   },
   "d1_databases": [
     {
