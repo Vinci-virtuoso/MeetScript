@@ -1,7 +1,7 @@
 ---
 id: 001
 title: Scaffold MeetScript on Astro 7 SSR and Hono on Workers
-status: doing
+status: done
 deps: []
 verify: "npm run verify"
 budget: 8
