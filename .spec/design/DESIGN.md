@@ -371,3 +371,6 @@ Factory rules applied to the existing product, all recorded for the reviewer; no
 6. **Auth routes:** Sign up is the Sign in page in its `sign-up` state (`/sign-in?intent=signup`); the code step is the same page's second step, whose address the existing code sets to `/sign-in/code`. No Google or GitHub buttons, because no provider is configured.
 7. **Breakpoints:** 768 and 1200 px replace the historical 1024 and 1100 px.
 8. **Join button:** it stays enabled and validates on submit (better-accessibility), instead of the historical disabled-until-valid button.
+
+## Owner decisions after approval
+- 2026-12-09: Remotion licensing. The owner is a solopreneur (an individual, under the 3-employee limit), so the Remotion Free License applies. The build keeps the journey carousel in Remotion (`remotion@4.0.549`, `@remotion/player@4.0.549`, exact versions); do not replace it with another library. Load the carousel island's Player with a dynamic `import()` when the section nears the viewport, so the landing stays inside the motion budget (150 KB gzip before three.js). Port `AgentCarousel.jsx`, `carousel-mount.jsx`, `steps-scroll.mjs` and the CC0 photos from `.lavish/prototype-src/`, keeping the static and reduced-motion fallbacks.

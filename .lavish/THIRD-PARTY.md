@@ -8,7 +8,7 @@
 | GSAP with ScrollTrigger | 3.15.1 | [GSAP Standard No-Charge License](https://gsap.com/standard-license) | bundled; pins and scrubs the How it works scenes |
 | React, React DOM | 19.2.0 | MIT | bundled; renders the Remotion Player for the journey carousel |
 | @remotion/player | 4.0.549 | [Remotion License](https://www.remotion.dev/docs/license) | bundled; the journey carousel composition is seeked by scroll |
-| Remotion | 4.0.549 | [Remotion License](https://www.remotion.dev/docs/license) | `remotion/no-react` drives the scroll timeline; the renderer exports the original sample workflow MP4 and poster. This is a design evaluation; confirm eligibility/licensing before production use. |
+| Remotion | 4.0.549 | [Remotion License](https://www.remotion.dev/docs/license) | `remotion/no-react` drives the scroll timeline; the renderer exports the original sample workflow MP4 and poster. Eligible for the Free License: the owner is a solopreneur (recorded in DESIGN.md, Owner decisions after approval). |
 
 The typewriter is original geometry written for MeetScript (`prototype-src/tw/typewriter-scene.mjs`). No model, image or code from Platen, Linea, Code and Chill or 21st.dev is used. The build pins `three@0.186.1` (motion platform skill).
 
