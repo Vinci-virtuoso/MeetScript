@@ -102,3 +102,6 @@
 - 024: a pasted meeting has no organizer recipient list, so the workflow recaps the owner only; the mockup's "version" is the recipient_lists revision and the list heading comes from the organizer email on invitation_approvals.
 - 025: a guest source link carries `?grant=<token>`; only the token's SHA-256 hash is stored, and after the email-code sign-in the route sets a signed HttpOnly `MeetScript_guest` cookie scoped to `/api/guest`.
 - 025: the guest read answers `{ meeting, minutes, transcript, viewerEmail, sharedBy, canReadTranscript }` and never audio or workspace fields; a lost, wrong-email, expired or revoked grant all answer the same neutral `not_found` envelope.
+- 026: GET /api/workspaces resolves a live owned workspace, else a live membership by the caller's verified email, else a tombstoned one; only the workspace's owner_id may write, so an invited owner row stays read-only.
+- 026: POST /api/workspaces/delete tombstones before the first step and is also the Retry: a second POST with the typed name resumes the open job, and the DTO computes complete from the step rows so a failed step never reports done.
+- 026: the usage meter is one SVG whose rect widths are attributes, not styles; axe runs at scroll top after a bottom pass, because the sticky phone header otherwise covers a wrapped settings pill nav in target-size.
