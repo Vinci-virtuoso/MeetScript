@@ -4,12 +4,13 @@
 import { defineConfig } from "astro/config";
 import cloudflare from "@astrojs/cloudflare";
 import react from "@astrojs/react";
+import landingCsp from './scripts/landing-csp.mjs';
 import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   output: "server",
   adapter: cloudflare({ imageService: "passthrough" }),
-  integrations: [react()],
+  integrations: [react(), landingCsp()],
   // Origin checks for state-changing requests are done in src/server/middleware/origin.ts for
   // every /api and /auth route; Astro pages take no form posts.
   // No Astro sessions: the adapter would otherwise inject a SESSION KV binding to provision.
@@ -30,5 +31,9 @@ export default defineConfig({
       ],
     },
   },
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    // Local verification reads rendered frames. Deployment builds omit the instrumentation.
+    define: { 'import.meta.env.HERO_FRAME_DIAGNOSTICS': JSON.stringify(!process.env.CLOUDFLARE_ENV) },
+  },
 });

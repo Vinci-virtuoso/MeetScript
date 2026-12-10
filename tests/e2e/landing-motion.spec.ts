@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import sharp from 'sharp';
 import AxeBuilder from '@axe-core/playwright';
 
 async function shot(page: Page, name: string) {
@@ -52,10 +53,40 @@ test.describe('landing enhancements', () => {
     });
     console.log(metrics); expect(metrics.asset).toContain('hero-poster'); expect(metrics.lcp).toBeLessThan(2500); expect(metrics.cls).toBeLessThan(.1); expect(metrics.three).toBeGreaterThanOrEqual(metrics.first!);
   });
+  test('the first frame contains the vermilion machine and context loss restores the poster', async ({page}) => {
+    await page.goto('/');
+    const canvas = page.locator('canvas[data-ready="true"]');
+    await expect(canvas).toHaveCSS('opacity','1');
+    const {data,info} = await sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer({resolveWithObject:true});
+    let ink = 0;
+    for (let i=0; i<data.length; i+=info.channels) if (data[i]! > 1.7 * data[i+1]!) ink++;
+    expect(ink / (info.width * info.height)).toBeGreaterThan(.05);
+    await canvas.evaluate(el => (el as HTMLCanvasElement).getContext('webgl2')!.getExtension('WEBGL_lose_context')!.loseContext());
+    await expect(canvas).toHaveCount(0);
+    await expect(page.locator('picture img')).toHaveCSS('opacity','1');
+  });
   test('retains a usable poster without WebGL', async ({page}) => {
     const errors:string[]=[]; page.on('console',m=>{if(m.type()==='error')errors.push(m.text());}); page.on('pageerror',e=>errors.push(e.message));
     await page.addInitScript(()=>{ const original=HTMLCanvasElement.prototype.getContext; Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{value:function(kind:string,...args:unknown[]){return kind.includes('webgl') ? null : Reflect.apply(original,this,[kind,...args]);}}); });
     await page.goto('/'); await expect(page.locator('[data-scene-state="fallback"]')).toBeAttached(); await expect(page.locator('picture img')).toBeVisible(); await expect(page.locator('canvas')).toHaveCount(0); expect(errors).toEqual([]);
+  });
+  test('the simple reveals finish in place and the tagline reverses with native scroll', async ({ page }) => {
+    await page.goto('/');
+    const line = page.locator('#hero-title > span').first();
+    await expect(line).toHaveCSS('opacity','1');
+    const pane = page.locator('[data-proof-pane]').last();
+    await expect(pane).toHaveCSS('opacity','0');
+    await pane.scrollIntoViewIfNeeded();
+    await expect(pane).toHaveCSS('opacity','1');
+    const tagline = page.locator('[data-motion="Tagline reveal"]');
+    const word = tagline.locator('span').last();
+    await tagline.evaluate(el=>el.scrollIntoView({block:'start'}));
+    await expect(word).toHaveCSS('opacity','1');
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await expect(word).toHaveCSS('opacity','0.6');
+    const question = page.getByRole('button',{name:'Who receives the minutes?'});
+    await question.click(); await expect(question).toHaveAttribute('aria-expanded','true');
+    await expect(page.getByText(/Each person gets a separate email/)).toHaveCSS('opacity','1');
   });
   for (const width of [390,1280]) test(`scene stops outside view and reveals settle at ${width}`,async ({page})=>{
     await page.setViewportSize({width,height:width===390?844:900}); await page.goto('/');

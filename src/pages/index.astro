@@ -4,6 +4,10 @@
 // action. Everything here is static HTML so the page is prerendered and the copy is the mockup's.
 // The hero typewriter is the poster image until the scene island of ticket 015 mounts over it; the
 // mockup's control bar belongs to that island, so it is not drawn twice.
+export const prerender = true;
+import '../styles/landing-motion.css';
+import HeroScene from '../components/motion/HeroScene';
+import Reveal from '../components/motion/Reveal';
 import App from "../layouts/App.astro";
 import { Accordion, type AccordionItem } from "../components/ui/accordion";
 import { SITE } from "../site.js";
@@ -182,6 +186,7 @@ const faq: AccordionItem[] = [
 ---
 
 <App title={`${SITE.name}: ${SITE.tagline}`} description={SITE.description} current="/">
+  <Reveal client:visible />
   <!-- Hero: one idea, one primary action, the typewriter poster as the LCP image. -->
   <section class="relative pb-12 pt-6 min-[1200px]:pb-16 min-[1200px]:pt-10" aria-labelledby="hero-title">
     <div
@@ -194,7 +199,7 @@ const faq: AccordionItem[] = [
           <span aria-hidden="true" class="h-px w-7 bg-border-control"></span>Google Meet
         </p>
         <h1
-          id="hero-title"
+          id="hero-title" data-motion="Hero headline"
           class="font-heading text-display-sm font-normal leading-display tracking-display text-text md:text-display min-[1200px]:text-display-xl"
         >
           <span class="block">Your meetings, </span>
@@ -243,15 +248,18 @@ const faq: AccordionItem[] = [
       </div>
 
       <div class="relative min-w-0">
-        <div class="relative aspect-[1120/960] rounded-2xl">
+        <div class="relative aspect-[1120/960] rounded-2xl" data-motion="Hero scene">
+          <picture>
+          <source type="image/avif" srcset="/hero-poster-780.avif 780w, /hero-poster.avif 1120w" sizes="(min-width:1200px) 672px, 100vw" />
           <img
-            src="/landing/poster.webp"
+            src="/hero-poster.webp" srcset="/hero-poster-780.webp 780w, /hero-poster.webp 1120w" sizes="(min-width:1200px) 672px, 100vw"
             width="1120"
             height="960"
             fetchpriority="high"
             alt="A vermilion typewriter with a sheet of sample minutes for a product design review. The decision to keep recording controls at the top on mobile and two actions each end in a vermilion time stamp that points to the transcript."
             class="absolute inset-0 h-full w-full object-contain"
-          />
+          /></picture>
+          <HeroScene client:visible />
           <span
             class="absolute left-0 top-2 z-[1] inline-flex max-w-full items-center gap-1 rounded-full bg-bg px-2 py-1 text-caption font-medium leading-none text-text shadow-[inset_0_0_0_1px_var(--color-border-control)]"
           >
@@ -278,7 +286,7 @@ const faq: AccordionItem[] = [
   </section>
 
   <!-- Proof: they said / you get, one sample meeting. -->
-  <section class="bg-band text-band-text" aria-labelledby="proof-title">
+  <section data-motion="Proof reveal" class="bg-band text-band-text" aria-labelledby="proof-title">
     <div class={`${wrap} py-20 min-[1200px]:py-32`}>
       <div class="mb-10 grid max-w-[720px] gap-4">
         <p class="inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-band-muted">
@@ -289,11 +297,11 @@ const faq: AccordionItem[] = [
         </h2>
       </div>
       <div class="grid gap-4 md:grid-cols-2">
-        <div class="min-w-0 rounded-2xl bg-surface-sunken p-5 text-text md:p-8">
+        <div data-proof-pane class="min-w-0 rounded-2xl bg-surface-sunken p-5 text-text md:p-8">
           <span class="mb-4 block font-mono text-caption uppercase tracking-eyebrow text-text-muted">They said</span>
           {
             proofs.said.map((row) => (
-              <div
+              <div data-cited={row.cited ? 'true' : undefined}
                 class:list={[
                   "grid grid-cols-[56px_minmax(0,1fr)] gap-3 py-2 text-sm leading-snug",
                   row.cited && "-mx-2 rounded-md bg-accent-subtle px-2",
@@ -305,7 +313,7 @@ const faq: AccordionItem[] = [
             ))
           }
         </div>
-        <div class="min-w-0 rounded-2xl bg-surface p-5 text-text md:p-8">
+        <div data-proof-pane class="min-w-0 rounded-2xl bg-surface p-5 text-text md:p-8">
           <span class="mb-4 block font-mono text-caption uppercase tracking-eyebrow text-text-muted">You get</span>
           {
             proofs.minutes.map((minute) => (
@@ -345,14 +353,15 @@ const faq: AccordionItem[] = [
     <div class={wrap}>
       <p
         class="max-w-[18ch] font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-display-sm min-[1200px]:ml-[16.6667%] min-[1200px]:max-w-[20ch] min-[1200px]:text-display"
+        data-motion="Tagline reveal" role="group" aria-label="Every decision keeps a line back to the moment someone said it."
       >
-        Every decision keeps a line back to the moment someone said it.
+        {'Every decision keeps a line back to the moment someone said it.'.split(' ').map(word => <><span aria-hidden="true">{word}</span>{' '}</>)}
       </p>
     </div>
   </section>
 
   <!-- How it works: three steps, each in its finished state. -->
-  <section class="relative py-20" id="how" aria-labelledby="how-title">
+  <section class="relative overflow-x-clip py-20" id="how" aria-labelledby="how-title">
     <div class={`${wrap} grid gap-10`}>
       <div class="grid max-w-[720px] gap-4">
         <p class={eyebrow}><span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>How it works</p>
@@ -667,19 +676,19 @@ const faq: AccordionItem[] = [
   </section>
 
   <!-- Final call to action -->
-  <section class="bg-band text-band-text" aria-labelledby="final-title">
+  <section data-motion="Final call" class="bg-band text-band-text" aria-labelledby="final-title">
     <div
       class={`${wrap} grid justify-items-start gap-6 py-20 min-[1200px]:grid-cols-[minmax(0,1fr)_auto] min-[1200px]:items-end`}
     >
       <div class="grid gap-4">
-        <h2 class={sectionTitle} id="final-title">Give your next meeting <em>a paper trail.</em></h2>
+        <h2 data-final-item class={sectionTitle} id="final-title">Give your next meeting <em>a paper trail.</em></h2>
         <p class="text-lead leading-relaxed text-band-muted">
           Sign in with an email code. Your agent gets its own address when you finish setup.
         </p>
       </div>
       <a
         href="/sign-in?intent=signup"
-        class="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-band-text pl-6 pr-2 text-base font-semibold text-band no-underline shadow-[var(--shadow-key)]"
+        data-final-item class="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-band-text pl-6 pr-2 text-base font-semibold text-band no-underline shadow-[var(--shadow-key)]"
       >
         Get your meeting agent
         <span

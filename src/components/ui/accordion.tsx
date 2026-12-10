@@ -28,7 +28,7 @@ function AccordionList({ items, defaultOpen }: Props) {
       {items.map((item) => {
         const expanded = open === item.id;
         return (
-          <div className="border-b border-border" key={item.id}>
+          <div data-motion="FAQ item" className="border-b border-border" key={item.id}>
             <h3>
               <button
                 type="button"
