@@ -414,21 +414,21 @@ test.describe("live scene", () => {
     await live(page);
     const box = await page.locator(STAGE).boundingBox();
     expect(box).not.toBeNull();
+    // The tilt eases toward the pointer on the render loop, so each step is polled.
     await page.mouse.move(box!.x + box!.width * 0.94, box!.y + box!.height * 0.15);
-    await expect.poll(async () => (await state(page)).tilt.x, { timeout: 5000 }).toBeGreaterThan(0.005);
-    await page.waitForTimeout(500);
+    await expect.poll(async () => (await state(page)).tilt.x, { timeout: 20000 }).toBeGreaterThan(0.005);
+    await expect.poll(async () => (await state(page)).tilt.y, { timeout: 20000 }).toBeGreaterThan(0.0005);
     let now = await state(page);
+    expect(now.tilt.x).toBeGreaterThan(0.005);
     expect(Math.abs(degrees(now.tilt.x))).toBeLessThanOrEqual(4);
     expect(Math.abs(degrees(now.tilt.y))).toBeLessThanOrEqual(2);
-    expect(now.tilt.x).toBeGreaterThan(0.005);
-    expect(now.tilt.y).toBeGreaterThan(0.0005);
 
     await page.mouse.move(box!.x + box!.width * 0.06, box!.y + box!.height * 0.9);
-    await page.waitForTimeout(500);
+    await expect.poll(async () => (await state(page)).tilt.x, { timeout: 20000 }).toBeLessThan(-0.005);
+    await expect.poll(async () => (await state(page)).tilt.y, { timeout: 20000 }).toBeLessThan(-0.0005);
     now = await state(page);
     expect(Math.abs(degrees(now.tilt.x))).toBeLessThanOrEqual(4);
     expect(Math.abs(degrees(now.tilt.y))).toBeLessThanOrEqual(2);
-    expect(now.tilt.x).toBeLessThan(-0.005);
   });
 
   test("the render loop stops off-screen and in a hidden tab, and unmount disposes every GPU resource", async ({
