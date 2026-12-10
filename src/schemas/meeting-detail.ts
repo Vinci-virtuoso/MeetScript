@@ -194,6 +194,8 @@ export function meetingAudioUrl(id: string, from = 0): string {
   return `/api/meetings/${encodeURIComponent(id)}/audio?from=${Math.max(0, Math.floor(from))}`;
 }
 
-export function guestMeetingUrl(id: string): string {
-  return `/api/guest/meetings/${encodeURIComponent(id)}`;
+/** The guest read: the grant token from a source link, when the page has one. */
+export function guestMeetingUrl(id: string, grant?: string | null): string {
+  const path = `/api/guest/meetings/${encodeURIComponent(id)}`;
+  return grant ? `${path}?grant=${encodeURIComponent(grant)}` : path;
 }

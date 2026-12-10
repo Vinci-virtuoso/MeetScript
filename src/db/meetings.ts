@@ -242,7 +242,31 @@ export async function countMeetingPage(db: D1Database, ownerId: string, filters:
   return row?.n ?? 0;
 }
 
-/** The newest meetings by creation, the home overview's recent minutes and continue card. */
+/** The capture states where the agent is in, or entering, a room. */
+export const LIVE_CAPTURE_STATES = ["joining", "waiting", "recording", "stopping"] as const;
+
+/**
+ * The capture that is running now, owner scoped. Home puts it ahead of the last saved meeting, so a
+ * user who comes back mid-meeting lands on the open room instead of on yesterday's minutes.
+ */
+export async function findLiveCaptureMeeting(db: D1Database, ownerId: string): Promise<Meeting | null> {
+  const row = await db
+    .prepare("SELECT * FROM meetings WHERE owner_id = ? AND status IN ('joining', 'waiting', 'recording', 'stopping') ORDER BY updated_at DESC, id DESC LIMIT 1")
+    .bind(ownerId)
+    .first<MeetingRow>();
+  return row ? toMeeting(row) : null;
+}
+
+/** The meeting the user worked on last, which is the continue card when no capture runs. */
+export async function findLastWorkedMeeting(db: D1Database, ownerId: string): Promise<Meeting | null> {
+  const row = await db
+    .prepare("SELECT * FROM meetings WHERE owner_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1")
+    .bind(ownerId)
+    .first<MeetingRow>();
+  return row ? toMeeting(row) : null;
+}
+
+/** The newest meetings by creation, the home overview's recent minutes and first-run state. */
 export async function listRecentMeetings(db: D1Database, ownerId: string, limit = 4): Promise<Meeting[]> {
   const { results } = await db
     .prepare("SELECT * FROM meetings WHERE owner_id = ? ORDER BY created_at DESC, id DESC LIMIT ?")

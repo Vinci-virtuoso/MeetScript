@@ -981,7 +981,10 @@ function DetailBody({ id, guest }: { id: string; guest: boolean }): React.ReactE
     const run = async () => {
       try {
         if (guest) {
-          const response = await publicFetch(guestMeetingUrl(id));
+          // A recap's source link carries the grant in the page URL; it has to reach the read that
+          // authorizes the one meeting, or a verified recipient sees the neutral refusal.
+          const grant = new URLSearchParams(location.search).get("grant");
+          const response = await publicFetch(guestMeetingUrl(id, grant));
           const data = GuestMeetingResponseSchema.parse(await response.json());
           if (cancelled) return;
           setView({ kind: "guest", guest: data });

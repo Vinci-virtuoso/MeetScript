@@ -81,15 +81,22 @@ const STATUS: Record<string, { label: string; tone: string; shape: React.ReactNo
   ready: { label: "Minutes ready", tone: "bg-success-soft text-success", shape: ICONS.check },
   partial: { label: "Partial", tone: "bg-warning-soft text-warning", shape: ICONS.alert },
   processing: { label: "Processing", tone: "bg-info-soft text-info", shape: ICONS.processing },
+  waiting: { label: "Waiting for admission", tone: "bg-info-soft text-info", shape: ICONS.lock },
+  joining: { label: "Joining the meeting", tone: "bg-info-soft text-info", shape: ICONS.processing },
+  recording: { label: "Recording", tone: "bg-accent-subtle text-text", shape: null },
+  stopping: { label: "Stopping capture", tone: "bg-info-soft text-info", shape: ICONS.processing },
   auth_required: { label: "Authentication required", tone: "bg-danger-soft text-danger", shape: ICONS.lock },
   failed: { label: "Failed", tone: "bg-danger-soft text-danger", shape: ICONS.alert },
 };
+
+/** The states where the agent is in, or entering, a room: the continue card calls that a live capture. */
+const LIVE_STATUSES = new Set(["joining", "waiting", "recording", "stopping"]);
 
 function StatusBadge({ status }: { status: string }) {
   const badge = STATUS[status] ?? { label: "Scheduled", tone: "bg-surface-subtle text-text", shape: ICONS.calendar };
   return (
     <span className={cn("inline-flex min-h-6 items-center gap-1 rounded-full px-2 text-caption font-medium", badge.tone)}>
-      <Icon shape={badge.shape} className="size-3.5" />
+      {status === "recording" ? <span aria-hidden="true" className="size-2 rounded-full bg-brand" /> : <Icon shape={badge.shape} className="size-3.5" />}
       {badge.label}
     </span>
   );
@@ -276,10 +283,11 @@ function RecentMinutes({ meetings }: { meetings: HomeMeeting[] }) {
 }
 
 function ContinueCard({ data }: { data: NonNullable<HomeData["continueCard"]> }) {
+  const live = LIVE_STATUSES.has(data.status);
   return (
     <Panel className="shadow-sm">
       <div className="grid gap-4 p-5 md:p-8">
-        <Eyebrow>Continue where you left off</Eyebrow>
+        <Eyebrow>{live ? "Live capture" : "Continue where you left off"}</Eyebrow>
         <div className="grid gap-2">
           <h2 className="font-heading text-h2 font-normal leading-heading text-text">
             <a href={`/app/meetings/${data.meetingId}`} className="text-inherit no-underline">
@@ -312,10 +320,12 @@ function ContinueCard({ data }: { data: NonNullable<HomeData["continueCard"]> })
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button render={<a href={`/app/meetings/${data.meetingId}`} />} className="gap-2 rounded-full px-5">
-            Open the minutes
+            {live ? "Open the live meeting" : "Open the minutes"}
             <Icon shape={ICONS.arrow} className="size-5" />
           </Button>
-          <ArrowLink href={`/app/chat?meeting=${data.meetingId}`}>Ask about this meeting</ArrowLink>
+          {!live && data.lines.length > 0 && (
+            <ArrowLink href={`/app/chat?meeting=${data.meetingId}`}>Ask about this meeting</ArrowLink>
+          )}
         </div>
       </div>
     </Panel>

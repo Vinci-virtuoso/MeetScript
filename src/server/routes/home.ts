@@ -1,11 +1,13 @@
 // GET /api/home: the home overview's default content. Every field comes from the caller's own
-// ledger through the owner-scoped repositories: the continue card on the newest meeting, the recent
-// minutes, the open actions, the next occurrence, the invitations waiting for approval and the
-// usage line. SQL stays in src/db/; this module only shapes the response.
+// ledger through the owner-scoped repositories: the continue card on the live capture or the last
+// worked meeting, the recent minutes, the open actions, the next occurrence, the invitations waiting
+// for approval and the usage line. SQL stays in src/db/; this module only shapes the response.
 import { Hono } from "hono";
 import {
   findAgentByUserId,
+  findLastWorkedMeeting,
   findLatestMinutes,
+  findLiveCaptureMeeting,
   findNextOccurrence,
   findUserById,
   listOpenActions,
@@ -77,8 +79,11 @@ homeRoutes.get("/api/home", requireUser(), async (c) => {
   if (agent) requireCan(user, "agent.read", { ownerId: agent.ownerId });
 
   const meetings = await listRecentMeetings(db, user.id);
-  const latest: Meeting | null = meetings[0] ?? null;
-  const minutes = latest ? await findLatestMinutes(db, user.id, latest.id) : null;
+  // A capture in progress is the saved object the user can act on now; otherwise the loop opens on
+  // the meeting they worked on last, not merely the one that was created last.
+  const live: Meeting | null = await findLiveCaptureMeeting(db, user.id);
+  const latest: Meeting | null = live ?? (await findLastWorkedMeeting(db, user.id));
+  const minutes = latest && !live ? await findLatestMinutes(db, user.id, latest.id) : null;
   const next = await findNextOccurrence(db, user.id, Date.now());
   const invitations = await listPendingInvitations(db, user.id);
   const [actions, capturedSeconds] = await Promise.all([toHomeActions(db, user.id), sumCapturedSeconds(db, user.id)]);
@@ -93,7 +98,8 @@ homeRoutes.get("/api/home", requireUser(), async (c) => {
           occurredAt: latest.startsAt ?? latest.createdAt,
           durationSeconds: meetingDurationSeconds(latest),
           access: latest.access ?? null,
-          lines: continueLines(minutes?.body ?? null),
+          // A live capture has no minutes yet, and the card never implies that it does.
+          lines: live ? [] : continueLines(minutes?.body ?? null),
         }
       : null,
     recentMeetings: meetings.map(toMeetingRow),

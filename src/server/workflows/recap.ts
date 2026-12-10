@@ -7,6 +7,7 @@
 import { createEmailProvider, type EmailEnv, type EmailProvider } from "../../email/index.js";
 import { recapFailureMessage } from "../../email/recap-failure.js";
 import {
+  createMeetingGuestGrant,
   createRecapDelivery,
   createRecapVersion,
   findDeliverySettings,
@@ -25,6 +26,7 @@ import {
   updateRecapDelivery,
   type RecapDelivery,
 } from "../../db/index.js";
+import { findGuestGrantByToken, hashGuestGrantToken } from "../../db/guest-grants.js";
 import { log } from "../log.js";
 
 /** One queued send: the row to send, its version and the key a duplicate delivery reuses. */
@@ -44,6 +46,8 @@ export interface DeliveryQueue {
 export interface RecapEnv extends EmailEnv {
   DELIVERY_QUEUE?: DeliveryQueue | null;
   APP_ORIGIN?: string;
+  /** The HMAC key behind a source link token; without it the recap carries no link. */
+  JWT_SECRET?: string;
 }
 
 export interface RecapWorkflowInput {
@@ -97,22 +101,79 @@ async function ensureRecapVersion(input: RecapWorkflowInput): Promise<number> {
   return version;
 }
 
-/** The recap email body. It names the meeting, the minutes and the way to read the sources. */
-function recapMail(meetingTitle: string, guestLinkAccess: boolean, meetingId: string): { subject: string; html: string; text: string } {
+/** How long a recap source link stays open. The grant carries the expiry, not the email. */
+export const GUEST_LINK_TTL_DAYS = 30;
+const DAY_MS = 86_400_000;
+
+function base64Url(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/**
+ * The capability behind one delivery's source link. It is an HMAC of the stable send intent, so a
+ * retry derives the same token and reuses the one grant instead of minting a second link. Only its
+ * SHA-256 hash reaches the database, and it is scoped to the recipient, the meeting and an expiry.
+ */
+async function guestLinkToken(secret: string, delivery: RecapDelivery): Promise<string> {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`guest-link:${delivery.sendIntentId}`));
+  return base64Url(new Uint8Array(signature));
+}
+
+/** The one source link shape the product shares: a read-only meeting behind an email grant. */
+export function guestSourceLink(origin: string, meetingId: string, token: string): string {
+  const base = (origin || "http://127.0.0.1:8787").replace(/\/+$/, "");
+  return `${base}/app/meetings/${encodeURIComponent(meetingId)}?guest=1&grant=${encodeURIComponent(token)}`;
+}
+
+/**
+ * The recipient's grant for a recap source link. A revoked or expired grant is never reissued: the
+ * link is refused, because a revocation has to mean something. A grant that does not exist yet is
+ * created once, and every retry of the same delivery resolves to it.
+ */
+async function ensureGuestSourceLink(input: { db: D1Database; env: RecapEnv; delivery: RecapDelivery }): Promise<string | null> {
+  if (input.delivery.status === "suppressed") return null;
+  const secret = input.env.JWT_SECRET;
+  if (!secret) return null;
+  const token = await guestLinkToken(secret, input.delivery);
+  const existing = await findGuestGrantByToken(input.db, token);
+  if (existing) {
+    if (existing.revokedAt !== null || existing.expiresAt <= Date.now()) return null;
+    return guestSourceLink(input.env.APP_ORIGIN ?? "", existing.meetingId, token);
+  }
+  await createMeetingGuestGrant(input.db, {
+    ownerId: input.delivery.ownerId,
+    workspaceId: input.delivery.workspaceId,
+    meetingId: input.delivery.meetingId,
+    email: input.delivery.recipientEmail,
+    grantTokenHash: await hashGuestGrantToken(token),
+    permissions: "read",
+    expiresAt: Date.now() + GUEST_LINK_TTL_DAYS * DAY_MS,
+    revokedAt: null,
+  });
+  return guestSourceLink(input.env.APP_ORIGIN ?? "", input.delivery.meetingId, token);
+}
+
+/** The recap email body. It names the meeting, the minutes and the one way to read the sources. */
+function recapMail(meetingTitle: string, sourceUrl: string | null, meetingId: string): { subject: string; html: string; text: string } {
   const subject = `Recap: ${meetingTitle}`;
+  const open = "Open the meeting read-only with the email code sent to this address.";
+  const ask = "Ask the organizer for access to the meeting and its sources.";
   const lines = [
     `Your minutes for ${meetingTitle} are ready.`,
     "Every line of the minutes ends in a source that opens the exact transcript segment it came from.",
-    guestLinkAccess
-      ? "Open the meeting read-only with the email code sent to this address."
-      : "Ask the organizer for access to the meeting and its sources.",
+    sourceUrl ? `${open} ${sourceUrl}` : ask,
   ];
   const text = lines.join("\n\n");
   const html = [
     "<h1>Recap</h1>",
     `<p>Your minutes for ${escapeHtml(meetingTitle)} are ready.</p>`,
     "<p>Every line of the minutes ends in a source that opens the exact transcript segment it came from.</p>",
-    `<p>${guestLinkAccess ? "Open the meeting read-only with the email code sent to this address." : "Ask the organizer for access to the meeting and its sources."}</p>`,
+    sourceUrl
+      ? `<p><a href="${escapeHtml(sourceUrl)}">Open the meeting read-only</a> with the email code sent to this address.</p>`
+      : `<p>${ask}</p>`,
     `<p data-meeting="${escapeHtml(meetingId)}">MeetScript</p>`,
   ].join("");
   return { subject, html, text };
@@ -179,7 +240,21 @@ export async function sendDelivery(input: {
   const provider = input.provider ?? createEmailProvider(input.env);
   const settings = input.guestLinkAccess === undefined ? await findDeliverySettings(input.db, input.ownerId) : null;
   const guestLinkAccess = input.guestLinkAccess ?? settings?.guestLinkAccess ?? true;
-  const mail = recapMail(meeting?.title ?? "Meeting", guestLinkAccess, delivery.meetingId);
+  // The source link is a grant, not a public URL. A refused grant never blocks the recap itself:
+  // the email then asks the organizer for access instead of promising a link that does not work.
+  let sourceUrl: string | null = null;
+  if (guestLinkAccess) {
+    try {
+      sourceUrl = await ensureGuestSourceLink({ db: input.db, env: input.env, delivery });
+    } catch (error) {
+      log("error", "guest_link_failed", {
+        deliveryId: delivery.id,
+        meetingId: delivery.meetingId,
+        reason: error instanceof Error ? error.message.slice(0, 200) : "unknown",
+      });
+    }
+  }
+  const mail = recapMail(meeting?.title ?? "Meeting", sourceUrl, delivery.meetingId);
   const now = Date.now();
 
   try {
