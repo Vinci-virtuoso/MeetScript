@@ -5,7 +5,7 @@ status: ready
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts"
 budget: 8
-scope_out: [".spec/design/*", "src/styles/tokens.css", "src/site.ts", "src/layouts/*", "src/server/auth/*"]
+scope_out: [".spec/design/*", "src/styles/tokens.css", "src/layouts/*", "src/server/auth/*"]
 realizes: [FR-2, FR-3]
 screens: [S-10, S-13]
 skills: [db, api, authz, frontend, app-shell]
