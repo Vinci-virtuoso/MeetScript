@@ -29,4 +29,9 @@ describe("the design breakpoints", () => {
       .map((path) => path.slice(root.length));
     expect(offenders).toEqual([]);
   });
+
+  it("uses the named wide breakpoint for the journey carousel's 1200 px gutters", () => {
+    const source = readFileSync(join(root, "src/components/landing/JourneyCarousel.tsx"), "utf8");
+    expect(source).toContain("wide:px-12");
+  });
 });
