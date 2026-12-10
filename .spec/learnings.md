@@ -76,3 +76,6 @@
 - 016: `/onboarding?invitation=<token>` keeps the token opaque and takes optional `workspace`, `invitedBy`, `invitedByEmail`, `expires` and `status=expired` display hints from the link; ticket 022 and 026 should replace those hints with the real invitation read.
 - 016: the agent DTO now carries `defaultWorkspaceName` and `createdAt` so S-18 needs only GET /api/agent and GET /api/agent/organizers; organizer policies store `scope` as `auto` or `ask` and PATCH /api/agent upserts one row per agent and email.
 - 016: the app-shell check refuses helper text under a field, so the Agent Settings explanations belong in the card description, not under the display name input.
+- 017: a URL-driven React island must read `location.search` in an effect after hydration, not in `useState(readParams)`, or the server's chip attributes stay on the hydrated nodes and `aria-pressed` never updates.
+- 017: the public sample is its own `/sample` PAGES row (auth public, sitemap true, publicNavLabel and footerLabel "Sample meeting"); /app keeps only appNav, and the landing's sample links point at /sample.
+- 017: `/api/meetings` returns the filtered `count`, so the no-results copy can say "all N meetings" only when count is above zero; the cursor is an opaque base64 offset over created_at DESC, id DESC.
