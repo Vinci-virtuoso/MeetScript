@@ -79,3 +79,6 @@
 - 017: a URL-driven React island must read `location.search` in an effect after hydration, not in `useState(readParams)`, or the server's chip attributes stay on the hydrated nodes and `aria-pressed` never updates.
 - 017: the public sample is its own `/sample` PAGES row (auth public, sitemap true, publicNavLabel and footerLabel "Sample meeting"); /app keeps only appNav, and the landing's sample links point at /sample.
 - 017: `/api/meetings` returns the filtered `count`, so the no-results copy can say "all N meetings" only when count is above zero; the cursor is an opaque base64 offset over created_at DESC, id DESC.
+- 018: GET /api/usage already answers the join gate and limits (captureEnabled, resetsAt, consentVersion, durationCap); ticket 026 should build the usage screen on this route instead of a second one.
+- 018: POST /api/meetings answers 200 with duplicate true for an active link, 409 meeting_exists for the caller's older link and 409 meeting_conflict when another owner holds the global meet code, so the dialog can link in progress without leaking a row.
+- 018: the join dialog is a native modal dialog; the shell Join control is a data-join-open button only on /app and dispatches the meetscript:join event, which keeps Escape focus restoration working.
