@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Agent identity, onboarding and workspace for MeetScript
-status: doing
+status: blocked
 deps: [007, 012]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts"
 budget: 8
@@ -32,3 +32,6 @@ One agent per user, created at onboarding. The user names the first workspace, a
 
 ## Evidence
 One screenshot per screen, state and viewport under `evidence/016/`, named by the factory rule (`S-12`, `S-18`). The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:12:08+00:00)
