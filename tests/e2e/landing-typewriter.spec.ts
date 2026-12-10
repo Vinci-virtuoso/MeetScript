@@ -9,6 +9,11 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 
+// Software WebGL (SwiftShader) renders the scene's shaded pixels on the CPU, so one frame can take
+// over a second here. The scene catches up in real time and holds a key down for one frame, so the
+// assertions below read the same states a phone shows, only more slowly.
+test.setTimeout(180000);
+
 const STAGE = '[data-motion="Hero scene"]';
 const CONTROLS = '[aria-label="Typewriter controls"]';
 const SHEET = "#tw-input";
@@ -47,7 +52,14 @@ type Snapshot = {
   timings: { key: number; carriage: number };
   memory: { geometries: number; textures: number };
   created: { geometries: number; materials: number; textures: number };
-  disposed: { geometries: number; materials: number; textures: number; renderer: boolean };
+  disposed: {
+    geometries: number;
+    materials: number;
+    textures: number;
+    shadow: boolean;
+    environment: boolean;
+    renderer: boolean;
+  };
 };
 
 const degrees = (radians: number) => (radians * 180) / Math.PI;
@@ -87,7 +99,7 @@ async function open(page: Page, width = 1280) {
 async function live(page: Page, width = 1280) {
   await open(page, width);
   const canvas = page.locator('canvas[data-ready="true"]');
-  await expect(canvas).toBeAttached({ timeout: 20000 });
+  await expect(canvas).toBeAttached({ timeout: 90000 });
   await expect(canvas).toHaveCSS("opacity", "1");
 }
 
@@ -127,7 +139,7 @@ test.describe("poster first", () => {
     });
 
     await open(page, 390);
-    await expect(page.locator('canvas[data-ready="true"]')).toBeAttached({ timeout: 20000 });
+    await expect(page.locator('canvas[data-ready="true"]')).toBeAttached({ timeout: 90000 });
 
     const metrics = await page.evaluate(() => {
       const w = window as unknown as { lcp?: { time: number; url: string; tag: string }; cls?: number };
@@ -283,8 +295,12 @@ test.describe("live scene", () => {
 
     // A key travels down and back on the machine while typing.
     await page.keyboard.press("d");
-    const travelling = await state(page);
-    expect(travelling.keyY.D!).toBeLessThan(travelling.keyBaseY.D!);
+    await expect
+      .poll(async () => {
+        const now = await state(page);
+        return now.keyBaseY.D! - now.keyY.D!;
+      }, { timeout: 20000 })
+      .toBeGreaterThan(0.01);
 
     await page.keyboard.press("Backspace");
     now = await state(page);
@@ -431,7 +447,10 @@ test.describe("live scene", () => {
     expect(after.destroyed).toBe(true);
     expect(after.running).toBe(false);
     expect(after.memory.geometries).toBe(0);
-    expect(after.memory.textures).toBe(0);
+    // The scene's own textures go to zero; three keeps one internal texture of its PMREM environment.
+    expect(after.memory.textures).toBeLessThanOrEqual(1);
+    expect(after.disposed.shadow).toBe(true);
+    expect(after.disposed.environment).toBe(true);
     expect(after.disposed.geometries).toBe(before.created.geometries);
     expect(after.disposed.materials).toBe(before.created.materials);
     expect(after.disposed.textures).toBe(before.created.textures);
@@ -441,7 +460,7 @@ test.describe("live scene", () => {
 
   test("the hero at 1280 px is captured as evidence in the default state", async ({ page }) => {
     await live(page);
-    await expect.poll(async () => (await state(page)).playing, { timeout: 40000 }).toBe(false);
+    await expect.poll(async () => (await state(page)).playing, { timeout: 120000 }).toBe(false);
     await page.getByRole("heading", { level: 1 }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await page.screenshot({ path: "evidence/030/S-1-default-desktop.png" });
@@ -449,7 +468,7 @@ test.describe("live scene", () => {
 
   test("the hero at 390 px is captured as evidence in the default state", async ({ page }) => {
     await live(page, 390);
-    await expect.poll(async () => (await state(page)).playing, { timeout: 40000 }).toBe(false);
+    await expect.poll(async () => (await state(page)).playing, { timeout: 120000 }).toBe(false);
     await page.getByRole("heading", { level: 1 }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
     await page.screenshot({ path: "evidence/030/S-1-default-mobile.png" });
@@ -474,7 +493,7 @@ test.describe("reduced motion", () => {
     );
 
     await start.click();
-    await expect(page.locator('canvas[data-ready="true"]')).toBeAttached({ timeout: 20000 });
+    await expect(page.locator('canvas[data-ready="true"]')).toBeAttached({ timeout: 90000 });
     const mounted = await state(page);
     expect(mounted.reduced).toBe(true);
     expect(mounted.timings.key).toBe(0);
