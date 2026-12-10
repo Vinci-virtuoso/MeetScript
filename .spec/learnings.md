@@ -37,3 +37,4 @@
 - 2026-12-10 015 blocked: TDD: source changed but no test changed
 - 2026-12-10 016 blocked: no changes since the checkpoint
 - 2026-12-10 017 blocked: no changes since the checkpoint
+- 2026-12-10 018 blocked: no changes since the checkpoint

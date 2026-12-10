@@ -1,7 +1,7 @@
 ---
 id: 018
 title: Join a meeting from a pasted link for MeetScript
-status: doing
+status: blocked
 deps: [016, 017]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/join.test.ts && npx playwright test tests/e2e/join.spec.ts"
 budget: 8
@@ -31,3 +31,6 @@ The Join meeting dialog and the capture lifecycle state machine. The user pastes
 
 ## Evidence
 One screenshot per S-15 state and viewport under `evidence/018/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:12:19+00:00)
