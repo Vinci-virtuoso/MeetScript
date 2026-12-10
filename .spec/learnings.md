@@ -59,3 +59,4 @@
 - 2026-12-10 015 blocked: design evidence missing: no file matches evidence/015/S-1-*mobile*.png (a mobile screenshot of the built screen S-1, named S-1-<state>-mobile.png)
 - 2026-12-10 016 blocked: verify failed: npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts
 - 2026-12-10 017 blocked: verify failed: npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts
+- 2026-12-10 routed global regression from ticket 015 to 033
