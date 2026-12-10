@@ -1,7 +1,7 @@
 ---
 id: 025
 title: Guest access via verified email for MeetScript
-status: ready
+status: doing
 deps: [024]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/guest.test.ts"
 budget: 8
