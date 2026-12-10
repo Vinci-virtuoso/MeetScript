@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Landing motion for MeetScript: poster first, GSAP and Lenis islands, lazy three.js scene, reduced motion
-status: doing
+status: blocked
 deps: [013]
 verify: "npm run verify"
 budget: 8
@@ -33,3 +33,6 @@ The motion layer of the MeetScript landing that ticket 013 built: the hero poste
 
 ## Evidence
 One screenshot of the landing per viewport in the default state and one with reduced motion, under the evidence folder of this ticket, named by the factory rule (screen id, state, mobile or desktop). The Playwright output in the ticket log is the proof for LCP, CLS, the pause and axe; the motion check output is the proof for the budget.
+
+## Blocked
+TDD: source changed but no test changed (attempt 2, 2026-12-10T03:12:02+00:00)

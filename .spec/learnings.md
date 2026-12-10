@@ -34,3 +34,4 @@
 - 014: the signed-in shell is `src/components/shell/AppShell.astro` (the public App layout is left alone), and Tailwind orders `md:` after `min-[1200px]:`, so write the rail grid as `min-[768px]:` or the 248 px sidebar never applies.
 - 014: `GET /api/home` parses through `src/schemas/home.ts` with `firstRun` and `pendingInvitations`; ticket 017 fills the route with those fields.
 - 014: loginbase exports `revokeSession`, so a per-device sign out is `POST /auth/web/sessions/:id/revoke`; the auth check also reads a `.on(...)` 405 guard as a route, so mark it `// @public`.
+- 2026-12-10 015 blocked: TDD: source changed but no test changed
