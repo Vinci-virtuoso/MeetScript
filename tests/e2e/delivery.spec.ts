@@ -385,17 +385,20 @@ for (const viewport of VIEWPORTS) {
       await expectNoSeriousViolations(page);
       await shot(page, "default", viewport.name);
 
-      // Retry send reuses the meeting recap resend route and keeps the row visible as queued.
-      await page.getByRole("button", { name: "Retry send" }).click();
-      expect(calls.retries.at(-1)).toBe("m-1");
-      await expect(page.getByTestId("delivery-toast")).toContainText("Retrying the failed recaps. Each address receives one new email.");
-
       // The Failed filter narrows the table and is addressable in the URL.
       await page.getByRole("button", { name: "Failed" }).click();
       await expect(page).toHaveURL(/filter=failed/);
       await expect(page.getByTestId("delivery-island")).toHaveAttribute("data-state", "failed");
       await expect(page.getByText("Mailbox full (552)")).toBeVisible();
       await expect(page.getByText("Address does not exist (550)")).toHaveCount(0);
+
+      await page.getByRole("button", { name: "All" }).click();
+      await expect(page).not.toHaveURL(/filter=failed/);
+
+      // Retry send reuses the meeting recap resend route and keeps the row visible as queued.
+      await page.getByRole("button", { name: "Retry send" }).click();
+      expect(calls.retries.at(-1)).toBe("m-1");
+      await expect(page.getByTestId("delivery-toast")).toContainText("Retrying the failed recaps. Each address receives one new email.");
     });
 
     test("S-25 failed: the cause of each failure with Retry send or Remove recipient", async ({ page }) => {
