@@ -362,7 +362,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByText("Sent from")).toBeVisible();
       await expect(page.getByText("recaps@meetscript.app")).toBeVisible();
       await expect(page.getByText("Reply-to")).toBeVisible();
-      await expect(page.getByText(EMAIL)).toBeVisible();
+      await expect(page.getByTestId("delivery-island").getByText(EMAIL)).toBeVisible();
       await expect(page.getByText("Waiting for owner approval")).toBeVisible();
 
       const guestSwitch = page.getByRole("switch", { name: "Recipients can open the meeting after an email code" });
@@ -429,8 +429,9 @@ for (const viewport of VIEWPORTS) {
       await page.getByRole("button", { name: "Remove recipient" }).click();
       expect(calls.patches.at(-1)).toEqual({ suppressRecipient: "lars.ostrander@ostrander-maritime.se" });
       await expect(page.getByTestId("delivery-toast")).toContainText("Removed lars.ostrander@ostrander-maritime.se from the approved recipients.");
-      await expect(page.getByText("Suppressed")).toBeVisible();
+      await expect(page.getByText("Address does not exist (550)")).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Remove recipient" })).toHaveCount(0);
+      await expect(page.getByText("1 recap failed in the last 7 days.")).toBeVisible();
     });
 
     test("S-25 empty: no recaps sent yet, with the approved policy still shown", async ({ page }) => {
