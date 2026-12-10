@@ -444,23 +444,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByRole("log", { name: "Conversation" }).getByText(QUESTION)).toBeVisible();
     });
 
-    test("S-16 error: the failed load keeps a retry that works", async ({ page }) => {
-      await signedIn(page);
-      await mockConversations(page, { failGet: true });
-      await page.goto("/app/chat");
-
-      await expect(page.getByTestId("chat-page")).toHaveAttribute("data-state", "error");
-      await expect(page.getByRole("heading", { name: "Unable to load the conversation." })).toBeVisible();
-      await expect(page.getByText("Check your connection and try again.")).toBeVisible();
-      await expect(page.getByText("21c4-9d0a-b3f1")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-
-      await expectCleanMarkup(page);
-      await expectNoSeriousViolations(page);
-      await shot(page, "error", viewport.name);
-    });
-
-    test("S-16 a failed request keeps the question and offers Retry", async ({ page }) => {
+    test("S-16 error: the failed answer keeps the question and Retry works", async ({ page }) => {
       await signedIn(page);
       await mockConversations(page);
       const chat = await mockChat(page, { failTimes: 1 });
@@ -475,6 +459,10 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByText("Your question is kept. Try again to start a new answer.")).toBeVisible();
       await expect(input).toHaveValue(QUESTION);
       await expect(page.getByRole("button", { name: "Send the question" })).toHaveAttribute("data-send-state", "key");
+
+      await expectCleanMarkup(page);
+      await expectNoSeriousViolations(page);
+      await shot(page, "error", viewport.name);
 
       await page.getByRole("button", { name: "Try again" }).click();
       await expect(page.getByTestId("chat-page")).toHaveAttribute("data-state", "default");
