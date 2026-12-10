@@ -334,7 +334,9 @@ describe("GET /api/meetings", () => {
     expect(firstPage.rows[0]!.title).toBe("Meeting 30");
     expect(firstPage.rows[24]!.title).toBe("Meeting 06");
     expect(firstPage.rows[0]!.occurredAt).toBe(NOW - 170 * DAY);
-    expect(firstPage.rows[0]!.durationSeconds).toBe(1800);
+    // Meeting 30 is one of the failed rows, so it shows no recorded duration; Meeting 29 is ready.
+    expect(firstPage.rows[0]!.durationSeconds).toBeNull();
+    expect(firstPage.rows[1]!.durationSeconds).toBe(1800);
     expect(typeof firstPage.nextCursor).toBe("string");
 
     const second = await call(`/api/meetings?cursor=${encodeURIComponent(firstPage.nextCursor!)}`, {}, { token: owner.token });
