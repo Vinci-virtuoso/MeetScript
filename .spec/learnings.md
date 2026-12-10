@@ -31,3 +31,6 @@
 - 013: the landing hero ships the poster image and the "Sample sheet" chip only; ticket 015 mounts HeroScene over the same frame and owns the ink and control bar, so there are no dead typewriter buttons to remove.
 - 013: the factory forbids em and en dashes, so the mockup's copy renders with plain hyphens ("MeetScript - recording", "14:00-14:45") even though the artboard draws the longer mark.
 - 013: Playwright full-page screenshots do not wait for lazy images below the fold; scroll the page once (the settleImages helper in tests/e2e/marketing.spec.ts) before capturing, or the journey photos come out blank.
+- 014: the signed-in shell is `src/components/shell/AppShell.astro` (the public App layout is left alone), and Tailwind orders `md:` after `min-[1200px]:`, so write the rail grid as `min-[768px]:` or the 248 px sidebar never applies.
+- 014: `GET /api/home` parses through `src/schemas/home.ts` with `firstRun` and `pendingInvitations`; ticket 017 fills the route with those fields.
+- 014: loginbase exports `revokeSession`, so a per-device sign out is `POST /auth/web/sessions/:id/revoke`; the auth check also reads a `.on(...)` 405 guard as a route, so mark it `// @public`.
