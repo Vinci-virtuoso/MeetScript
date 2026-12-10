@@ -82,3 +82,6 @@
 - 018: GET /api/usage already answers the join gate and limits (captureEnabled, resetsAt, consentVersion, durationCap); ticket 026 should build the usage screen on this route instead of a second one.
 - 018: POST /api/meetings answers 200 with duplicate true for an active link, 409 meeting_exists for the caller's older link and 409 meeting_conflict when another owner holds the global meet code, so the dialog can link in progress without leaking a row.
 - 018: the join dialog is a native modal dialog; the shell Join control is a data-join-open button only on /app and dispatches the meetscript:join event, which keeps Escape focus restoration working.
+- 019: the meeting detail reads GET /api/meetings/:id, /transcript and /recaps; the minutes body is JSON whose sources carry `seconds`, and the detail route resolves each to a `segmentId`, so ticket 020 should reuse src/schemas/meeting-detail.ts rather than invent a second shape.
+- 019: the guest state is the same page with `?guest=1`, reads GET /api/guest/meetings/:id through publicFetch (grant cookie, never a bearer token) and expects { meeting, minutes, transcript, viewerEmail, sharedBy, canReadTranscript } from ticket 025.
+- 019: tabs live in the URL (?tab= and ?segment=), and the S-14 evidence set is 12 states at 390 and 1280 px under evidence/019/.
