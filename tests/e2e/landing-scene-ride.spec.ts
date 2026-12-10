@@ -225,11 +225,20 @@ test.describe("the ride", () => {
     expect(await railFill(page)).toBeLessThan(0.05);
     await expect(page.locator(".sx-rail-mark.is-on")).toHaveCount(1);
 
-    // The section stays pinned while the page keeps scrolling and the track moves left.
-    await page.evaluate(() => window.scrollBy(0, 400));
-    await page.waitForTimeout(600);
+    // The section stays pinned while the page keeps scrolling and the track moves left. The scrub
+    // lags the scroll and the snap then takes the page back to the start of the ride, so sample the
+    // furthest offset the track reaches over a 400 px scroll instead of one fixed moment: a single
+    // sample 600 ms later races the snap and reads whatever the return animation happens to show.
+    let furthest = 0;
+    for (let step = 0; step < 8; step += 1) {
+      await page.evaluate(() => window.scrollBy(0, 50));
+      await page.waitForTimeout(70);
+      furthest = Math.min(furthest, await trackOffset(page));
+    }
+    await page.waitForTimeout(300);
+    furthest = Math.min(furthest, await trackOffset(page));
     expect(await page.evaluate(() => Math.round(document.querySelector(".sx-pin")!.getBoundingClientRect().top))).toBe(0);
-    expect(await trackOffset(page)).toBeLessThan(-80);
+    expect(furthest).toBeLessThan(-80);
 
     // Scene 2: the middle of the ride, the second panel centered.
     await glide(page, start + rideRange * 0.625);
