@@ -352,7 +352,7 @@ test.describe("live scene", () => {
 
     await bar.getByRole("button", { name: "Carriage return" }).focus();
     await expect(label).toBeVisible();
-    await expect(label).toHaveText("Carriage return");
+    await expect(label).toHaveText("Carriage return \u21b5");
     await expect.poll(async () => (await state(page)).halo).toBe("return");
     await expect(page.locator(STAGE)).toHaveAttribute("data-tw-hover", "return");
 
@@ -362,7 +362,7 @@ test.describe("live scene", () => {
 
     const point = await partPoint(page, "return");
     await page.mouse.move(point!.x, point!.y);
-    await expect(label).toHaveText("Carriage return");
+    await expect(label).toHaveText("Carriage return \u21b5");
     await expect(page.locator(STAGE)).toHaveAttribute("data-tw-hover", "return");
 
     const knob = await partPoint(page, "feed");
