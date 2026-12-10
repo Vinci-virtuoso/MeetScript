@@ -117,3 +117,16 @@ export async function deleteCaptureSession(db: D1Database, ownerId: string, id: 
   const result = await db.prepare("DELETE FROM capture_sessions WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** The capture session of one meeting, owner scoped (the newest when a retry left two). */
+export async function findCaptureSessionByMeeting(
+  db: D1Database,
+  ownerId: string,
+  meetingId: string,
+): Promise<CaptureSession | null> {
+  const row = await db
+    .prepare("SELECT * FROM capture_sessions WHERE owner_id = ? AND meeting_id = ? ORDER BY created_at DESC, id DESC LIMIT 1")
+    .bind(ownerId, meetingId)
+    .first<CaptureSessionRow>();
+  return row ? toCaptureSession(row) : null;
+}

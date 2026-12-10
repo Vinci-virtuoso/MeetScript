@@ -6,7 +6,14 @@ import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
 import { HomeSchema } from "../schemas/home.js";
 import { JoinRequestSchema, JoinResponseSchema } from "../schemas/join.js";
-import { MeetingDetailResponseSchema, MeetingsResponseSchema } from "../schemas/meetings.js";
+import { MeetingsResponseSchema } from "../schemas/meetings.js";
+import {
+  MeetingDetailResponseSchema,
+  RecapResendSchema,
+  RecapsResponseSchema,
+  StopResponseSchema,
+  TranscriptResponseSchema,
+} from "../schemas/meeting-detail.js";
 import { UsageResponseSchema } from "../schemas/usage.js";
 
 export const ErrorSchema = z
@@ -103,10 +110,59 @@ export const ROUTES: RouteDoc[] = [
   {
     method: "get",
     path: "/api/meetings/{id}",
-    summary: "One meeting with its minutes and status",
+    summary: "One meeting with its cited minutes, actions, audio state and capture stages",
     tag: "meetings",
     auth: "bearer",
     responses: { 200: MeetingDetailResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "delete",
+    path: "/api/meetings/{id}",
+    summary: "Delete one meeting the caller owns",
+    tag: "meetings",
+    auth: "bearer",
+    responses: { 204: "empty", 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/meetings/{id}/transcript",
+    summary: "One transcript version with the highlighted segment",
+    tag: "meetings",
+    auth: "bearer",
+    responses: { 200: TranscriptResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/meetings/{id}/recaps",
+    summary: "Each recipient's recap delivery state",
+    tag: "meetings",
+    auth: "bearer",
+    responses: { 200: RecapsResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/meetings/{id}/recaps",
+    summary: "Retry the failed recap sends of a meeting",
+    tag: "meetings",
+    auth: "bearer",
+    request: RecapResendSchema,
+    responses: { 200: RecapsResponseSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/meetings/{id}/stop",
+    summary: "Stop a recording through the capture lifecycle",
+    tag: "meetings",
+    auth: "bearer",
+    responses: { 200: StopResponseSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/meetings/{id}/audio",
+    summary: "Authorized audio playback for a meeting, or the retention reason",
+    tag: "meetings",
+    auth: "bearer",
+    responses: { 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema, 410: ErrorSchema },
   },
   {
     method: "get",

@@ -329,7 +329,7 @@ describe("the meeting detail read", () => {
     expect(body.minutes?.body.summary).toContain("recording controls visible");
     const decision = body.minutes?.body.sections[0]?.claims[0];
     expect(decision?.sources[0]).toEqual({ seconds: 204, segmentId: seeded.segmentV2Cited });
-    expect(body.minutes?.body.sections[3]).toEqual({ kind: "Risks", claims: [] });
+    expect(body.minutes?.body.sections.find((section) => section.kind === "Risks")).toEqual({ kind: "Risks", claims: [] });
     expect(body.actions).toHaveLength(1);
     expect(body.actions[0]).toMatchObject({ title: "Share the updated recording controls prototype.", ownerName: null, seconds: 221, status: "open" });
     expect(body.audio.state).toBe("ready");

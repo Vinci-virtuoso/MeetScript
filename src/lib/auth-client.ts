@@ -103,6 +103,16 @@ export async function apiFetch(path: string, init: RequestInit = {}): Promise<Re
   return response;
 }
 
+/** fetch a route that authorizes by cookie alone (the guest grant), never sending a bearer token. */
+export async function publicFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  headers.set("X-Client-Platform", "web");
+  const response = await fetch(path, { ...init, headers, credentials: "same-origin" });
+  if (!response.ok) throw await errorFrom(response);
+  return response;
+}
+
 /** POST without a session (sign-in endpoints). Throws ApiClientError on a non-2xx. */
 export async function postPublic<T>(path: string, body: unknown): Promise<T> {
   const response = await fetch(path, {

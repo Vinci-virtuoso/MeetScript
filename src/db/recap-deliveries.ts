@@ -155,3 +155,17 @@ export async function listRetryableDeliveries(
     .all<RecapDeliveryRow>();
   return results.map(toRecapDelivery);
 }
+
+/** Every recipient send of one meeting, oldest first, owner scoped. */
+export async function listRecapDeliveriesForMeeting(
+  db: D1Database,
+  ownerId: string,
+  meetingId: string,
+  limit = 100,
+): Promise<RecapDelivery[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM recap_deliveries WHERE owner_id = ? AND meeting_id = ? ORDER BY created_at ASC, id ASC LIMIT ?")
+    .bind(ownerId, meetingId, limit)
+    .all<RecapDeliveryRow>();
+  return results.map(toRecapDelivery);
+}

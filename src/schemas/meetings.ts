@@ -76,13 +76,3 @@ export const MeetingsResponseSchema = z.object({
   count: z.number(),
 });
 export type MeetingsResponse = z.infer<typeof MeetingsResponseSchema>;
-
-/** GET /api/meetings/:id, the detail shell ticket 019 extends. */
-export const MeetingDetailResponseSchema = z.object({
-  meeting: MeetingRowSchema,
-  status: z.string(),
-  minutes: z
-    .object({ version: z.number(), body: z.string(), createdAt: z.number() })
-    .nullable(),
-});
-export type MeetingDetailResponse = z.infer<typeof MeetingDetailResponseSchema>;

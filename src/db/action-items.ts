@@ -132,3 +132,17 @@ export async function listOpenActions(db: D1Database, ownerId: string, limit = 4
     .all<ActionItemRow>();
   return results.map(toActionItem);
 }
+
+/** Every action the minutes of one meeting found, oldest first, owner scoped. */
+export async function listActionItemsForMeeting(
+  db: D1Database,
+  ownerId: string,
+  meetingId: string,
+  limit = 100,
+): Promise<ActionItem[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM action_items WHERE owner_id = ? AND meeting_id = ? ORDER BY created_at ASC, id ASC LIMIT ?")
+    .bind(ownerId, meetingId, limit)
+    .all<ActionItemRow>();
+  return results.map(toActionItem);
+}

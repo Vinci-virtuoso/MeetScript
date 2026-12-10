@@ -129,3 +129,16 @@ export async function deleteRecapVersion(db: D1Database, ownerId: string, id: st
   const result = await db.prepare("DELETE FROM recap_versions WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** The latest rendered recap of one meeting, owner scoped. */
+export async function findLatestRecapVersion(
+  db: D1Database,
+  ownerId: string,
+  meetingId: string,
+): Promise<RecapVersion | null> {
+  const row = await db
+    .prepare("SELECT * FROM recap_versions WHERE owner_id = ? AND meeting_id = ? ORDER BY version DESC LIMIT 1")
+    .bind(ownerId, meetingId)
+    .first<RecapVersionRow>();
+  return row ? toRecapVersion(row) : null;
+}

@@ -8,17 +8,43 @@ import {
   createMeeting,
   createMeetingEvent,
   createMeetingOccurrence,
+  deleteMeeting,
   deleteMeetingEvent,
   deleteMeetingOccurrence,
   findAgentByUserId,
+  findCaptureSessionByMeeting,
   findLatestMinutes,
+  findLatestRecapVersion,
+  findLatestTranscript,
   findMeeting,
   findMeetingByMeetCode,
+  findTranscriptVersion,
+  findWorkspace,
+  listActionItemsForMeeting,
+  listChunks,
   listMeetingPage,
+  listRecapDeliveriesForMeeting,
+  listSegments,
   listWorkspaces,
   sumCapturedSeconds,
   sumReservedSeconds,
+  updateMeeting,
+  updateRecapDelivery,
 } from "../../db/index.js";
+import { RecapResendSchema, StopRequestSchema, TranscriptQuerySchema } from "../../schemas/meeting-detail.js";
+import {
+  buildCapture,
+  parseMinutesBody,
+  segmentAt,
+  toMeetingAction,
+  toMeetingAudio,
+  toMeetingMinutes,
+  toPartial,
+  toRecapDelivery,
+  toTranscriptDto,
+  toTranscriptSegments,
+} from "../meeting-detail.js";
+import { canTransition } from "../coordinator/capture.js";
 import {
   JOIN_WHEN,
   JoinRequestSchema,
@@ -35,6 +61,7 @@ import {
   encodeMeetingsCursor,
 } from "../../schemas/meetings.js";
 import { requireUser, type AuthVariables } from "../auth/require-user.js";
+import type { User } from "../../db/users.js";
 import { MAX_CAPTURE_MINUTES, isCaptureEnabled, usageWindow } from "../coordinator/capture.js";
 import { toMeetingRow } from "../dto.js";
 import { ApiError, jsonResponse } from "../http.js";
@@ -227,15 +254,134 @@ meetingsRoutes.post("/api/meetings", requireUser(), async (c) => {
   }
 });
 
-meetingsRoutes.get("/api/meetings/:id", requireUser(), async (c) => {
+/** The meeting of one of the caller's rows, or a 404 that never confirms another user's id. */
+async function ownedMeeting(c: { env: Env; get: (key: "user") => User }, id: string) {
   const user = c.get("user");
-  const meeting = await findMeeting(c.env.DB, user.id, c.req.param("id"));
+  const meeting = await findMeeting(c.env.DB, user.id, id);
   if (!meeting) throw new ApiError(404, "not_found", "There is no meeting with this id.");
   requireCan(user, "meeting.read", { ownerId: meeting.ownerId });
-  const minutes = await findLatestMinutes(c.env.DB, user.id, meeting.id);
+  return meeting;
+}
+
+meetingsRoutes.get("/api/meetings/:id", requireUser(), async (c) => {
+  const user = c.get("user");
+  const meeting = await ownedMeeting(c, c.req.param("id"));
+  const db = c.env.DB;
+
+  const minutes = await findLatestMinutes(db, user.id, meeting.id);
+  const transcript = minutes
+    ? await findTranscriptVersion(db, user.id, meeting.id, minutes.transcriptVersion)
+    : await findLatestTranscript(db, user.id, meeting.id);
+  const segments = transcript ? await listSegments(db, user.id, meeting.id, transcript.version) : [];
+  const body = minutes ? toMeetingMinutes(minutes, segments) : null;
+  const base = body?.body ?? null;
+
+  const actions = await listActionItemsForMeeting(db, user.id, meeting.id);
+  const workspace = await findWorkspace(db, user.id, meeting.workspaceId);
+  const chunks = await listChunks(db, user.id, meeting.id);
+  const session = await findCaptureSessionByMeeting(db, user.id, meeting.id);
+  const deliveries = await listRecapDeliveriesForMeeting(db, user.id, meeting.id);
+
   return jsonResponse({
     meeting: toMeetingRow(meeting),
     status: meeting.status,
-    minutes: minutes ? { version: minutes.version, body: minutes.body, createdAt: minutes.createdAt } : null,
+    minutes: body,
+    actions: actions.map((action) => toMeetingAction(action, base ?? { summary: "", sections: [] })),
+    audio: toMeetingAudio(meeting, workspace, chunks, user.id),
+    capture: buildCapture(meeting, session, chunks, Boolean(transcript), Boolean(minutes), deliveries.length),
+    partial: toPartial(meeting, chunks),
   });
+});
+
+meetingsRoutes.delete("/api/meetings/:id", requireUser(), async (c) => {
+  const user = c.get("user");
+  const meeting = await ownedMeeting(c, c.req.param("id"));
+  requireCan(user, "meeting.delete", { ownerId: meeting.ownerId });
+  await deleteMeeting(c.env.DB, user.id, meeting.id);
+  log("info", "meeting_deleted", { meetingId: meeting.id });
+  return c.body(null, 204);
+});
+
+meetingsRoutes.get("/api/meetings/:id/transcript", requireUser(), async (c) => {
+  const user = c.get("user");
+  const meeting = await ownedMeeting(c, c.req.param("id"));
+  const query = parseQuery(c.req.raw, TranscriptQuerySchema);
+
+  const transcript = query.version
+    ? await findTranscriptVersion(c.env.DB, user.id, meeting.id, query.version)
+    : await findLatestTranscript(c.env.DB, user.id, meeting.id);
+  if (!transcript) throw new ApiError(404, "not_found", "This meeting has no transcript.");
+
+  const segments = await listSegments(c.env.DB, user.id, meeting.id, transcript.version);
+  const cited = query.segment === undefined ? null : segmentAt(segments, query.segment);
+  return jsonResponse({
+    transcript: toTranscriptDto(transcript),
+    segments: toTranscriptSegments(segments),
+    highlight: cited ? { segmentId: cited.id, startsMs: cited.startsMs } : null,
+  });
+});
+
+async function recapPayload(db: D1Database, ownerId: string, meetingId: string) {
+  const [recap, deliveries] = await Promise.all([
+    findLatestRecapVersion(db, ownerId, meetingId),
+    listRecapDeliveriesForMeeting(db, ownerId, meetingId),
+  ]);
+  return {
+    recap: recap ? { version: recap.version, recipientListVersion: null } : null,
+    deliveries: deliveries.map(toRecapDelivery),
+  };
+}
+
+meetingsRoutes.get("/api/meetings/:id/recaps", requireUser(), async (c) => {
+  const user = c.get("user");
+  const meeting = await ownedMeeting(c, c.req.param("id"));
+  return jsonResponse(await recapPayload(c.env.DB, user.id, meeting.id));
+});
+
+meetingsRoutes.post("/api/meetings/:id/recaps", requireUser(), async (c) => {
+  const user = c.get("user");
+  const meeting = await ownedMeeting(c, c.req.param("id"));
+  requireCan(user, "meeting.write", { ownerId: meeting.ownerId });
+  await parseBody(c.req.raw, RecapResendSchema);
+
+  const deliveries = await listRecapDeliveriesForMeeting(c.env.DB, user.id, meeting.id);
+  const failed = deliveries.filter((delivery) => delivery.status === "failed");
+  if (failed.length === 0) {
+    throw new ApiError(409, "nothing_to_retry", "Every recipient send is already queued or delivered.");
+  }
+  const now = Date.now();
+  for (const delivery of failed) {
+    await updateRecapDelivery(c.env.DB, user.id, delivery.id, { status: "queued", availableAt: now });
+  }
+  log("info", "recap_retried", { meetingId: meeting.id, count: failed.length });
+  return jsonResponse(await recapPayload(c.env.DB, user.id, meeting.id));
+});
+
+meetingsRoutes.post("/api/meetings/:id/stop", requireUser(), async (c) => {
+  const user = c.get("user");
+  const meeting = await ownedMeeting(c, c.req.param("id"));
+  requireCan(user, "meeting.write", { ownerId: meeting.ownerId });
+  await parseBody(c.req.raw, StopRequestSchema);
+  if (meeting.status !== "recording" || !canTransition(meeting.status, "stopping")) {
+    throw new ApiError(409, "not_recording", "This meeting is not recording, so there is nothing to stop.");
+  }
+  const updated = await updateMeeting(c.env.DB, user.id, meeting.id, { status: "stopping" });
+  log("info", "capture_stopping", { meetingId: meeting.id });
+  return jsonResponse({ meeting: toMeetingRow(updated ?? meeting), status: "stopping" });
+});
+
+meetingsRoutes.get("/api/meetings/:id/audio", requireUser(), async (c) => {
+  const user = c.get("user");
+  const meeting = await ownedMeeting(c, c.req.param("id"));
+  const chunks = await listChunks(c.env.DB, user.id, meeting.id);
+  const workspace = await findWorkspace(c.env.DB, user.id, meeting.workspaceId);
+  const audio = toMeetingAudio(meeting, workspace, chunks, user.id);
+  if (audio.state === "none") {
+    throw new ApiError(404, "audio_unavailable", "This meeting has no audio.");
+  }
+  if (audio.state === "expired") {
+    throw new ApiError(410, "audio_expired", "The audio expired under retention. The transcript stays.");
+  }
+  // The capture lane is gated (CAPTURE_ENABLED=false): no audio object exists to stream yet.
+  throw new ApiError(409, "audio_unavailable", "Recording playback is not open in this build. The transcript stays.");
 });

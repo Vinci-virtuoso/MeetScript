@@ -212,7 +212,7 @@ const RECORDING = detail({
   capture: {
     state: "recording",
     elapsedSeconds: 768,
-    lastUpdateAt: Date.parse("2026-12-09T14:13:52Z"),
+    lastUpdateAt: Date.now() - 4_000,
     stages: [
       { label: "Admitted by Priya Raman at 14:01", state: "done" },
       { label: "Disclosure posted in the meeting chat", state: "done" },
@@ -435,7 +435,7 @@ for (const viewport of VIEWPORTS) {
 
       await stop.click();
       await expect(page.getByTestId("status-strip")).toHaveAttribute("data-status", "stopping");
-      await expect(page.getByText("Stopping capture")).toBeVisible();
+      await expect(page.getByText("Stopping capture").first()).toBeVisible();
     });
 
     test("S-14 waiting: the admission wait with the real stages", async ({ page }) => {
@@ -520,7 +520,7 @@ for (const viewport of VIEWPORTS) {
       await expectNoSeriousViolations(page);
       await shot(page, "transcript", viewport.name);
 
-      await page.getByLabel("Search the transcript").fill("guessing");
+      await page.getByLabel("Search the transcript").fill("zzzz");
       await expect(page.getByText("No segment matches")).toBeVisible();
       await page.getByLabel("Search the transcript").fill("");
 
@@ -571,7 +571,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByText("Delivered", { exact: true })).toBeVisible();
       await expect(page.getByText("Accepted by the provider")).toBeVisible();
       await expect(page.getByText("Failed", { exact: true })).toBeVisible();
-      await expect(page.getByText("Suppressed")).toBeVisible();
+      await expect(page.getByText("Suppressed", { exact: true })).toBeVisible();
       await expect(page.getByText("Delivered means the provider reported delivery. An accepted email can still bounce.")).toBeVisible();
 
       await expectCleanMarkup(page);

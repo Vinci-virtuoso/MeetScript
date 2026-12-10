@@ -29,6 +29,8 @@ interface StatusStripProps {
   onStop?: () => void;
   /** The server's reason or next step, when it has one. */
   detail?: string;
+  /** A secondary lifecycle action, e.g. Cancel the join while waiting. */
+  action?: { label: string; onClick: () => void };
   className?: string;
 }
 
@@ -131,7 +133,7 @@ const TONE: Record<Copy["tone"], string> = {
   neutral: "bg-surface-raised text-text border-border",
 };
 
-export function StatusStrip({ status, elapsed, onStop, detail, className }: StatusStripProps) {
+export function StatusStrip({ status, elapsed, onStop, detail, action, className }: StatusStripProps) {
   const copy = COPY[status];
   return (
     <section
@@ -151,16 +153,24 @@ export function StatusStrip({ status, elapsed, onStop, detail, className }: Stat
         )}
         <p role="status" aria-live="polite" className="text-base font-semibold">
           {copy.label}
-          {status === "recording" && typeof elapsed === "number" && (
-            <span className="ml-2 font-mono text-sm font-normal tabular-nums">{offset(elapsed)}</span>
+          {typeof elapsed === "number" && (status === "recording" || status === "waiting") && (
+            <span className="ml-2 font-mono text-sm font-normal tabular-nums">
+              {offset(elapsed)}
+              {status === "waiting" ? " waiting" : " elapsed"}
+            </span>
           )}
         </p>
         <p className="w-full text-sm leading-snug">{detail ?? copy.detail}</p>
       </div>
       {status === "recording" && onStop && (
-        <Button type="button" variant="destructive" onClick={onStop} className="gap-2 justify-self-start rounded-full px-4">
+        <Button type="button" variant="destructive" onClick={onStop} className="justify-self-start gap-2 rounded-full bg-danger-solid px-4 text-danger-solid-text hover:bg-danger-solid/90">
           <Icon shape={ICONS.stop} className="size-4" />
           Stop recording
+        </Button>
+      )}
+      {status !== "recording" && action && (
+        <Button type="button" variant="outline" onClick={action.onClick} className="justify-self-start gap-2 rounded-full px-4">
+          {action.label}
         </Button>
       )}
     </section>
