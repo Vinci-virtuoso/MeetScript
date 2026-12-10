@@ -47,3 +47,4 @@
 - 2026-12-10 025 blocked: no changes since the checkpoint
 - 2026-12-10 026 blocked: no changes since the checkpoint
 - 2026-12-10 027 blocked: no changes since the checkpoint
+- 2026-12-10 028 blocked: no changes since the checkpoint

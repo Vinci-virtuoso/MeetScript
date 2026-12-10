@@ -1,7 +1,7 @@
 ---
 id: 028
 title: Honest return loops for MeetScript: continue card, reminder opt-in, share link
-status: doing
+status: blocked
 deps: [017, 025, 027]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/return-loops.test.ts && npx playwright test tests/e2e/return-loops.spec.ts"
 budget: 8
@@ -29,3 +29,6 @@ The motion skill's FR-MOTION-4, as product work. Three honest loops only: home o
 
 ## Evidence
 The vitest and Playwright output in the ticket log is the proof. No new screens: the loops render inside the screens of tickets 017, 025 and 027.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:13:11+00:00)
