@@ -248,8 +248,8 @@ for (const viewport of VIEWPORTS) {
       await shot(page, "signed-out-default", viewport.name);
       if (viewport.name === "mobile") {
         // Under 768 px the design moves the header Sign in link into the page menu.
-        await page.locator("details > summary").click();
-        await expect(page.locator("details").getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
+        await page.getByRole("button", { name: "Open the menu" }).click();
+        await expect(page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Sign in", exact: true })).toBeVisible();
       } else {
         await expect(page.getByTestId("account-sign-in")).toBeVisible();
       }
