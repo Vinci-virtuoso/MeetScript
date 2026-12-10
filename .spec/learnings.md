@@ -120,3 +120,6 @@
 - 031: the pinned How it works ride adds about 3200 px of scroll at 1280 px, so a full-page landing screenshot (tests/e2e/landing-motion.spec.ts) needs a longer test timeout.
 - 2026-12-10 032 blocked: no changes since the checkpoint
 - 2026-12-10 033: load the session inside the try of an island load, or a connection lost while it loads leaves the island on loading for good. Actions, Agent, Delivery, Home, Inbox, Members and Onboarding still await loadSession before their try: check them in the audit.
+- 032: a GSAP ScrollTrigger created after the pinned How it works ride keeps a start that is short by the ride's travel, and ScrollTrigger.refresh() does not correct it; pin a later section with CSS sticky plus a travel height and read the progress from the section's live rect instead.
+- 032: the Remotion Player injects one static <style> into <head> and its shared audio tags request a data: mp3, both refused by the landing CSP; name that rule by its sha256 in scripts/landing-csp.mjs and pass numberOfSharedAudioTags={0}.
+- 032: an island that lazy-imports the Player must not statically import anything from the composition's module or the landing's 150 KB first-route graph picks up remotion; keep the frame math in a remotion-free journey-slides.ts.
