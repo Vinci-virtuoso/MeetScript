@@ -114,3 +114,4 @@
 - 029: verify runs scripts/load-check.mjs and scripts/budget-check.mjs with bash, so both are bash scripts; load-check starts wrangler dev on port 8799, signs in through /api/dev/mail and measures p95 against the local build.
 - 029: the retention pass reads each workspace's privacy_audio_days and privacy_content_days; the Astro adapter entry exposes only fetch, so the cron expression is in wrangler.jsonc and scheduled() in src/server/cron.ts waits for a custom entry.
 - 029: tests/unit/contract.test.ts calls buildOpenApi directly and freezes the section 3 auth web and product routes, so a new route needs a ROUTES entry with its request and response schemas.
+- 2026-12-10 030: the typewriter suite takes about 8 minutes on software WebGL; read pointer positions against the canvas the scene listens on, not the stage box.
