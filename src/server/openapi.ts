@@ -11,6 +11,7 @@ import { InboxApproveSchema, InboxDecisionResponseSchema, InboxRejectSchema, Inb
 import { JoinRequestSchema, JoinResponseSchema } from "../schemas/join.js";
 import { MeetingsResponseSchema } from "../schemas/meetings.js";
 import {
+  GuestMeetingResponseSchema,
   MeetingDetailResponseSchema,
   RecapResendSchema,
   RecapsResponseSchema,
@@ -211,6 +212,14 @@ export const ROUTES: RouteDoc[] = [
     auth: "bearer",
     request: ChatRequestSchema,
     responses: { 200: ChatStreamEventSchema, 400: ErrorSchema, 401: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/guest/meetings/{id}",
+    summary: "The one meeting a verified recap recipient may read under a scoped guest grant",
+    tag: "guest",
+    auth: "cookie",
+    responses: { 200: GuestMeetingResponseSchema, 401: ErrorSchema, 403: ErrorSchema, 404: ErrorSchema },
   },
   {
     method: "get",

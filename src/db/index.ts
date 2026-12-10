@@ -14,6 +14,7 @@ export * from "./meeting-grants.js";
 export * from "./recipient-lists.js";
 export * from "./recipient-list-entries.js";
 export * from "./meeting-guest-grants.js";
+export * from "./guest-grants.js";
 export * from "./recap-versions.js";
 export * from "./recap-deliveries.js";
 export * from "./deliveries.js";

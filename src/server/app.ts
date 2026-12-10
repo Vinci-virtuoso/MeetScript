@@ -15,6 +15,7 @@ import { agentRoutes } from "./routes/agent.js";
 import { chatRoutes } from "./routes/chat.js";
 import { deliveryRoutes } from "./routes/delivery.js";
 import { devRoutes } from "./routes/dev.js";
+import { guestRoutes } from "./routes/guest.js";
 import { healthRoutes } from "./routes/health.js";
 import { homeRoutes } from "./routes/home.js";
 import { inboxRoutes } from "./routes/inbox.js";
@@ -77,6 +78,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.route("/", agentRoutes as unknown as Hono<AppEnv>);
   app.route("/", actionsRoutes as unknown as Hono<AppEnv>);
   app.route("/", chatRoutes as unknown as Hono<AppEnv>);
+  app.route("/", guestRoutes as unknown as Hono<AppEnv>);
   app.route("/", homeRoutes as unknown as Hono<AppEnv>);
   app.route("/", inboxRoutes as unknown as Hono<AppEnv>);
   app.route("/", meetingsRoutes as unknown as Hono<AppEnv>);

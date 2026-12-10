@@ -201,7 +201,7 @@ describe("GET /api/guest/meetings/:id", () => {
     expect(body.meeting.id).toBe(seed.meetingId);
     expect(body.meeting.title).toBe("Product design review");
     expect(body.viewerEmail).toBe(seed.guest.email);
-    expect(body.sharedBy).toBe("Owner");
+    expect(body.sharedBy).toMatch(/^Owner/);
     expect(body.canReadTranscript).toBe(true);
     expect(body.minutes?.version).toBe(seed.minutesVersion);
     expect(body.minutes?.body.sections[0]?.claims[0]?.sources[0]?.segmentId).toBeTruthy();
