@@ -1,7 +1,7 @@
 ---
 id: 020
 title: Actions page for MeetScript: review, edit, complete, conflicts
-status: doing
+status: blocked
 deps: [016, 019]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/actions.test.ts && npx playwright test tests/e2e/actions.spec.ts"
 budget: 8
@@ -31,3 +31,6 @@ The Actions page: review open actions, edit an action in the drawer (owner, due 
 
 ## Evidence
 One screenshot per S-17 state and viewport under `evidence/020/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T05:10:41+00:00)
