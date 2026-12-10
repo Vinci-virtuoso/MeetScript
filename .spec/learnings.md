@@ -111,3 +111,6 @@
 - 028: GET /api/home opens on a live capture first, then the meeting with the newest updated_at; the continue card never shows cited lines for a capture in progress.
 - 028: a recap source link is /app/meetings/:id?guest=1&grant=<token>; the token is an HMAC of sendIntentId so a retry reuses one grant, and the guest page must pass the page's grant into guestMeetingUrl or the read answers 401.
 - 028: the motion check scans dist for exit-intent, shaming and scarcity patterns and src for beforeunload outside a *Form.tsx; keep new copy inside those bounds.
+- 029: verify runs scripts/load-check.mjs and scripts/budget-check.mjs with bash, so both are bash scripts; load-check starts wrangler dev on port 8799, signs in through /api/dev/mail and measures p95 against the local build.
+- 029: the retention pass reads each workspace's privacy_audio_days and privacy_content_days; the Astro adapter entry exposes only fetch, so the cron expression is in wrangler.jsonc and scheduled() in src/server/cron.ts waits for a custom entry.
+- 029: tests/unit/contract.test.ts calls buildOpenApi directly and freezes the section 3 auth web and product routes, so a new route needs a ROUTES entry with its request and response schemas.
