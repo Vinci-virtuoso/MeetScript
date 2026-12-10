@@ -1,7 +1,7 @@
 ---
 id: 019
 title: Meeting detail for MeetScript: cited minutes, transcript, audio, actions, recap
-status: doing
+status: blocked
 deps: [016, 018]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/meeting-detail.test.ts && npx playwright test tests/e2e/meeting-detail.spec.ts"
 budget: 8
@@ -33,3 +33,6 @@ The meeting detail page: the status strip (the lifecycle states from ticket 018)
 
 ## Evidence
 One screenshot per S-14 state and viewport under `evidence/019/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:12:24+00:00)
