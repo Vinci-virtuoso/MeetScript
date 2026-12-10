@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Agent identity, onboarding and workspace for MeetScript
-status: doing
+status: blocked
 deps: [007, 012]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts"
 budget: 8
@@ -38,3 +38,6 @@ One screenshot per screen, state and viewport under `evidence/016/`, named by th
 - After a valid submit, show the agent address inside the same S-12 card, below the disclosure: a short heading "Meet your agent", the address in the mono type with a copy button, and the primary button "Open your notebook" to `/app`. Use existing components and tokens only. The `invitation` state is the artboard's membership offer, shown when `?invitation=<token>` is present.
 - Layout: do not edit `src/layouts/App.astro`. Render S-18 inside the existing `src/components/shell/AppShell.astro` (the notebook shell). Render S-12 inside `App` with `noindex`; the public nav and footer are acceptable on onboarding.
 - Implement the routes and screens in this ticket; a failing test alone is not a deliverable.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T05:09:54+00:00)
