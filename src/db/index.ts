@@ -1,5 +1,6 @@
 export * from "./ids.js";
 export * from "./users.js";
+export * from "./sessions.js";
 export * from "./auth-events.js";
 export * from "./agents.js";
 export * from "./organizer-policies.js";

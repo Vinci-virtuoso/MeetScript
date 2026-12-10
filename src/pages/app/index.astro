@@ -1,0 +1,18 @@
+---
+// S-10 Home: the signed-in start page. The island owns the states (first-run, empty, default,
+// loading, error) and reads GET /api/me, GET /api/agent and GET /api/home through apiFetch; the
+// shell is the mockup's app frame, not the public marketing nav.
+import Base from "../../layouts/Base.astro";
+import AppShell from "../../components/shell/AppShell.astro";
+import { Home } from "../../components/Home";
+---
+
+<Base
+  title="Home"
+  description="Your meeting agent, the meetings it attended and the minutes it wrote."
+  noindex
+>
+  <AppShell current="/app" title="Home">
+    <Home client:load />
+  </AppShell>
+</Base>

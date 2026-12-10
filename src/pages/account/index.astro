@@ -1,0 +1,17 @@
+---
+// S-11 Account: the profile, the agent, the theme, the signed-in devices and Sign out everywhere.
+// The island reads GET /api/me, GET /api/me/sessions and GET /api/agent through apiFetch.
+import Base from "../../layouts/Base.astro";
+import AppShell from "../../components/shell/AppShell.astro";
+import { Account } from "../../components/Account";
+---
+
+<Base
+  title="Account"
+  description="Your profile, verified email, signed-in devices and the way out."
+  noindex
+>
+  <AppShell current="/account" title="Account">
+    <Account client:load />
+  </AppShell>
+</Base>

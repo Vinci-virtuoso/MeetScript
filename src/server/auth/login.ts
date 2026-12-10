@@ -26,8 +26,8 @@ export function githubConfigured(env: Env): boolean {
   return Boolean(env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET);
 }
 
-export function publicUser(user: { id: string; email: string }) {
-  return { id: user.id, email: user.email };
+export function publicUser(user: { id: string; email: string; createdAt: number }) {
+  return { id: user.id, email: user.email, createdAt: user.createdAt };
 }
 
 /**

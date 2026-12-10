@@ -29,6 +29,7 @@ agentRoutes.get("/api/agent", requireUser(), async (c) => {
   return jsonResponse({ agent: toAgentDto(agent) });
 });
 
+// @public: a wrong method is answered 405 before any row is read, so no token is needed here.
 agentRoutes.on(["POST", "PUT", "PATCH", "DELETE", "OPTIONS"], "/api/agent", () => {
   throw new ApiError(405, "method_not_allowed", "Use GET for this route.", {}, { Allow: "GET" });
 });

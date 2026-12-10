@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { AgentResponseSchema } from "../schemas/agent.js";
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
+import { SessionListSchema } from "../schemas/auth.js";
 
 export const ErrorSchema = z
   .object({ error: z.string().describe("snake_case error code"), message: z.string().describe("one plain sentence") })
@@ -51,6 +52,30 @@ export const ROUTES: RouteDoc[] = [
     tag: "auth",
     auth: "bearer",
     responses: { 200: MeSchema, 401: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/me/sessions",
+    summary: "The signed-in user's live sessions",
+    tag: "auth",
+    auth: "bearer",
+    responses: { 200: SessionListSchema, 401: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/auth/web/logout-all",
+    summary: "Revoke every session of the signed-in user and clear the cookie",
+    tag: "auth",
+    auth: "cookie",
+    responses: { 204: "empty", 403: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/auth/web/sessions/{id}/revoke",
+    summary: "Revoke one of the signed-in user's sessions",
+    tag: "auth",
+    auth: "bearer",
+    responses: { 204: "empty", 401: ErrorSchema, 404: ErrorSchema },
   },
   {
     method: "get",
