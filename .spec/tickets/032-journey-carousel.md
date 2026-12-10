@@ -1,7 +1,7 @@
 ---
 id: 032
 title: Journey carousel for MeetScript: Remotion Player, lazy import, CC0 photos
-status: ready
+status: doing
 deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-carousel.spec.ts"
 budget: 8
