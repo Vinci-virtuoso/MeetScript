@@ -3,6 +3,11 @@ import { expect, test } from './fixtures';
 import sharp from 'sharp';
 import AxeBuilder from '@axe-core/playwright';
 
+// Software WebGL compiles the typewriter's shaders on the CPU and the fast-4G case throttles the
+// CPU four times more, so the first frame can outlast the 30 s default; the waits inside the file
+// allow 90 s and need a test timeout that is longer than they are.
+test.setTimeout(180000);
+
 async function shot(page: Page, name: string) {
   await page.evaluate(async () => {
     for (const img of document.images) { img.loading = 'eager'; await img.decode(); }
