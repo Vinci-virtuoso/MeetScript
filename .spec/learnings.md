@@ -55,3 +55,4 @@
 - 006: the code screen lives at `/sign-in/code?email=&cooldown=&next=`; the email step transitions in place and replaces the URL, so a test can force every code state from the URL alone.
 - 006: placeholder provider secrets in `.dev.vars` count as configured, so both OAuth buttons render in local screenshots; the hidden branch is the empty-secret env, not a query flag.
 - 006: the account menu is hand-built on plain buttons to keep `style=` off every rendered page; a base-ui `Menu.Positioner` would add inline positioning styles and fail the no-inline-style check.
+- 2026-12-10 006: S-9 Signed out is the static page /signed-out (not /?signed-out=1): the landing becomes prerendered in 015 and cannot read a query string on the server. The account menu keeps the app-shell links of 012 and the keyboard menu of 006; menu items are role=menuitem.
