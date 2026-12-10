@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Agent identity, onboarding and workspace for MeetScript
-status: doing
+status: blocked
 deps: [007, 012]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts"
 budget: 8
@@ -35,3 +35,30 @@ One screenshot per screen, state and viewport under `evidence/016/`, named by th
 
 ## Blocked
 no changes since the checkpoint (attempt 2, 2026-12-10T03:12:08+00:00)
+
+## Blocked
+verify failed: npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts
+Failure lines:
+ ❯  worker  tests/worker/agent.test.ts (1 test | 1 failed) 37ms
+   × creates one agent and workspace, records consent, and returns the same records on retry 36ms
+ FAIL   worker  tests/worker/agent.test.ts > creates one agent and workspace, records consent, and returns the same records on retry
+AssertionError: expected 404 to be 201 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+---
+Last lines:
+ ❯ tests/worker/agent.test.ts:25:26
+     23|
+     24|   const created = await onboard("Product team");
+     25|   expect(created.status).toBe(201);
+       |                          ^
+     26|   const first = await created.json<{ agent: { id: string; address: str…
+     27|   expect(first.agent.address).toMatch(/^[^@]+@[^@]+$/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  04:59:20
+   Duration  4.86s (transform 1.37s, setup 275ms, import 3.29s, tests 37ms, environment 0ms) (attempt 2, 2026-12-10T04:59:25+00:00)

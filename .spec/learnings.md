@@ -57,3 +57,4 @@
 - 006: the account menu is hand-built on plain buttons to keep `style=` off every rendered page; a base-ui `Menu.Positioner` would add inline positioning styles and fail the no-inline-style check.
 - 2026-12-10 006: S-9 Signed out is the static page /signed-out (not /?signed-out=1): the landing becomes prerendered in 015 and cannot read a query string on the server. The account menu keeps the app-shell links of 012 and the keyboard menu of 006; menu items are role=menuitem.
 - 2026-12-10 015 blocked: design evidence missing: no file matches evidence/015/S-1-*mobile*.png (a mobile screenshot of the built screen S-1, named S-1-<state>-mobile.png)
+- 2026-12-10 016 blocked: verify failed: npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts
