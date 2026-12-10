@@ -1,7 +1,7 @@
 ---
 id: 022
 title: Inbox and organizer approval for MeetScript
-status: doing
+status: blocked
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/inbox.test.ts && npx playwright test tests/e2e/inbox.spec.ts"
 budget: 8
@@ -31,3 +31,6 @@ The agent's inbox: received invitations with their states, the owner binds an in
 
 ## Evidence
 One screenshot per S-19 state and viewport under `evidence/022/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:12:41+00:00)
