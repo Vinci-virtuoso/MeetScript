@@ -7,3 +7,4 @@ export * from "./meetings.js";
 export * from "./meeting-detail.js";
 export * from "./join.js";
 export * from "./usage.js";
+export * from "./chat.js";

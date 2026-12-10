@@ -117,3 +117,16 @@ export async function deleteChatCitation(db: D1Database, ownerId: string, id: st
   const result = await db.prepare("DELETE FROM chat_citations WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** Every citation of one conversation, owner scoped. */
+export async function listCitationsForConversation(
+  db: D1Database,
+  ownerId: string,
+  conversationId: string,
+): Promise<ChatCitation[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM chat_citations WHERE owner_id = ? AND conversation_id = ? ORDER BY created_at ASC, id ASC")
+    .bind(ownerId, conversationId)
+    .all<ChatCitationRow>();
+  return results.map(toChatCitation);
+}

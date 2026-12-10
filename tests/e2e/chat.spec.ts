@@ -446,7 +446,7 @@ for (const viewport of VIEWPORTS) {
 
     test("S-16 error: the failed answer keeps the question and Retry works", async ({ page }) => {
       await signedIn(page);
-      await mockConversations(page);
+      await mockConversations(page, { conversations: [EMPTY_CONVERSATION] });
       const chat = await mockChat(page, { failTimes: 1 });
       await gotoChat(page);
 
@@ -483,7 +483,7 @@ for (const viewport of VIEWPORTS) {
       expect(chat.calls).toHaveLength(0);
 
       await page.evaluate(() => {
-        const field = document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Ask about your meetings"]');
+        const field = document.querySelector<HTMLTextAreaElement>("#chat-question");
         if (!field) throw new Error("no chat field");
         field.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
         const event = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });

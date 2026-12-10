@@ -143,3 +143,24 @@ export async function listSegments(
     .all<TranscriptSegmentRow>();
   return results.map(toTranscriptSegment);
 }
+
+/**
+ * Keyword candidates over the caller's own transcript segments: every term is a LIKE over the text,
+ * and the owner filter keeps another user's transcript out before ranking. The route reauthorizes
+ * each candidate against the meetings table and the latest transcript version before generation.
+ */
+export async function searchTranscriptSegments(
+  db: D1Database,
+  ownerId: string,
+  terms: string[],
+  limit = 60,
+): Promise<TranscriptSegment[]> {
+  if (terms.length === 0) return [];
+  const where = terms.map(() => "LOWER(text) LIKE ?").join(" OR ");
+  const sql = `SELECT * FROM transcript_segments WHERE owner_id = ? AND (${where}) ORDER BY starts_ms DESC, id DESC LIMIT ?`;
+  const { results } = await db
+    .prepare(sql)
+    .bind(ownerId, ...terms.map((term) => `%${term.toLowerCase()}%`), limit)
+    .all<TranscriptSegmentRow>();
+  return results.map(toTranscriptSegment);
+}

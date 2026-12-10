@@ -147,10 +147,12 @@ describe("S-16 cited chat", () => {
 
   beforeEach(async () => {
     owner = await actor();
+    await workspace(owner);
   });
 
   it("lists only the caller's conversations and rejects another owner's thread", async () => {
     const other = await actor();
+    await workspace(other);
     const mine = await createConversation(owner.token);
     const theirs = await createConversation(other.token);
 

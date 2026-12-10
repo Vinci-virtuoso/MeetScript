@@ -12,6 +12,10 @@ interface Env {
   RESEND_API_KEY?: string;
   // The live Mailysend Worker, bound in the deploy envs only.
   MAILYSEND?: Fetcher;
+  // Workers AI is bound only when generation is enabled; the chat route falls back to a labelled
+  // fixture answer when it is absent, and abstains before it ever calls a model without evidence.
+  AI?: { run(model: string, input: unknown): Promise<unknown> };
+  AI_MODEL?: string;
 }
 
 // nodejs_compat gives Workers node:async_hooks; the workers types do not declare the module.

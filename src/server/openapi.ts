@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { ActionPatchSchema, ActionResponseSchema, ActionsResponseSchema } from "../schemas/actions.js";
 import { AgentPatchSchema, AgentResponseSchema, OnboardingResponseSchema, OnboardingSchema, OrganizersResponseSchema } from "../schemas/agent.js";
+import { ChatRequestSchema, ChatStreamEventSchema, ConversationResponseSchema, ConversationsResponseSchema, CreateConversationSchema } from "../schemas/chat.js";
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
 import { HomeSchema } from "../schemas/home.js";
@@ -181,6 +182,32 @@ export const ROUTES: RouteDoc[] = [
     auth: "bearer",
     request: ActionPatchSchema,
     responses: { 200: ActionResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/chat/conversations",
+    summary: "The caller's cited chat threads with their messages and sources",
+    tag: "chat",
+    auth: "bearer",
+    responses: { 200: ConversationsResponseSchema, 401: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/chat/conversations",
+    summary: "Start a cited chat thread for all meetings or this workspace",
+    tag: "chat",
+    auth: "bearer",
+    request: CreateConversationSchema,
+    responses: { 201: ConversationResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/chat",
+    summary: "Ask a question and stream a cited answer or an explicit abstention",
+    tag: "chat",
+    auth: "bearer",
+    request: ChatRequestSchema,
+    responses: { 200: ChatStreamEventSchema, 400: ErrorSchema, 401: ErrorSchema, 409: ErrorSchema },
   },
   {
     method: "get",
