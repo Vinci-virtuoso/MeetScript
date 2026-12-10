@@ -62,3 +62,4 @@
 - 2026-12-10 routed global regression from ticket 015 to 033
 - 2026-12-10 015 blocked: no changes since the checkpoint
 - 2026-12-10 016 blocked: no changes since the checkpoint
+- 2026-12-10 017 blocked: no changes since the checkpoint
