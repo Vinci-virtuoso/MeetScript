@@ -16,7 +16,19 @@ const VIEWPORTS = [
 
 const EMAIL = "maya.okafor@fennellabs.io";
 const JOINED = Date.parse("2026-10-12T09:00:00Z");
-const NOW = Date.parse("2026-12-09T09:12:00Z");
+const NOW = Date.now();
+const DAY = 86_400_000;
+/** A local wall-clock time some days back, so a row reads "Mon 7 Dec" and "Today" stays today. */
+const daysAgo = (days: number, hour = 10): number => {
+  const value = new Date(NOW - days * DAY);
+  value.setHours(hour, 0, 0, 0);
+  return value.getTime();
+};
+const TODAY_AT_14 = (() => {
+  const value = new Date(NOW);
+  value.setHours(14, 0, 0, 0);
+  return value.getTime();
+})();
 
 const AGENT = {
   id: "agent-1",
@@ -34,7 +46,7 @@ const HOME_DEFAULT = {
     meetingId: "mtg-1",
     title: "Product design review",
     status: "ready",
-    occurredAt: Date.parse("2026-12-07T10:00:00Z"),
+    occurredAt: daysAgo(2),
     durationSeconds: 1920,
     access: "private",
     lines: [
@@ -43,17 +55,21 @@ const HOME_DEFAULT = {
     ],
   },
   recentMeetings: [
-    { id: "m-2", title: "Engineering weekly sync", occurredAt: Date.parse("2026-12-04T10:00:00Z"), durationSeconds: 2820, access: "workspace", status: "partial" },
-    { id: "m-3", title: "Customer research debrief", occurredAt: Date.parse("2026-12-03T10:00:00Z"), durationSeconds: 3480, access: "workspace", status: "ready" },
-    { id: "m-4", title: "Quarterly planning with the Lisbon and Nairobi field teams: hiring, onboarding and the 2027 regional budget", occurredAt: Date.parse("2026-12-02T10:00:00Z"), durationSeconds: 6840, access: "workspace", status: "processing" },
-    { id: "m-5", title: "Vendor security review", occurredAt: Date.parse("2026-12-01T10:00:00Z"), durationSeconds: null, access: "private", status: "auth_required" },
+    { id: "m-2", title: "Engineering weekly sync", occurredAt: daysAgo(5), durationSeconds: 2820, access: "workspace", status: "partial" },
+    { id: "m-3", title: "Customer research debrief", occurredAt: daysAgo(6), durationSeconds: 3480, access: "workspace", status: "ready" },
+    { id: "m-4", title: "Quarterly planning with the Lisbon and Nairobi field teams: hiring, onboarding and the 2027 regional budget", occurredAt: daysAgo(7), durationSeconds: 6840, access: "workspace", status: "processing" },
+    { id: "m-5", title: "Vendor security review", occurredAt: daysAgo(8), durationSeconds: null, access: "private", status: "auth_required" },
   ],
   openActions: [
-    { id: "a-1", title: "Test evidence links with five participants", ownerName: "Maya Okafor", dueAt: Date.parse("2026-12-11T17:00:00Z"), meetingId: "m-2", seconds: 668 },
-    { id: "a-2", title: "Review the partial recording recovery flow", ownerName: "Dmitri Volkov", dueAt: Date.parse("2026-12-14T17:00:00Z"), meetingId: "m-3", seconds: 1335 },
+    { id: "a-1", title: "Test evidence links with five participants", ownerName: "Maya Okafor", dueAt: daysAgo(-2, 17), meetingId: "m-2", seconds: 668 },
+    { id: "a-2", title: "Review the partial recording recovery flow", ownerName: "Dmitri Volkov", dueAt: daysAgo(-5, 17), meetingId: "m-3", seconds: 1335 },
     { id: "a-3", title: "Share the updated recording controls prototype", ownerName: null, dueAt: null, meetingId: "mtg-1", seconds: 221 },
   ],
-  nextOccurrence: { id: "occ-1", title: "Design crit: onboarding flow v3", startsAt: Date.parse("2026-12-09T14:00:00Z"), timeZone: "GMT" },
+  nextOccurrence: { id: "occ-1", title: "Design crit: onboarding flow v3", startsAt: TODAY_AT_14, timeZone: "GMT" },
+  pendingInvitations: [
+    { id: "inv-1", fromName: "Priya Raman", summary: "Design crit: onboarding flow v3 · today 14:00", receivedAt: NOW - 3 * 60_000 },
+    { id: "inv-2", fromName: "Tomás Oyelaran-Whitfield", summary: "Customer interview: Halvorsen Logistics · Thu 16:00", receivedAt: NOW - 1 * DAY },
+  ],
   usage: { capturedSeconds: 24720, limitSeconds: 120000 },
 };
 
@@ -70,9 +86,9 @@ const HOME_FIRST_RUN = { ...HOME_EMPTY, firstRun: true };
 
 const SESSIONS = {
   sessions: [
-    { id: "s-1", createdAt: NOW - 3_600_000, lastUsedAt: NOW, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0", current: true },
-    { id: "s-2", createdAt: NOW - 2 * 86_400_000, lastUsedAt: NOW - 2 * 3_600_000, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", current: false },
-    { id: "s-3", createdAt: NOW - 20 * 86_400_000, lastUsedAt: NOW - 6 * 86_400_000, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", current: false },
+    { id: "s-1", createdAt: NOW - 3_600_000, lastUsedAt: NOW - 60_000, userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:133.0) Gecko/20100101 Firefox/133.0", current: true },
+    { id: "s-2", createdAt: NOW - 2 * DAY, lastUsedAt: NOW - 2 * 3_600_000, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1", current: false },
+    { id: "s-3", createdAt: NOW - 20 * DAY, lastUsedAt: NOW - 6 * DAY, userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", current: false },
   ],
 };
 
@@ -113,6 +129,12 @@ function json(page: Page, path: string, body: unknown, status = 200): Promise<un
 }
 
 async function shot(page: Page, screen: string, state: string, viewport: string): Promise<void> {
+  // Grow the viewport to the page height first, so the sticky dock and sidebar sit at the bottom of
+  // the capture (what the reader sees at the end of the page) instead of over the first screen.
+  const width = page.viewportSize()?.width ?? 390;
+  const height = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
+  await page.setViewportSize({ width, height: Math.min(Math.max(height, 844), 12000) });
+  await page.waitForTimeout(80);
   await page.screenshot({ path: `evidence/014/${screen}-${state}-${viewport}.png`, fullPage: true });
 }
 
@@ -142,7 +164,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByText("Vendor security review")).toBeVisible();
       await expect(page.getByRole("link", { name: "Test evidence links with five participants" })).toBeVisible();
       await expect(page.getByText(/412 of 2,000 minutes/)).toBeVisible();
-      await expect(page.getByText(AGENT.address).first()).toBeVisible();
+      await expect(page.locator("#main").getByText(AGENT.address).first()).toBeVisible();
       await expect(page.getByRole("button", { name: "Sign out everywhere" })).toHaveCount(0);
 
       await expectCleanMarkup(page);
@@ -160,7 +182,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Your agent is ready, Maya\./);
       await expect(page.getByRole("heading", { name: "Invite it from your calendar" })).toBeVisible();
       await expect(page.getByRole("heading", { name: "Paste a Meet link" })).toBeVisible();
-      await expect(page.getByText(AGENT.address).first()).toBeVisible();
+      await expect(page.locator("#main").getByText(AGENT.address).first()).toBeVisible();
       await expect(page.getByText("One step left: give it a meeting.")).toBeVisible();
 
       await expectCleanMarkup(page);
@@ -237,7 +259,7 @@ for (const viewport of VIEWPORTS) {
 
       await expect(page.getByTestId("account-island")).toHaveAttribute("data-state", "default");
       await expect(page.getByRole("heading", { level: 1, name: "Account" })).toBeVisible();
-      await expect(page.getByText(EMAIL)).toBeVisible();
+      await expect(page.locator("#main").getByText(EMAIL)).toBeVisible();
       await expect(page.getByText(/Member since/)).toBeVisible();
       await expect(page.getByRole("heading", { name: "Signed-in devices" })).toBeVisible();
       await expect(page.getByText("Firefox on macOS")).toBeVisible();
