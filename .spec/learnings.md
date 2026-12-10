@@ -118,3 +118,4 @@
 - 031: in this build's Tailwind output the `min-[1200px]:` utilities are emitted before the `md:` block, so at 1280 px the 768 px step wins; the scene ride sets its own 1200 px values in src/styles/scene-ride.css, and the page-wide fix belongs to 033.
 - 031: the landing island loads on visibility (client:visible), so an e2e test must scroll the section into view and wait for its window diagnostics before it reads the ride's state.
 - 031: the pinned How it works ride adds about 3200 px of scroll at 1280 px, so a full-page landing screenshot (tests/e2e/landing-motion.spec.ts) needs a longer test timeout.
+- 2026-12-10 032 blocked: no changes since the checkpoint
