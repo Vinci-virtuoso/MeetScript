@@ -1,7 +1,7 @@
 ---
 id: 031
 title: How it works scene ride for MeetScript: GSAP ScrollTrigger horizontal ride
-status: doing
+status: blocked
 deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-scene-ride.spec.ts"
 budget: 8
@@ -32,3 +32,6 @@ The How it works section of the landing. Port `motion/steps-scroll.mjs` from `.l
 
 ## Evidence
 One screenshot of the How it works section per viewport in the default state and one with reduced motion, under the evidence folder of this ticket, named by the factory rule. The Playwright output in the ticket log is the proof for the pin, the scrub, the snap and the fallbacks.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:13:28+00:00)
