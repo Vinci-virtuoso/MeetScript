@@ -1,0 +1,244 @@
+/* Hero typewriter: the stage over its poster, the sheet field, the part label, the control bar and
+   the two fallback notes. Values and structure are the approved mockup's; every colour and duration
+   comes from the tokens, so light, dark, reduced motion and reduced transparency follow the design. */
+
+.tw-stage { position: relative; min-width: 0; }
+.tw-frame { position: relative; aspect-ratio: 1120 / 960; border-radius: var(--radius-xl); }
+
+/* The poster holds the space and stays the accessible image; the canvas fades in over it after its
+   own first rendered frame, and the poster goes once that has happened. */
+.hero-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: opacity var(--duration-slow) var(--ease-out);
+}
+.tw-stage:has([data-scene-state="ready"]) .hero-poster { opacity: 0; }
+
+/* Typing puts a focus ring around the sheet. */
+.tw-stage.is-typing .tw-frame { outline: var(--border-focus) solid var(--color-focus); outline-offset: var(--space-1); }
+
+/* The part name, in an ink label at the part. */
+.tw-label {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-action);
+  color: var(--color-action-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+}
+.tw-label[data-visible="false"] { display: none; }
+
+/* The sheet field: focusable, invisible, and the only key listener on the page. */
+.tw-input {
+  position: absolute;
+  inset-block-start: 30%;
+  inset-inline-start: 40%;
+  width: var(--size-key);
+  height: var(--size-key);
+  padding: 0;
+  border: 0;
+  resize: none;
+  opacity: 0;
+  font-size: var(--text-base);
+  color: var(--color-text);
+  background: transparent;
+  caret-color: transparent;
+}
+
+/* The sample label over the sheet. */
+.stage-chip {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: var(--space-2);
+  z-index: 1;
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-border-control);
+}
+.stage-chip .chip-typing { display: none; }
+.tw-stage.is-typing .stage-chip .chip-idle { display: none; }
+.tw-stage.is-typing .stage-chip .chip-typing { display: inline; }
+
+/* The sheet counter, mono with tabular figures, and its vermilion cursor. */
+.sheet-counter {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.sheet-counter b { color: var(--color-text); font-weight: var(--weight-medium); }
+.sheet-counter .cursor {
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  margin-inline-start: var(--space-1);
+  vertical-align: -2px;
+  background: var(--color-accent);
+}
+
+/* The glass control bar: a solid surface first, glass where the browser supports it. */
+.glass-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: var(--border-hairline) solid var(--color-glass-edge);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .glass-bar { background: var(--color-glass); backdrop-filter: blur(16px) saturate(1.4); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-bar { background: var(--color-surface-raised); backdrop-filter: none; }
+}
+
+.tw-controls .tw-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: 0 var(--space-4);
+  border: var(--border-hairline) solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+.tw-controls .tw-btn.is-icon { width: var(--size-control); padding: 0; }
+.tw-controls .tw-btn[aria-pressed="true"] { background: var(--color-surface-selected); }
+.tw-controls .tw-btn:active { transform: scale(var(--motion-press-scale)); }
+@media (hover: hover) {
+  .tw-controls .tw-btn:hover { background: var(--color-surface-subtle); }
+  .tw-ink:hover .swatch { transform: scale(1.12); }
+}
+
+/* Ink swatches: a roving toggle group, 44 px each on phones. */
+.tw-inks { display: inline-flex; align-items: center; gap: var(--space-1); }
+.tw-ink {
+  display: inline-grid;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+}
+.tw-ink .swatch {
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 var(--border-hairline) var(--color-border-control);
+  transition-property: transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+.tw-ink[aria-pressed="true"] .swatch {
+  box-shadow:
+    0 0 0 var(--border-focus) var(--color-surface-raised),
+    0 0 0 calc(var(--border-focus) * 2) var(--color-text);
+}
+.swatch-type { background: var(--color-scene-type); }
+.swatch-cite { background: var(--color-scene-cite); }
+.tw-sep { width: var(--border-hairline); height: var(--space-6); background: var(--color-border); }
+
+/* The tooltip is the control's accessible name, shown on hover and on focus. */
+.tw-tip { position: relative; }
+.tw-tip::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset-block-end: calc(100% + var(--space-2));
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-action);
+  color: var(--color-action-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-regular);
+  letter-spacing: var(--tracking-label);
+  text-transform: none;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-standard);
+}
+.tw-tip:focus-visible::after { opacity: 1; }
+@media (hover: hover) {
+  .tw-tip:hover::after { opacity: 1; }
+}
+
+/* The two fallbacks: a still poster, and either an opt-in or a one-line note. */
+.tw-note {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.tw-stage[data-tw-state="reduced"] .tw-note-reduced,
+.tw-stage[data-tw-state="nowebgl"] .tw-note-nowebgl { display: flex; }
+.tw-stage[data-tw-state="reduced"] .tw-controls,
+.tw-stage[data-tw-state="nowebgl"] .tw-controls,
+.tw-stage[data-tw-state="nowebgl"] .tw-input,
+.tw-stage[data-tw-state="reduced"] .tw-input { display: none; }
+
+@media (min-width: 768px) {
+  .tw-controls .tw-btn { min-height: var(--size-control-sm); padding: 0 var(--space-3); }
+  .tw-controls .tw-btn.is-icon { width: var(--size-control-sm); }
+  .tw-ink { width: var(--size-control-sm); height: var(--size-control-sm); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-poster,
+  .tw-label,
+  .tw-controls .tw-btn,
+  .tw-ink .swatch,
+  .tw-tip::after { transition: none; }
+  .tw-controls .tw-btn:active { transform: none; }
+  .tw-ink:hover .swatch { transform: none; }
+}

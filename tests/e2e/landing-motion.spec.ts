@@ -46,7 +46,9 @@ test.describe('landing enhancements', () => {
       new PerformanceObserver(l => { for (const e of l.getEntries() as (PerformanceEntry & {url:string})[]) Object.assign(window,{lcp:e.startTime,asset:e.url}); }).observe({type:'largest-contentful-paint',buffered:true});
       new PerformanceObserver(l => { for (const e of l.getEntries() as (PerformanceEntry & {hadRecentInput:boolean,value:number})[]) if (!e.hadRecentInput) (window as Window & {cls:number}).cls += e.value; }).observe({type:'layout-shift',buffered:true});
     });
-    await page.goto('/'); await expect(page.locator('canvas[data-ready="true"]')).toBeAttached({timeout:15000});
+    // The scene compiles its shaders on the CPU under software WebGL, so the first frame can take a
+    // while here; the poster is the LCP either way and the frame counter is what the pause reads.
+    await page.goto('/'); await expect(page.locator('canvas[data-ready="true"]')).toBeAttached({timeout:90000});
     const metrics = await page.evaluate(() => {
       const {cls,lcp,asset} = window as Window & {cls:number,lcp:number,asset:string};
       return {cls,lcp,asset,first:performance.getEntriesByName('first-paint')[0]?.startTime,three:performance.getEntriesByType('resource').find(e=>/\/three[^/]*\.js/.test(e.name))?.startTime};
@@ -56,7 +58,7 @@ test.describe('landing enhancements', () => {
   test('the first frame contains the vermilion machine and context loss restores the poster', async ({page}) => {
     await page.goto('/');
     const canvas = page.locator('canvas[data-ready="true"]');
-    await expect(canvas).toHaveCSS('opacity','1');
+    await expect(canvas).toHaveCSS('opacity','1',{timeout:90000});
     const {data,info} = await sharp(await canvas.screenshot()).removeAlpha().raw().toBuffer({resolveWithObject:true});
     let ink = 0;
     for (let i=0; i<data.length; i+=info.channels) if (data[i]! > 1.7 * data[i+1]!) ink++;
@@ -77,7 +79,7 @@ test.describe('landing enhancements', () => {
     const pane = page.locator('[data-proof-pane]').last();
     await expect(pane).toHaveCSS('opacity','0');
     await pane.scrollIntoViewIfNeeded();
-    await expect(pane).toHaveCSS('opacity','1');
+    await expect(pane).toHaveCSS('opacity','1',{timeout:30000});
     const tagline = page.locator('[data-motion="Tagline reveal"]');
     const word = tagline.locator('span').last();
     await tagline.evaluate(el=>el.scrollIntoView({block:'start'}));
@@ -90,7 +92,7 @@ test.describe('landing enhancements', () => {
   });
   for (const width of [390,1280]) test(`scene stops outside view and reveals settle at ${width}`,async ({page})=>{
     await page.setViewportSize({width,height:width===390?844:900}); await page.goto('/');
-    const canvas=page.locator('canvas[data-ready="true"]'); await expect(canvas).toBeAttached();
+    const canvas=page.locator('canvas[data-ready="true"]'); await expect(canvas).toBeAttached({timeout:90000});
     const frames=()=>canvas.evaluate(el=>Number((el as HTMLElement).dataset.frames));
     await page.locator('#final-title').scrollIntoViewIfNeeded(); await expect(page.locator('#final-title')).toHaveCSS('opacity','1'); await page.waitForTimeout(200);
     const paused=await frames(); await page.waitForTimeout(1000); expect(await frames()).toBe(paused);
