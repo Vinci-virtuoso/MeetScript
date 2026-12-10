@@ -3,6 +3,7 @@ export * from "./users.js";
 export * from "./sessions.js";
 export * from "./auth-events.js";
 export * from "./agents.js";
+export * from "./agent-prefs.js";
 export * from "./organizer-policies.js";
 export * from "./workspaces.js";
 export * from "./workspace-members.js";

@@ -7,20 +7,24 @@ import {
   createOrganizerPolicy,
   createWorkspace,
   findAgentByUserId,
+  findAgentPrefs,
   findOrganizerPolicyByEmail,
   findWorkspace,
   listOrganizerPolicies,
   listWorkspaces,
   updateAgent,
   updateOrganizerPolicy,
+  upsertAgentPrefs,
   type Agent,
   type OrganizerPolicy,
   type Workspace,
 } from "../../db/index.js";
 import {
   AgentPatchSchema,
+  AgentPrefsPatchSchema,
   OnboardingSchema,
   type AgentDto,
+  type AgentPrefsDto,
   type OnboardingWorkspace,
   type OrganizerPolicyDto,
 } from "../../schemas/agent.js";
@@ -45,7 +49,7 @@ function newAgentAddress(): string {
   return `${local}@${AGENT_DOMAIN}`;
 }
 
-export function toAgentDto(agent: Agent, defaultWorkspaceName: string | null = null): AgentDto {
+export function toAgentDto(agent: Agent, defaultWorkspaceName: string | null = null, recapFailureEmail = false): AgentDto {
   return {
     id: agent.id,
     displayName: agent.displayName,
@@ -56,7 +60,12 @@ export function toAgentDto(agent: Agent, defaultWorkspaceName: string | null = n
     organizerPolicyId: agent.organizerPolicyId,
     revision: agent.revision,
     createdAt: agent.createdAt,
+    recapFailureEmail,
   };
+}
+
+function toPrefsDto(recapFailureEmail: boolean): AgentPrefsDto {
+  return { recapFailureEmail };
 }
 
 function toOrganizerDto(policy: OrganizerPolicy): OrganizerPolicyDto {
@@ -72,10 +81,11 @@ function toWorkspaceDto(workspace: Workspace): OnboardingWorkspace {
   return { id: workspace.id, name: workspace.name, consentVersion: workspace.consentVersion, createdAt: workspace.createdAt };
 }
 
-/** The agent with its default workspace name resolved, the shape both screens render. */
+/** The agent with its default workspace name and the owner's switches, the shape both screens render. */
 async function presentAgent(db: D1Database, ownerId: string, agent: Agent): Promise<AgentDto> {
   const workspace = agent.defaultWorkspaceId ? await findWorkspace(db, ownerId, agent.defaultWorkspaceId) : null;
-  return toAgentDto(agent, workspace?.name ?? null);
+  const prefs = await findAgentPrefs(db, ownerId);
+  return toAgentDto(agent, workspace?.name ?? null, prefs?.recapFailureEmail ?? false);
 }
 
 /** The workspace an already onboarded user sees: the default one, else the oldest one they own. */
@@ -135,6 +145,20 @@ agentRoutes.get("/api/agent/organizers", requireUser(), async (c) => {
   const policies = await listOrganizerPolicies(c.env.DB, user.id);
   const organizers = policies.filter((policy) => policy.agentId === agent.id && policy.revokedAt === null).map(toOrganizerDto);
   return jsonResponse({ organizers });
+});
+
+// The recap failure email opt-in. One row per account and off for a new account; the write is
+// owner scoped by the token and can() decides it on the loaded agent, so another account's switch is
+// never addressable and answers 404.
+agentRoutes.patch("/api/agent/prefs", requireUser(), async (c) => {
+  const user = c.get("user");
+  const agent = await findAgentByUserId(c.env.DB, user.id, user.id);
+  if (!agent) throw new ApiError(404, "not_found", "There is no agent for this account.");
+  requireCan(user, "agent.write", { ownerId: agent.ownerId });
+
+  const patch = await parseBody(c.req.raw, AgentPrefsPatchSchema);
+  const prefs = await upsertAgentPrefs(c.env.DB, user.id, { recapFailureEmail: patch.recapFailureEmail });
+  return jsonResponse({ prefs: toPrefsDto(prefs.recapFailureEmail) });
 });
 
 agentRoutes.post("/api/onboarding", requireUser(), async (c) => {
@@ -205,6 +229,11 @@ agentRoutes.on(["POST", "PUT", "DELETE", "OPTIONS"], "/api/agent", () => {
 // @public: the same guard for the organizer list.
 agentRoutes.on(["POST", "PUT", "PATCH", "DELETE", "OPTIONS"], "/api/agent/organizers", () => {
   throw new ApiError(405, "method_not_allowed", "Use GET for this route.", {}, { Allow: "GET" });
+});
+
+// @public: the prefs route is a PATCH only; another method answers 405 before any row is read.
+agentRoutes.on(["GET", "POST", "PUT", "DELETE", "OPTIONS"], "/api/agent/prefs", () => {
+  throw new ApiError(405, "method_not_allowed", "Use PATCH for this route.", {}, { Allow: "PATCH" });
 });
 
 // @public: onboarding is a POST only; a GET answers 405 before any row is read.

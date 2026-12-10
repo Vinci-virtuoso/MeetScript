@@ -2,7 +2,7 @@
 // Schema export, so no extra dependency; the registry below is the one list of API routes.
 import { z } from "zod";
 import { ActionPatchSchema, ActionResponseSchema, ActionsResponseSchema } from "../schemas/actions.js";
-import { AgentPatchSchema, AgentResponseSchema, OnboardingResponseSchema, OnboardingSchema, OrganizersResponseSchema } from "../schemas/agent.js";
+import { AgentPatchSchema, AgentPrefsPatchSchema, AgentPrefsResponseSchema, AgentResponseSchema, OnboardingResponseSchema, OnboardingSchema, OrganizersResponseSchema } from "../schemas/agent.js";
 import { ChatRequestSchema, ChatStreamEventSchema, ConversationResponseSchema, ConversationsResponseSchema, CreateConversationSchema } from "../schemas/chat.js";
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
@@ -88,6 +88,15 @@ export const ROUTES: RouteDoc[] = [
     tag: "agent",
     auth: "bearer",
     responses: { 200: OrganizersResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "patch",
+    path: "/api/agent/prefs",
+    summary: "Turn the recap failure email notification on or off",
+    tag: "agent",
+    auth: "bearer",
+    request: AgentPrefsPatchSchema,
+    responses: { 200: AgentPrefsResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema },
   },
   {
     method: "post",

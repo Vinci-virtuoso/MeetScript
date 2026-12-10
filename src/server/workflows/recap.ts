@@ -5,6 +5,7 @@
 // queue delivery never sends a second email. The D1 row is the ledger; the queue only carries the
 // intent. No mail API is called here: every send goes through createEmailProvider(env).send.
 import { createEmailProvider, type EmailEnv, type EmailProvider } from "../../email/index.js";
+import { recapFailureMessage } from "../../email/recap-failure.js";
 import {
   createRecapDelivery,
   createRecapVersion,
@@ -20,6 +21,7 @@ import {
   hashAddress,
   listApprovedRecipientEmails,
   listRecapDeliveriesForMeeting,
+  recapFailureEmailEnabled,
   updateRecapDelivery,
   type RecapDelivery,
 } from "../../db/index.js";
@@ -41,6 +43,7 @@ export interface DeliveryQueue {
 
 export interface RecapEnv extends EmailEnv {
   DELIVERY_QUEUE?: DeliveryQueue | null;
+  APP_ORIGIN?: string;
 }
 
 export interface RecapWorkflowInput {
@@ -119,6 +122,46 @@ function escapeHtml(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
+/**
+ * The owner's failure notification. It goes through the same email seam as every other message, only
+ * when the owner turned the opt-in on, and it never changes the delivery row: a refused notification
+ * is logged and the failure stands as the server observed it.
+ */
+async function notifyRecapFailure(input: {
+  db: D1Database;
+  env: RecapEnv;
+  ownerId: string;
+  delivery: RecapDelivery;
+  meetingTitle: string;
+  cause: string;
+  provider: EmailProvider;
+}): Promise<boolean> {
+  const enabled = await recapFailureEmailEnabled(input.db, input.ownerId);
+  if (!enabled) return false;
+  const owner = await findUserById(input.db, input.ownerId);
+  if (!owner) return false;
+  try {
+    await input.provider.send(
+      recapFailureMessage({
+        to: owner.email,
+        meetingTitle: input.meetingTitle,
+        recipientEmail: input.delivery.recipientEmail,
+        cause: input.cause,
+        origin: input.env.APP_ORIGIN || "http://127.0.0.1:8787",
+        deliveryId: input.delivery.id,
+      }),
+    );
+    log("info", "recap_failure_notified", { deliveryId: input.delivery.id, meetingId: input.delivery.meetingId });
+    return true;
+  } catch (error) {
+    log("error", "recap_failure_notify_failed", {
+      deliveryId: input.delivery.id,
+      reason: error instanceof Error ? error.message.slice(0, 200) : "unknown",
+    });
+    return false;
+  }
+}
+
 /** Send one delivery row through the seam, then record the observed outcome. */
 export async function sendDelivery(input: {
   db: D1Database;
@@ -166,6 +209,15 @@ export async function sendDelivery(input: {
       lastError: message.slice(0, 500),
     });
     log("error", "recap_failed", { deliveryId: delivery.id, meetingId: delivery.meetingId });
+    await notifyRecapFailure({
+      db: input.db,
+      env: input.env,
+      ownerId: input.ownerId,
+      delivery,
+      meetingTitle: meeting?.title ?? "Meeting",
+      cause: message.slice(0, 500),
+      provider,
+    });
     return updated;
   }
 }

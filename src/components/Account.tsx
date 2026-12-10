@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import { cn } from "cn";
-import { AgentResponseSchema, type AgentDto } from "@/schemas/agent";
+import { AgentPrefsResponseSchema, AgentResponseSchema, type AgentDto } from "@/schemas/agent";
 import { SessionListSchema, type SessionDto } from "@/schemas/auth";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { apiFetch, loadSession, signInUrl, type SessionState } from "@/lib/auth-client";
@@ -36,8 +37,12 @@ function Icon({ shape, className }: { shape: React.ReactNode; className?: string
   );
 }
 
-function Panel({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <Card className={cn("gap-0 rounded-[var(--radius-lg)] border border-border bg-surface py-0 shadow-xs ring-0", className)}>{children}</Card>;
+function Panel({ className, children, ...props }: React.ComponentProps<"div">) {
+  return (
+    <Card className={cn("gap-0 rounded-[var(--radius-lg)] border border-border bg-surface py-0 shadow-xs ring-0", className)} {...props}>
+      {children}
+    </Card>
+  );
 }
 
 function PanelHead({ title, children }: { title: string; children?: React.ReactNode }) {
@@ -119,25 +124,34 @@ function ProfileCard({ session }: { session: Extract<SessionState, { status: "si
 
 function AgentPanel({ agent }: { agent: AgentDto | null }) {
   return (
-    <Panel>
+    <Panel data-testid="agent-card">
       <PanelHead title="Your agent" />
       <div className="px-5 pb-5 pt-4 md:px-6">
         {agent ? (
-          <dl className="grid gap-3 text-sm">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-              <dt className="text-text-muted">Address</dt>
-              <dd className="text-right font-mono text-text [overflow-wrap:anywhere]">{agent.address}</dd>
-            </div>
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
-              <dt className="text-text-muted">Status</dt>
-              <dd className="text-right">
-                <span className="inline-flex min-h-6 items-center gap-1 rounded-full bg-success-soft px-2 text-caption font-medium text-success">
-                  <Icon shape={ICONS.check} className="size-3.5" />
-                  {agent.status === "ready" ? "Ready" : agent.status}
-                </span>
-              </dd>
-            </div>
-          </dl>
+          <div className="grid gap-3">
+            <p className="text-sm text-text-muted [overflow-wrap:anywhere]">{agent.displayName}</p>
+            <dl className="grid gap-3 text-sm">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                <dt className="text-text-muted">Address</dt>
+                <dd className="text-right font-mono text-text [overflow-wrap:anywhere]">{agent.address}</dd>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                <dt className="text-text-muted">Status</dt>
+                <dd className="text-right">
+                  <span className="inline-flex min-h-6 items-center gap-1 rounded-full bg-success-soft px-2 text-caption font-medium text-success">
+                    <Icon shape={ICONS.check} className="size-3.5" />
+                    {agent.status === "ready" ? "Ready" : agent.status}
+                  </span>
+                </dd>
+              </div>
+              {agent.defaultWorkspaceName ? (
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3">
+                  <dt className="text-text-muted">Default workspace</dt>
+                  <dd className="text-right font-medium text-text [overflow-wrap:anywhere]">{agent.defaultWorkspaceName}</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
         ) : (
           <p className="text-sm text-text-muted">No agent yet. Set it up to attend your meetings and write minutes.</p>
         )}
@@ -147,6 +161,70 @@ function AgentPanel({ agent }: { agent: AgentDto | null }) {
           {agent ? "Manage your agent" : "Set up your agent"}
           <Icon shape={ICONS.arrow} className="size-5" />
         </a>
+      </div>
+    </Panel>
+  );
+}
+
+/** The recap failure email opt-in. Off for a new account; the write keeps the old state on failure. */
+function RecapFailureSwitch({ agent }: { agent: AgentDto | null }) {
+  const [on, setOn] = React.useState(agent?.recapFailureEmail ?? false);
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState<boolean | null>(null);
+  const labelId = "recap-failure-label";
+  const descId = "recap-failure-desc";
+
+  React.useEffect(() => {
+    setOn(agent?.recapFailureEmail ?? false);
+  }, [agent]);
+
+  async function store(next: boolean): Promise<void> {
+    setBusy(true);
+    setFailed(null);
+    try {
+      const response = await apiFetch("/api/agent/prefs", { method: "PATCH", body: JSON.stringify({ recapFailureEmail: next }) });
+      const { prefs } = AgentPrefsResponseSchema.parse(await response.json());
+      setOn(prefs.recapFailureEmail);
+    } catch {
+      // The switch keeps the stored value and the cause sits under it with a retry.
+      setFailed(next);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Panel data-testid="recap-failure-card">
+      <PanelHead title="Email notifications" />
+      <div className="px-5 pb-5 pt-4 md:px-6">
+        <div className="flex min-h-11 items-center justify-between gap-4">
+          <span id={labelId} className="text-sm font-medium leading-snug text-text">
+            Email me when a recap cannot be sent
+          </span>
+          <Switch
+            checked={on}
+            disabled={busy}
+            aria-labelledby={labelId}
+            aria-describedby={descId}
+            onCheckedChange={(next) => void store(next)}
+          />
+        </div>
+        <p id={descId} className="pt-2 text-caption leading-normal text-text-muted">
+          One email per failed recap, with the cause and a link to retry. Nothing else.
+        </p>
+        {failed !== null && (
+          <div className="flex flex-wrap items-center gap-2 pt-3">
+            {/* The live region carries only the sentence; the retry sits beside it, not inside. */}
+            <span role="alert" className="flex items-start gap-2 text-sm leading-snug text-danger">
+              <Icon shape={ICONS.warn} className="mt-0.5 size-4" />
+              <span>Unable to save the email notification setting. Check your connection and try again.</span>
+            </span>
+            <Button type="button" variant="outline" onClick={() => void store(failed)} className="gap-1 rounded-full">
+              <Icon shape={ICONS.refresh} className="size-4" />
+              Try again
+            </Button>
+          </div>
+        )}
       </div>
     </Panel>
   );
@@ -234,15 +312,16 @@ function AccountReady({ session, agent, sessions, onRetry }: { session: Extract<
         <AgentPanel agent={agent} />
       </div>
 
-      <Panel className="md:flex-row md:items-center md:justify-between md:px-6 md:py-5">
-        <div className="px-5 pt-5 md:px-0 md:pt-0">
-          <h2 className="text-base font-semibold leading-snug text-text">Appearance</h2>
-          <p className="text-sm text-text-muted">Theme</p>
-        </div>
-        <div className="px-5 pb-5 pt-3 md:px-0 md:pb-0 md:pt-0">
-          <ThemeChoice />
-        </div>
-      </Panel>
+      <div className="grid gap-4 md:grid-cols-2">
+        <RecapFailureSwitch agent={agent} />
+        <Panel>
+          <PanelHead title="Appearance" />
+          <div className="grid gap-2 px-5 pb-5 pt-4 md:px-6">
+            <span className="text-sm font-medium text-text">Theme</span>
+            <ThemeChoice />
+          </div>
+        </Panel>
+      </div>
 
       <Panel>
         <div className="flex flex-wrap items-start justify-between gap-2 px-5 pt-5 md:px-6 md:pt-6">

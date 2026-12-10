@@ -16,8 +16,25 @@ export const AgentDtoSchema = z.object({
   revision: z.number(),
   /** Epoch ms; the Agent page shows when the address was created. */
   createdAt: z.number().optional(),
+  /** The owner's recap failure email opt-in; absent or false is the default off state. */
+  recapFailureEmail: z.boolean().optional(),
 });
 export type AgentDto = z.infer<typeof AgentDtoSchema>;
+
+/** The account's notification switches, the shape GET /api/agent and PATCH /api/agent/prefs share. */
+export const AgentPrefsDtoSchema = z.object({
+  recapFailureEmail: z.boolean(),
+});
+export type AgentPrefsDto = z.infer<typeof AgentPrefsDtoSchema>;
+
+export const AgentPrefsResponseSchema = z.object({ prefs: AgentPrefsDtoSchema });
+export type AgentPrefsResponse = z.infer<typeof AgentPrefsResponseSchema>;
+
+/** PATCH /api/agent/prefs: the recap failure email is a switch, so it is always a boolean. */
+export const AgentPrefsPatchSchema = z.object({
+  recapFailureEmail: z.boolean(),
+});
+export type AgentPrefsPatch = z.infer<typeof AgentPrefsPatchSchema>;
 
 export const AgentResponseSchema = z.object({ agent: AgentDtoSchema });
 export type AgentResponse = z.infer<typeof AgentResponseSchema>;
