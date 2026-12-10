@@ -4,6 +4,7 @@
 // style attribute and no native select. axe runs on each state.
 import { mkdirSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
+import { UsageResponseSchema } from "../../src/schemas/usage";
 import { expect, test } from "./fixtures";
 
 mkdirSync("evidence/018", { recursive: true });
@@ -59,6 +60,9 @@ const HOME_DEFAULT = {
   usage: { capturedSeconds: 24720, limitSeconds: 120000 },
 };
 
+// GET /api/usage carries the join gate and the usage page's operational facts, so the fixture has
+// to hold every field of the DTO: a stale fixture leaves usage null and the dialog never reaches
+// its form (the regression ticket 033 repairs). The guard test below pins the shape.
 const USAGE = {
   capturedSeconds: 24720,
   reservedSeconds: 0,
@@ -69,6 +73,11 @@ const USAGE = {
   limitSeconds: 120000,
   resetsAt: RESETS,
   consentVersion: "draft-1",
+  workspaceName: "Product team",
+  workspaceConcurrency: 2,
+  schedulingHorizonDays: 90,
+  admissionWaitMinutes: 10,
+  heldOccurrences: [],
 };
 
 const USAGE_OFF = { ...USAGE, captureEnabled: false };
@@ -92,6 +101,12 @@ const CONSENT_ERROR = "Confirm that you may record this meeting.";
 
 type Page = import("@playwright/test").Page;
 type Locator = import("@playwright/test").Locator;
+
+test("the usage fixtures match the current GET /api/usage DTO", () => {
+  for (const usage of [USAGE, USAGE_OFF, USAGE_EXHAUSTED]) {
+    expect(UsageResponseSchema.safeParse(usage).success).toBe(true);
+  }
+});
 
 async function expectNoSeriousViolations(page: Page): Promise<void> {
   await page.mouse.move(0, 0);
