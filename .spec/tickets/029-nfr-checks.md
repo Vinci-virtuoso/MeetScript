@@ -1,7 +1,7 @@
 ---
 id: 029
 title: NFR checks and the frozen contract for MeetScript
-status: blocked
+status: ready
 deps: [019, 023, 024]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/nfr.test.ts && npx vitest run --project unit tests/unit/contract.test.ts && bash scripts/load-check.mjs && bash scripts/budget-check.mjs"
 budget: 4
