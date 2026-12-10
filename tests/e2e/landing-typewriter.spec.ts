@@ -354,6 +354,8 @@ test.describe("live scene", () => {
     expect(now.col).toBe(1);
 
     // Escape leaves the sheet and puts focus back on Type.
+    await bar.getByRole("button", { name: "Stop the sample and type" }).click();
+    await expect(page.locator(SHEET)).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(bar.getByRole("button", { name: "Stop the sample and type" })).toBeFocused();
   });
