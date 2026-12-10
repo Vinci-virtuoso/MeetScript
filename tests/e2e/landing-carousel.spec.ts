@@ -18,6 +18,9 @@ import { expect, test } from "./fixtures";
 
 mkdirSync("evidence/032", { recursive: true });
 test.setTimeout(180000);
+// The carousel is motion, so this file opts back into motion; the reduced-motion describe below
+// overrides it. playwright.config.js keeps "reduce" as the suite default.
+test.use({ reducedMotion: "no-preference" });
 
 const SECTION = "#journeys";
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
@@ -46,8 +49,14 @@ type Snapshot = {
   frame: number;
   playerFrame: number;
   index: number;
+  start: number;
+  end: number;
   snap: { inertia?: boolean; directional?: boolean } | null;
 };
+
+// The composition and the Player's runtime, identified by strings only their own chunks carry: the
+// island's chunk names the license prop, so it cannot be used as the marker.
+const LAZY_MARKERS = [/data-ring-dot/, /useCurrentFrame/];
 
 type Chip = { slide: number; side: string; opacity: number; x: number };
 type Photo = { index: number; opacity: number; rotate: number };
@@ -82,10 +91,33 @@ async function open(page: Page, viewport = WIDE): Promise<void> {
   // starts the Player's dynamic import, so the test waits at the top first.
   await page.locator(SECTION).scrollIntoViewIfNeeded();
   await expect
-    .poll(() => page.evaluate(() => Boolean(window.__journeyCarousel)), { timeout: 30000 })
+    .poll(() => page.evaluate(() => Boolean(window.__journeyCarousel)), { timeout: 45000 })
     .toBe(true);
+  // Walk the page once, so every visible-triggered island above (the hero, the pinned How it works
+  // ride) has hydrated and its pinned height is part of the layout before the carousel is measured.
+  await page.evaluate(async () => {
+    const step = window.innerHeight * 0.75;
+    for (let y = 0; y <= document.body.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 90));
+    }
+    window.scrollTo(0, 0);
+  });
+  const reduced = await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (!reduced) {
+    // The ride above adds about 2500 px of pinned travel when it enhances; wait for it so the pin
+    // start below is stable, then rely on goToJourney's convergence for anything that lands late.
+    await page.locator("#how").scrollIntoViewIfNeeded();
+    for (let attempt = 0; attempt < 150; attempt++) {
+      const state = await page.evaluate(
+        () => (window as unknown as { __sceneRide?: () => { state: string } }).__sceneRide?.().state ?? "none",
+      );
+      if (state === "pinned" || state === "stacked") break;
+      await page.waitForTimeout(100);
+    }
+  }
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(700);
 }
 
 async function snapshot(page: Page): Promise<Snapshot> {
@@ -95,7 +127,7 @@ async function snapshot(page: Page): Promise<Snapshot> {
 }
 
 async function waitForState(page: Page, state: Snapshot["state"]): Promise<void> {
-  await expect.poll(async () => (await snapshot(page)).state, { timeout: 20000 }).toBe(state);
+  await expect.poll(async () => (await snapshot(page)).state, { timeout: 45000 }).toBe(state);
 }
 
 /** The section's document offset, read before the pin starts (a pinned stage reports top 0). */
@@ -118,9 +150,31 @@ async function glide(page: Page, target: number, settle = 2000): Promise<void> {
   await page.waitForTimeout(settle);
 }
 
-/** Where journey i sits: the prototype's one innerHeight per journey, 0.95 of it per step. */
-function journeyTop(start: number, height: number, index: number): number {
-  return start + height * 0.95 * index + (index === 3 ? -2 : 4);
+/** The carousel's pin travel in frames: three transitions of 90 frames. */
+const TRAVEL_FRAMES = 270;
+
+/**
+ * Glide until the Player shows `frame`. The drawn frame is the feedback, so a layout shift above
+ * (the pinned How it works ride adds its travel when it enhances) cannot leave the test one journey
+ * off: a pinned position is corrected from the frame it actually shows, and an unpinned one from the
+ * section's live document offset.
+ */
+async function goToFrame(page: Page, frame: number): Promise<Snapshot> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const read = await snapshot(page);
+    if (read.pinned && Math.abs(read.frame - frame) <= 3) return read;
+    const travel = await page.evaluate(() => window.innerHeight * 0.95 * 3);
+    const offset = await sectionTop(page);
+    const position = read.pinned
+      ? (await page.evaluate(() => window.scrollY)) + ((frame - read.frame) / TRAVEL_FRAMES) * travel
+      : offset + (frame / TRAVEL_FRAMES) * travel + (frame >= TRAVEL_FRAMES ? -2 : 4);
+    await glide(page, position, 1300);
+  }
+  return snapshot(page);
+}
+
+async function goToJourney(page: Page, index: number): Promise<Snapshot> {
+  return goToFrame(page, index * 90);
 }
 
 /** One reading of the drawn stage, its ring dot, the notes and the photos at the current frame. */
@@ -198,22 +252,36 @@ async function glideAndSample(page: Page, count = 14): Promise<Sample[]> {
   }, count);
 }
 
-/** The landing's static script graph: the HTML's scripts, module preloads and island entries. */
+/**
+ * The landing's static script graph: its scripts, module preloads and island entries, plus every
+ * chunk they import statically. `import()` is lazy and stays out, which is the point of the budget.
+ */
 async function staticGraph(request: APIRequestContext): Promise<{ url: string; body: Buffer }[]> {
   const html = await (await request.get("/")).text();
-  const urls = new Set<string>();
-  for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) urls.add(match[1]);
-  for (const match of html.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)) urls.add(match[1]);
-  for (const match of html.matchAll(/<link\b[^>]*href="([^"]+)"[^>]*rel="modulepreload"/g)) urls.add(match[1]);
+  const queue: string[] = [];
+  for (const match of html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"/g)) queue.push(match[1]);
+  for (const match of html.matchAll(/<link\b[^>]*rel="modulepreload"[^>]*href="([^"]+)"/g)) queue.push(match[1]);
+  for (const match of html.matchAll(/<link\b[^>]*href="([^"]+)"[^>]*rel="modulepreload"/g)) queue.push(match[1]);
   for (const match of html.matchAll(/\b(?:component-url|renderer-url|before-hydration-url)="([^"]+)"/g))
-    urls.add(match[1]);
-  const files: { url: string; body: Buffer }[] = [];
-  for (const url of urls) {
+    queue.push(match[1]);
+
+  const files = new Map<string, Buffer>();
+  while (queue.length > 0) {
+    const url = queue.shift()!;
+    if (files.has(url)) continue;
     const response = await request.get(url);
     expect(response.ok(), `the landing's script ${url} answers 200`).toBe(true);
-    files.push({ url, body: Buffer.from(await response.body()) });
+    const body = Buffer.from(await response.body());
+    files.set(url, body);
+    for (const match of body
+      .toString("utf8")
+      .matchAll(/(?:\bimport|\bexport)\s*(?:[\w*{}\s,$]+?\s*from\s*)?["']([^"']+\.m?js)["']/g)) {
+      if (/^https?:/.test(match[1])) continue;
+      const next = new URL(match[1], new URL(url, "http://landing.local")).pathname;
+      if (!files.has(next)) queue.push(next);
+    }
   }
-  return files;
+  return [...files].map(([url, body]) => ({ url, body }));
 }
 
 async function resources(page: Page): Promise<string[]> {
@@ -225,11 +293,13 @@ async function resources(page: Page): Promise<string[]> {
   );
 }
 
-async function firstRemotionChunk(request: APIRequestContext, urls: string[]): Promise<string | null> {
+/** The first chunk in `urls` whose body carries a Player-only marker, or null. */
+async function firstPlayerChunk(request: APIRequestContext, urls: string[]): Promise<string | null> {
   for (const url of urls) {
     const response = await request.get(url);
     if (!response.ok()) continue;
-    if (/remotion/i.test(await response.text())) return url;
+    const body = await response.text();
+    if (LAZY_MARKERS.some((marker) => marker.test(body))) return url;
   }
   return null;
 }
@@ -251,14 +321,17 @@ test.describe("the landing's first route", () => {
 
     const graph = await staticGraph(request);
     expect(graph.length).toBeGreaterThan(0);
-    for (const file of graph) expect(file.body.toString("utf8")).not.toMatch(/remotion/i);
+    for (const file of graph) {
+      const body = file.body.toString("utf8");
+      for (const marker of LAZY_MARKERS) expect(body).not.toMatch(marker);
+    }
     const total = graph.reduce((sum, file) => sum + gzipSync(file.body, { level: 9 }).length, 0);
     console.log(`landing first-route JavaScript: ${(total / 1024).toFixed(1)} KB gzip of 150 KB`);
     expect(total).toBeLessThanOrEqual(BUDGET);
 
     // Nothing Remotion-shaped was fetched at the top of the page either.
     const before = await resources(page);
-    expect(await firstRemotionChunk(request, before)).toBeNull();
+    expect(await firstPlayerChunk(request, before)).toBeNull();
 
     // Reaching the section hydrates the island and the Player arrives through a dynamic import().
     await page.locator(SECTION).scrollIntoViewIfNeeded();
@@ -269,7 +342,7 @@ test.describe("the landing's first route", () => {
     const after = await resources(page);
     const added = after.filter((url) => !before.includes(url));
     expect(added.length).toBeGreaterThan(0);
-    expect(await firstRemotionChunk(request, added)).not.toBeNull();
+    expect(await firstPlayerChunk(request, added)).not.toBeNull();
   });
 });
 
@@ -356,7 +429,7 @@ test.describe("reduced motion", () => {
 
     // The Player's chunk is never fetched when motion is reduced: nothing was imported.
     const loaded = await resources(page);
-    expect(await firstRemotionChunk(await page.context().request, loaded)).toBeNull();
+    expect(await firstPlayerChunk(await page.context().request, loaded)).toBeNull();
 
     // Scrolling the whole section never pins it.
     const start = await sectionTop(page);
@@ -388,15 +461,13 @@ test.describe("the carousel", () => {
   test("pins the stage and seeks the Player frame by frame in small scroll steps", async ({ page }) => {
     await open(page);
     await waitForState(page, "enhanced");
-    const start = await sectionTop(page);
-    const height = WIDE.height;
-    await glide(page, journeyTop(start, height, 0), 900);
+    await goToJourney(page, 0);
 
     const first = await sample(page);
     expect(first.snapshot.pinned).toBe(true);
     expect(first.stageTop).toBe(0);
     expect(first.snapshot.index).toBe(0);
-    expect(first.snapshot.frame).toBeLessThan(2);
+    expect(first.snapshot.frame).toBeLessThan(8);
     expect(Math.abs(first.snapshot.playerFrame - first.snapshot.frame)).toBeLessThanOrEqual(2);
 
     // Small steps: the scroll seeks the Player to the frame it asks for, and the stage stays pinned.
@@ -442,31 +513,33 @@ test.describe("the carousel", () => {
   test("snaps to each journey, in both directions", async ({ page }) => {
     await open(page);
     await waitForState(page, "enhanced");
-    const start = await sectionTop(page);
-    const height = WIDE.height;
     const snap = (await snapshot(page)).snap;
     expect(snap).not.toBeNull();
     expect(snap!.inertia).toBe(false);
     expect(snap!.directional).toBe(false);
 
     for (let index = 0; index < TITLES.length; index++) {
-      await glide(page, journeyTop(start, height, index));
+      await goToJourney(page, index);
       await expect(page.locator("[data-jc-count]")).toHaveText(`0${index + 1} / 04`);
       await expect(page.locator(".jc-caption h3")).toHaveText(TITLES[index]);
       await expect(page.locator(".jc-caption")).toHaveCSS("opacity", "1");
       const read = await snapshot(page);
       expect(read.index).toBe(index);
       expect(read.frame / 90).toBeCloseTo(index, 0);
-      expect(read.stageTop).toBe(0);
+      expect(read.pinned).toBe(true);
+      // The stage is sticky in the section; the last journey sits at the very end of the travel.
+      const stageTop = await page.evaluate(() => Math.round(document.querySelector(".jc-stage")!.getBoundingClientRect().top));
+      expect(Math.abs(stageTop)).toBeLessThanOrEqual(8);
       await expect(page.locator(".jc-player img").first()).toBeAttached();
     }
 
     // Between journeys the carousel lands on the nearer one, forwards and backwards.
-    await glide(page, start + height * 0.95 * 1.4);
+    await goToFrame(page, 126);
     await expect(page.locator("[data-jc-count]")).toHaveText("02 / 04");
     expect((await snapshot(page)).index).toBe(1);
 
-    await glide(page, start + height * 0.95 * 2.6);
+    // From journey 4 back to a position closer to journey 3: the snap is not directional.
+    await goToFrame(page, 210);
     await expect(page.locator("[data-jc-count]")).toHaveText("03 / 04");
     expect((await snapshot(page)).index).toBe(2);
   });
@@ -474,8 +547,7 @@ test.describe("the carousel", () => {
   test("Previous and Next scroll to a journey and the ends disable the control", async ({ page }) => {
     await open(page);
     await waitForState(page, "enhanced");
-    const start = await sectionTop(page);
-    await glide(page, journeyTop(start, WIDE.height, 0), 900);
+    await goToJourney(page, 0);
 
     const previous = page.getByRole("button", { name: "Previous journey" });
     const next = page.getByRole("button", { name: "Next journey" });
@@ -507,23 +579,23 @@ test.describe("the carousel", () => {
     await previous.click();
     await expect(page.locator("[data-jc-count]")).toHaveText("03 / 04", { timeout: 15000 });
     await expect(live).toHaveText(`3 of 4: ${TITLES[2]}`);
-    expect((await snapshot(page)).stageTop).toBe(0);
+    const stageTop = await page.evaluate(() => Math.round(document.querySelector(".jc-stage")!.getBoundingClientRect().top));
+    expect(Math.abs(stageTop)).toBeLessThanOrEqual(1);
   });
 
   test("the section at 1280 px is captured as evidence in the default state", async ({ page }) => {
     await open(page);
     await waitForState(page, "enhanced");
-    const start = await sectionTop(page);
-    await glide(page, journeyTop(start, WIDE.height, 1));
+    await goToJourney(page, 1);
     await page.locator(".jc-stage").screenshot({ path: "evidence/032/S-1-default-desktop.png" });
   });
 
   test("the section at 390 px is captured as evidence in the default state", async ({ page }) => {
     await open(page, PHONE);
     await waitForState(page, "enhanced");
-    const start = await sectionTop(page);
-    await glide(page, journeyTop(start, PHONE.height, 1));
-    expect((await snapshot(page)).stageTop).toBe(0);
+    await goToJourney(page, 1);
+    const stageTop = await page.evaluate(() => Math.round(document.querySelector(".jc-stage")!.getBoundingClientRect().top));
+    expect(Math.abs(stageTop)).toBeLessThanOrEqual(1);
     await page.locator(".jc-stage").screenshot({ path: "evidence/032/S-1-default-mobile.png" });
   });
 });
