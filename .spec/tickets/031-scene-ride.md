@@ -1,7 +1,7 @@
 ---
 id: 031
 title: How it works scene ride for MeetScript: GSAP ScrollTrigger horizontal ride
-status: ready
+status: doing
 deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-scene-ride.spec.ts"
 budget: 8
