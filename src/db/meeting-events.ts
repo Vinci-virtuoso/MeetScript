@@ -153,3 +153,12 @@ export async function deleteMeetingEvent(db: D1Database, ownerId: string, id: st
   const result = await db.prepare("DELETE FROM meeting_events WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** The event behind a calendar UID in one workspace, owner scoped; the approval reuses it. */
+export async function findMeetingEventByUid(db: D1Database, ownerId: string, workspaceId: string, calendarUid: string): Promise<MeetingEvent | null> {
+  const row = await db
+    .prepare("SELECT * FROM meeting_events WHERE owner_id = ? AND workspace_id = ? AND calendar_uid = ? LIMIT 1")
+    .bind(ownerId, workspaceId, calendarUid)
+    .first<MeetingEventRow>();
+  return row ? toMeetingEvent(row) : null;
+}

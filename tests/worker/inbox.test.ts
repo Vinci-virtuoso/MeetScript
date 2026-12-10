@@ -56,7 +56,7 @@ function ics(options: IcsOptions = {}): string {
   if (options.organizer !== null) {
     lines.push(`ORGANIZER;CN=Priya Raman:mailto:${options.organizer ?? ORGANIZER}`);
   }
-  for (const attendee of options.attendees ?? [AGENT_ADDRESS]) {
+  for (const attendee of options.attendees ?? [AGENT_ADDRESS, "maya.okafor@fennellabs.io"]) {
     if (attendee === AGENT_ADDRESS) lines.push(`ATTENDEE;CN=MeetScript - recording:mailto:${attendee}`);
     else lines.push(`ATTENDEE;CN=Maya Okafor:mailto:${attendee}`);
   }

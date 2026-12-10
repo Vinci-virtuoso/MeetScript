@@ -7,6 +7,7 @@ import { ChatRequestSchema, ChatStreamEventSchema, ConversationResponseSchema, C
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
 import { HomeSchema } from "../schemas/home.js";
+import { InboxApproveSchema, InboxDecisionResponseSchema, InboxRejectSchema, InboxResponseSchema } from "../schemas/inbox.js";
 import { JoinRequestSchema, JoinResponseSchema } from "../schemas/join.js";
 import { MeetingsResponseSchema } from "../schemas/meetings.js";
 import {
@@ -224,6 +225,32 @@ export const ROUTES: RouteDoc[] = [
     tag: "auth",
     auth: "bearer",
     responses: { 200: MeSchema, 401: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/inbox",
+    summary: "The invitations the agent received, with their states",
+    tag: "inbox",
+    auth: "bearer",
+    responses: { 200: InboxResponseSchema, 400: ErrorSchema, 401: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/inbox/{id}/approve",
+    summary: "Approve an invitation into a workspace and schedule its occurrence",
+    tag: "inbox",
+    auth: "bearer",
+    request: InboxApproveSchema,
+    responses: { 200: InboxDecisionResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/inbox/{id}/reject",
+    summary: "Reject an invitation so the agent never joins it",
+    tag: "inbox",
+    auth: "bearer",
+    request: InboxRejectSchema,
+    responses: { 200: InboxDecisionResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
   },
   {
     method: "get",

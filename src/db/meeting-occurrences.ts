@@ -171,3 +171,12 @@ export async function findNextOccurrence(db: D1Database, ownerId: string, from: 
   if (!row) return null;
   return { id: row.id, title: row.title, startsAt: row.starts_at, endsAt: row.ends_at, timeZone: row.timezone, state: row.state };
 }
+
+/** The occurrence an approved event already has, owner scoped; a second approval reuses it. */
+export async function findMeetingOccurrenceByEvent(db: D1Database, ownerId: string, eventId: string): Promise<MeetingOccurrence | null> {
+  const row = await db
+    .prepare("SELECT * FROM meeting_occurrences WHERE owner_id = ? AND event_id = ? ORDER BY starts_at_utc ASC, id ASC LIMIT 1")
+    .bind(ownerId, eventId)
+    .first<MeetingOccurrenceRow>();
+  return row ? toMeetingOccurrence(row) : null;
+}

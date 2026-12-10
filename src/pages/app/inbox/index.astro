@@ -1,0 +1,18 @@
+---
+// S-19 Inbox: the invitations the agent received, with their states. The island reads
+// GET /api/inbox and GET /api/agent, binds an invitation to a workspace and approves or rejects it.
+// The shell is the mockup's app frame.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { InboxIsland } from "../../../components/InboxPage";
+---
+
+<Base
+  title="Inbox"
+  description="Invitations the agent received: approve, bind to a workspace, or reject."
+  noindex
+>
+  <AppShell current="/app/inbox" title="Inbox">
+    <InboxIsland client:load />
+  </AppShell>
+</Base>

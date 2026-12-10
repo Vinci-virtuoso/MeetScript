@@ -426,7 +426,7 @@ for (const viewport of VIEWPORTS) {
       await expect(detail.getByText("Approved by you at")).toBeVisible();
       await expect(detail.getByText(/Your agent joins at 14:00 GMT/)).toBeVisible();
       await expect(detail.getByRole("link", { name: "Open in Scheduled" })).toHaveAttribute("href", "/app/scheduled");
-      await expect(detail.getByRole("button", { name: "Cancel this meeting" })).toBeVisible();
+      await expect(detail.getByRole("link", { name: "Cancel this meeting" })).toHaveAttribute("href", "/app/scheduled");
       await expect(page.getByTestId("inbox-toast").getByRole("link", { name: "View" })).toHaveAttribute("href", "/app/scheduled");
 
       await expectCleanMarkup(page);

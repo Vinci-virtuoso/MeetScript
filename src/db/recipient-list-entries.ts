@@ -105,3 +105,15 @@ export async function deleteRecipientListEntry(db: D1Database, ownerId: string, 
   const result = await db.prepare("DELETE FROM recipient_list_entries WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** A stable, non reversible digest of a recipient address for the entry index. */
+export function hashAddress(address: string): string {
+  let hash = 0xcbf29ce484222325n;
+  const prime = 0x100000001b3n;
+  const mask = 0xffffffffffffffffn;
+  for (const byte of new TextEncoder().encode(address.trim().toLowerCase())) {
+    hash ^= BigInt(byte);
+    hash = (hash * prime) & mask;
+  }
+  return hash.toString(16).padStart(16, "0");
+}
