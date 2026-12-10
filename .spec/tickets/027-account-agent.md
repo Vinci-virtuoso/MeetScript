@@ -1,7 +1,7 @@
 ---
 id: 027
 title: Account agent and recap-failure notifications for MeetScript
-status: doing
+status: blocked
 deps: [016, 010]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent-prefs.test.ts && npx playwright test tests/e2e/account-agent.spec.ts"
 budget: 8
@@ -29,3 +29,6 @@ The account page's product content: the user's agent card and the recap-failure 
 
 ## Evidence
 One screenshot per S-11 state and viewport under `evidence/027/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:13:07+00:00)
