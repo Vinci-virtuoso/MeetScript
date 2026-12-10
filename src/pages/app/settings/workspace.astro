@@ -1,0 +1,18 @@
+---
+// S-21 Workspace settings: the workspace name, the default time zone, the owners and the owner
+// controls, inside the notebook shell. The island reads GET /api/workspaces and writes PATCH
+// /api/workspaces; a member without the owner role gets the read-only state with the reason.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { WorkspaceSettings } from "../../../components/WorkspaceSettings";
+---
+
+<Base
+  title="Workspace settings"
+  description="The workspace name, its default time zone and the owner controls."
+  noindex
+>
+  <AppShell current="/app/settings/workspace" title="Workspace" parentTitle="Settings" parentHref="/app/settings/workspace">
+    <WorkspaceSettings client:load />
+  </AppShell>
+</Base>

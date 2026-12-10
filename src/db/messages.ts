@@ -118,3 +118,16 @@ export async function listConversationMessages(
     .all<MessageRow>();
   return results.map(toMessage);
 }
+
+/** Every chat message of one workspace. */
+export async function deleteMessagesForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM messages WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

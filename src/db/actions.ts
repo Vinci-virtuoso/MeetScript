@@ -248,3 +248,16 @@ export async function listActionItemsForMeeting(
     .all<ActionItemRow>();
   return results.map(toActionItem);
 }
+
+/** Every action item of one workspace. */
+export async function deleteActionItemsForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM action_items WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

@@ -1,0 +1,13 @@
+---
+// S-24 Usage: the operational safety limits with no paid plan, inside the notebook shell. The island
+// reads GET /api/usage for the month, the caps and the scheduled meetings on hold.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { UsageSettings } from "../../../components/UsageSettings";
+---
+
+<Base title="Usage" description="Captured, reserved and remaining minutes, concurrency and duration caps." noindex>
+  <AppShell current="/app/settings/usage" title="Usage" parentTitle="Settings" parentHref="/app/settings/workspace">
+    <UsageSettings client:load />
+  </AppShell>
+</Base>

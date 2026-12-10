@@ -16,6 +16,7 @@ import {
   findRecapDelivery,
   findRecapDeliveryByIntent,
   findUserById,
+  findWorkspace,
   hashAddress,
   listApprovedRecipientEmails,
   listRecapDeliveriesForMeeting,
@@ -60,6 +61,8 @@ export interface RecapDeliveryResult {
   deliveries: RecapDelivery[];
   sent: number;
   failed: number;
+  /** True when a deleted workspace fenced the send before a version or a row was written. */
+  fenced?: boolean;
 }
 
 /** The key one recap version and one address share across every retry. */
@@ -200,6 +203,12 @@ async function enqueue(queue: DeliveryQueue | null | undefined, message: Deliver
  * every row and send it. A second run reuses the recap version, the rows and their keys.
  */
 export async function runRecapDelivery(input: RecapWorkflowInput): Promise<RecapDeliveryResult> {
+  // A deletion tombstones the workspace before any step; a recap never sends for a deleted workspace.
+  const workspace = await findWorkspace(input.db, input.ownerId, input.workspaceId);
+  if (!workspace || workspace.deletedAt !== null) {
+    log("info", "recap_fenced", { meetingId: input.meetingId });
+    return { version: 0, deliveries: [], sent: 0, failed: 0, fenced: true };
+  }
   const version = await ensureRecapVersion(input);
   const approved = await listApprovedRecipientEmails(input.db, input.ownerId, input.meetingId);
   const owner = approved.length === 0 ? await findUserById(input.db, input.ownerId) : null;

@@ -264,6 +264,11 @@ async function ownedMeeting(c: { env: Env; get: (key: "user") => User }, id: str
   const meeting = await findMeeting(c.env.DB, user.id, id);
   if (!meeting) throw new ApiError(404, "not_found", "There is no meeting with this id.");
   requireCan(user, "meeting.read", { ownerId: meeting.ownerId });
+  // A tombstoned workspace fences every meeting read at once, even before its rows are removed.
+  const workspace = await findWorkspace(c.env.DB, user.id, meeting.workspaceId);
+  if (!workspace || workspace.deletedAt !== null) {
+    throw new ApiError(404, "not_found", "There is no meeting with this id.");
+  }
   return meeting;
 }
 

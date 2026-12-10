@@ -1,0 +1,18 @@
+---
+// S-23 Privacy settings: the retention periods, the approved recording disclosure, the export and the
+// typed deletion with its cleanup steps, inside the notebook shell. The island reads
+// GET /api/workspaces/privacy, writes PATCH /api/workspaces/privacy and POSTs /api/workspaces/delete.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { PrivacySettings } from "../../../components/PrivacySettings";
+---
+
+<Base
+  title="Privacy settings"
+  description="Retention, the disclosure version, export and deletion of workspace content."
+  noindex
+>
+  <AppShell current="/app/settings/privacy" title="Privacy" parentTitle="Settings" parentHref="/app/settings/workspace">
+    <PrivacySettings client:load />
+  </AppShell>
+</Base>

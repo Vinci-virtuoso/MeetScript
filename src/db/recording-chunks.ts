@@ -125,3 +125,16 @@ export async function listChunks(db: D1Database, ownerId: string, meetingId: str
     .all<RecordingChunkRow>();
   return results.map(toRecordingChunk);
 }
+
+/** Audio chunk rows of one workspace. Production also deletes the R2 objects; the D1 ledger is what this step proves locally. */
+export async function deleteRecordingChunksForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM recording_chunks WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

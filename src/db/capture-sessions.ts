@@ -130,3 +130,16 @@ export async function findCaptureSessionByMeeting(
     .first<CaptureSessionRow>();
   return row ? toCaptureSession(row) : null;
 }
+
+/** The capture lifecycle rows of one workspace. */
+export async function deleteCaptureSessionsForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM capture_sessions WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

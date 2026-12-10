@@ -142,3 +142,16 @@ export async function findLatestRecapVersion(
     .first<RecapVersionRow>();
   return row ? toRecapVersion(row) : null;
 }
+
+/** The rendered recap artifacts of one workspace. */
+export async function deleteRecapVersionsForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM recap_versions WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

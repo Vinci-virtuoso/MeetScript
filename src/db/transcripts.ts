@@ -132,3 +132,16 @@ export async function findLatestTranscript(db: D1Database, ownerId: string, meet
     .first<TranscriptRow>();
   return row ? toTranscript(row) : null;
 }
+
+/** Every transcript version of one workspace. */
+export async function deleteTranscriptsForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM transcripts WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

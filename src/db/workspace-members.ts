@@ -125,3 +125,69 @@ export async function deleteWorkspaceMember(db: D1Database, ownerId: string, id:
   const result = await db.prepare("DELETE FROM workspace_members WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** The live rows of one workspace, newest first, owner scoped. A revoked row is not a member. */
+export async function listWorkspaceMembersIn(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+  limit = 100,
+): Promise<WorkspaceMember[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM workspace_members WHERE owner_id = ? AND workspace_id = ? AND revoked_at IS NULL ORDER BY created_at ASC, id ASC LIMIT ?")
+    .bind(ownerId, workspaceId, limit)
+    .all<WorkspaceMemberRow>();
+  return results.map(toWorkspaceMember);
+}
+
+/** How many live members one workspace holds, the deletion copy's "for all N members". */
+export async function countWorkspaceMembersIn(db: D1Database, ownerId: string, workspaceId: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT COUNT(*) AS n FROM workspace_members WHERE owner_id = ? AND workspace_id = ? AND revoked_at IS NULL")
+    .bind(ownerId, workspaceId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+/**
+ * The memberships the caller's verified email holds. A membership row belongs to the workspace
+ * owner, not to the member, so this lookup is keyed by the caller's own verified email instead of
+ * an owner id. It is how a member (never an owner) reaches the settings read-only.
+ */
+export async function listMembershipsByEmail(db: D1Database, email: string): Promise<WorkspaceMember[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM workspace_members WHERE email = ? AND revoked_at IS NULL ORDER BY created_at DESC, id DESC LIMIT 20") // @system membership is found by the caller's verified email
+    .bind(email.trim().toLowerCase())
+    .all<WorkspaceMemberRow>();
+  return results.map(toWorkspaceMember);
+}
+
+/** Revocation keeps the row and stamps revoked_at, so history survives and the member read drops it. */
+export async function revokeWorkspaceMember(
+  db: D1Database,
+  ownerId: string,
+  id: string,
+  at: number,
+): Promise<WorkspaceMember | null> {
+  const current = await findWorkspaceMember(db, ownerId, id);
+  if (!current || current.revokedAt !== null) return null;
+  await db
+    .prepare("UPDATE workspace_members SET revoked_at = ?, updated_at = ? WHERE id = ? AND owner_id = ?")
+    .bind(at, at, id, ownerId)
+    .run();
+  return { ...current, revokedAt: at, updatedAt: at };
+}
+
+/** One row of this workspace and address whatever its revocation state, so an invite can revive it. */
+export async function findWorkspaceMemberAnyState(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+  email: string,
+): Promise<WorkspaceMember | null> {
+  const row = await db
+    .prepare("SELECT * FROM workspace_members WHERE owner_id = ? AND workspace_id = ? AND email = ? LIMIT 1")
+    .bind(ownerId, workspaceId, email.trim().toLowerCase())
+    .first<WorkspaceMemberRow>();
+  return row ? toWorkspaceMember(row) : null;
+}

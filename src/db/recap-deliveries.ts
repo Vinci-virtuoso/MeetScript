@@ -169,3 +169,16 @@ export async function listRecapDeliveriesForMeeting(
     .all<RecapDeliveryRow>();
   return results.map(toRecapDelivery);
 }
+
+/** The unsent recaps a deletion drops; a delivered recap stays in the history of its recipient. */
+export async function deleteUnsentRecapDeliveriesForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM recap_deliveries WHERE owner_id = ? AND workspace_id = ? AND status IN ('queued', 'failed')")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

@@ -9,6 +9,7 @@ export interface WorkspaceRow {
   privacy_audio_days: number;
   privacy_content_days: number;
   disclosure_version: string | null;
+  time_zone: string | null;
   deleted_at: number | null;
   created_at: number;
   updated_at: number;
@@ -22,6 +23,8 @@ export interface Workspace {
   privacyAudioDays: number;
   privacyContentDays: number;
   disclosureVersion: string | null;
+  /** The workspace's default IANA time zone, or null until an owner picks one. */
+  timeZone: string | null;
   deletedAt: number | null;
   createdAt: number;
   updatedAt: number;
@@ -34,6 +37,7 @@ export interface NewWorkspace {
   privacyAudioDays: number;
   privacyContentDays: number;
   disclosureVersion?: string | null;
+  timeZone?: string | null;
   deletedAt?: number | null;
 }
 
@@ -46,6 +50,7 @@ export function toWorkspace(row: WorkspaceRow): Workspace {
     privacyAudioDays: row.privacy_audio_days,
     privacyContentDays: row.privacy_content_days,
     disclosureVersion: row.disclosure_version,
+    timeZone: row.time_zone,
     deletedAt: row.deleted_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -80,13 +85,14 @@ export async function createWorkspace(db: D1Database, input: NewWorkspace): Prom
     privacyAudioDays: input.privacyAudioDays,
     privacyContentDays: input.privacyContentDays,
     disclosureVersion: input.disclosureVersion ?? null,
+    timeZone: input.timeZone ?? null,
     deletedAt: input.deletedAt ?? null,
     createdAt: now,
     updatedAt: now,
   };
   await db
-    .prepare("INSERT INTO workspaces (id, owner_id, name, consent_version, privacy_audio_days, privacy_content_days, disclosure_version, deleted_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(workspace.id, workspace.ownerId, workspace.name, workspace.consentVersion, workspace.privacyAudioDays, workspace.privacyContentDays, workspace.disclosureVersion, workspace.deletedAt, now, now)
+    .prepare("INSERT INTO workspaces (id, owner_id, name, consent_version, privacy_audio_days, privacy_content_days, disclosure_version, time_zone, deleted_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(workspace.id, workspace.ownerId, workspace.name, workspace.consentVersion, workspace.privacyAudioDays, workspace.privacyContentDays, workspace.disclosureVersion, workspace.timeZone, workspace.deletedAt, now, now)
     .run();
   return workspace;
 }
@@ -105,15 +111,37 @@ export async function updateWorkspace(
   if (patch.privacyAudioDays !== undefined) next.privacyAudioDays = patch.privacyAudioDays;
   if (patch.privacyContentDays !== undefined) next.privacyContentDays = patch.privacyContentDays;
   if (patch.disclosureVersion !== undefined) next.disclosureVersion = patch.disclosureVersion;
+  if (patch.timeZone !== undefined) next.timeZone = patch.timeZone;
   if (patch.deletedAt !== undefined) next.deletedAt = patch.deletedAt;
   await db
-    .prepare("UPDATE workspaces SET name = ?, consent_version = ?, privacy_audio_days = ?, privacy_content_days = ?, disclosure_version = ?, deleted_at = ?, updated_at = ? WHERE id = ? AND owner_id = ?")
-    .bind(next.name, next.consentVersion, next.privacyAudioDays, next.privacyContentDays, next.disclosureVersion, next.deletedAt, next.updatedAt, id, ownerId)
+    .prepare("UPDATE workspaces SET name = ?, consent_version = ?, privacy_audio_days = ?, privacy_content_days = ?, disclosure_version = ?, time_zone = ?, deleted_at = ?, updated_at = ? WHERE id = ? AND owner_id = ?")
+    .bind(next.name, next.consentVersion, next.privacyAudioDays, next.privacyContentDays, next.disclosureVersion, next.timeZone, next.deletedAt, next.updatedAt, id, ownerId)
     .run();
   return next;
 }
 
 export async function deleteWorkspace(db: D1Database, ownerId: string, id: string): Promise<boolean> {
   const result = await db.prepare("DELETE FROM workspaces WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
+  return (result.meta.changes ?? 0) > 0;
+}
+
+/**
+ * One workspace by id for a caller who belongs to it as a member. The id comes only from a
+ * workspace_members row of the caller's verified email, so this is not an unscoped read: the row is
+ * still returned with its owner id, and every write below is fenced by the owner role first.
+ */
+export async function findWorkspaceByIdSystem(db: D1Database, id: string): Promise<Workspace | null> {
+  const row = await db.prepare("SELECT * FROM workspaces WHERE id = ? LIMIT 1") // @system reached only through a membership row the caller holds
+    .bind(id)
+    .first<WorkspaceRow>();
+  return row ? toWorkspace(row) : null;
+}
+
+/** The tombstone: written before any cleanup step and before any later read or send can resume. */
+export async function tombstoneWorkspace(db: D1Database, ownerId: string, id: string, at: number): Promise<boolean> {
+  const result = await db
+    .prepare("UPDATE workspaces SET deleted_at = ?, updated_at = ? WHERE id = ? AND owner_id = ? AND deleted_at IS NULL")
+    .bind(at, at, id, ownerId)
+    .run();
   return (result.meta.changes ?? 0) > 0;
 }

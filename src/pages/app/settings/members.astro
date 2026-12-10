@@ -1,0 +1,14 @@
+---
+// S-22 Members: verified members, roles, pending invitations, the revoke confirmation and the invite
+// form, inside the notebook shell. The island reads GET /api/workspaces/members and writes
+// POST /api/workspaces/members.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { MembersSettings } from "../../../components/MembersSettings";
+---
+
+<Base title="Members" description="Verified members, their roles, invitations and revocation." noindex>
+  <AppShell current="/app/settings/members" title="Members" parentTitle="Settings" parentHref="/app/settings/workspace">
+    <MembersSettings client:load />
+  </AppShell>
+</Base>

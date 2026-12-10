@@ -24,6 +24,7 @@ import { meRoutes } from "./routes/me.js";
 import { scheduledRoutes } from "./routes/scheduled.js";
 import { systemRoutes } from "./routes/system.js";
 import { usageRoutes } from "./routes/usage.js";
+import { workspacesRoutes } from "./routes/workspaces.js";
 
 export type AppEnv = { Bindings: Env; Variables: RequestVariables };
 
@@ -84,6 +85,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.route("/", meetingsRoutes as unknown as Hono<AppEnv>);
   app.route("/", scheduledRoutes as unknown as Hono<AppEnv>);
   app.route("/", deliveryRoutes as unknown as Hono<AppEnv>);
+  app.route("/", workspacesRoutes as unknown as Hono<AppEnv>);
   app.route("/", usageRoutes as unknown as Hono<AppEnv>);
   app.route("/", meRoutes as unknown as Hono<AppEnv>);
   app.route("/", authWebRoutes as unknown as Hono<AppEnv>);

@@ -132,3 +132,16 @@ export async function findLatestMinutes(db: D1Database, ownerId: string, meeting
     .first<MinutesRow>();
   return row ? toMinutes(row) : null;
 }
+
+/** Every minutes version of one workspace. */
+export async function deleteMinutesForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM minutes WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

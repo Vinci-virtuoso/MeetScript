@@ -215,3 +215,17 @@ export async function findMeetingOccurrenceByEvent(db: D1Database, ownerId: stri
     .first<MeetingOccurrenceRow>();
   return row ? toMeetingOccurrence(row) : null;
 }
+
+/** The scheduled joins a deletion cancels before any of them can start. */
+export async function cancelOccurrencesForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+  at: number,
+): Promise<number> {
+  const result = await db
+    .prepare("UPDATE meeting_occurrences SET state = 'cancelled', cancelled_at = ?, cancelled_by = 'workspace_deleted', updated_at = ? WHERE owner_id = ? AND workspace_id = ? AND cancelled_at IS NULL AND state IN ('scheduled', 'rescheduled')")
+    .bind(at, at, ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

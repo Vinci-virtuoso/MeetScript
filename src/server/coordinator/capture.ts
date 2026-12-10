@@ -23,6 +23,12 @@ export const MAX_CAPTURE_MINUTES = 120;
 /** One capture at a time per agent while the pilot runs on the single Container lane. */
 export const CAPTURE_CONCURRENCY = 1;
 
+/** How many captures one workspace may hold at once; the usage page's second concurrency line. */
+export const WORKSPACE_CONCURRENCY = 2;
+
+/** How long the agent waits for admission before it gives up (PRD FR-A03). */
+export const ADMISSION_WAIT_MINUTES = 10;
+
 const CAPTURE_TRANSITIONS: Readonly<Record<CaptureState, readonly CaptureState[]>> = {
   scheduled: ["joining", "cancelled", "failed"],
   joining: ["waiting", "auth_required", "stopping", "failed"],

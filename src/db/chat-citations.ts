@@ -130,3 +130,16 @@ export async function listCitationsForConversation(
     .all<ChatCitationRow>();
   return results.map(toChatCitation);
 }
+
+/** The chat citations (search index rows) of one workspace. */
+export async function deleteChatCitationsForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM chat_citations WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

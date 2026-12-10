@@ -214,6 +214,9 @@ function meetingWhere(ownerId: string, filters: MeetingFilters): { clause: strin
     clause += " AND (title LIKE ? OR EXISTS (SELECT 1 FROM transcript_segments ts WHERE ts.meeting_id = meetings.id AND ts.owner_id = ? AND ts.text LIKE ?))";
     binds.push(`%${filters.q}%`, ownerId, `%${filters.q}%`);
   }
+  // A tombstoned workspace fences its meetings even while a cleanup step is still running.
+  clause += " AND NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.id = meetings.workspace_id AND w.owner_id = ? AND w.deleted_at IS NOT NULL)";
+  binds.push(ownerId);
   return { clause, binds };
 }
 
@@ -246,4 +249,22 @@ export async function listRecentMeetings(db: D1Database, ownerId: string, limit 
     .bind(ownerId, limit)
     .all<MeetingRow>();
   return results.map(toMeeting);
+}
+
+/** How many meetings one workspace holds, the deletion copy's count. */
+export async function countMeetingsByWorkspace(db: D1Database, ownerId: string, workspaceId: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT COUNT(*) AS n FROM meetings WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+/** The workspace purge removes its meetings last, after every content step. */
+export async function deleteMeetingsForWorkspace(db: D1Database, ownerId: string, workspaceId: string): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM meetings WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
 }

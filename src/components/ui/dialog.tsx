@@ -20,9 +20,11 @@ interface DialogProps {
   testId?: string
   state?: string
   when?: string
+  /** A destructive confirmation is an alertdialog; everything else is a dialog. */
+  role?: "dialog" | "alertdialog"
 }
 
-function Dialog({ open, title, onOpenChange, children, footer, className, testId, state, when }: DialogProps) {
+function Dialog({ open, title, onOpenChange, children, footer, className, testId, state, when, role = "dialog" }: DialogProps) {
   const ref = React.useRef<HTMLDialogElement>(null)
   const titleRef = React.useRef<HTMLHeadingElement>(null)
 
@@ -53,6 +55,7 @@ function Dialog({ open, title, onOpenChange, children, footer, className, testId
       ref={ref}
       aria-labelledby={TITLE_ID}
       aria-modal="true"
+      role={role}
       data-slot="dialog"
       data-testid={testId}
       data-state={state}
@@ -68,7 +71,7 @@ function Dialog({ open, title, onOpenChange, children, footer, className, testId
           id={TITLE_ID}
           ref={titleRef}
           tabIndex={-1}
-          className="font-heading text-h2 font-normal leading-heading text-text"
+          className="font-heading text-h2 font-normal leading-heading text-text focus:outline-none"
         >
           {title}
         </h2>

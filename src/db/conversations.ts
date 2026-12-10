@@ -99,3 +99,16 @@ export async function deleteConversation(db: D1Database, ownerId: string, id: st
   const result = await db.prepare("DELETE FROM conversations WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** Every chat thread of one workspace. */
+export async function deleteConversationsForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM conversations WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}

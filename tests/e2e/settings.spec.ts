@@ -332,7 +332,15 @@ async function mockWorkspaceApi(page: Page, options: MockOptions = {}): Promise<
   let usageGets = 0;
 
   const summary = () =>
-    workspace ? { id: workspace.id, name: workspace.name, role: workspace.role, canWrite: workspace.canWrite } : null;
+    workspace
+      ? {
+          id: workspace.id,
+          name: workspace.name,
+          role: workspace.role,
+          canWrite: workspace.canWrite,
+          meetingCount: workspace.meetingCount,
+        }
+      : null;
 
   await page.route("**/api/workspaces", async (route) => {
     const request = route.request();
@@ -513,7 +521,11 @@ async function goto(page: Page, path: string, testId: string, query = ""): Promi
 }
 
 async function expectNoSeriousViolations(page: Page): Promise<void> {
+  // Scroll to the end so the sticky dock does not cover a control, then back to the top so the
+  // sticky phone header does not sit over the settings nav, and analyse the whole document.
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(80);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(80);
   await page.mouse.move(0, 0);
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
@@ -561,7 +573,7 @@ for (const viewport of VIEWPORTS) {
       await expect(nav.getByRole("link", { name: "Workspace" })).toHaveAttribute("aria-current", "page");
       await expect(nav.getByRole("link", { name: "Members" })).toHaveAttribute("href", "/app/settings/members");
 
-      await expect(page.getByRole("heading", { level: 2, name: "Workspace" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: "Workspace", exact: true })).toBeVisible();
       const name = page.getByLabel("Workspace name");
       await expect(name).toHaveValue("Product team");
       await expect(page.getByText("Default time zone")).toBeVisible();
@@ -667,7 +679,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByRole("heading", { level: 2, name: "Members" })).toBeVisible();
       await expect(page.getByText("5 people. Owners manage members, privacy and limits.")).toBeVisible();
       await expect(page.getByText("Maya Okafor")).toBeVisible();
-      await expect(page.getByText("You")).toBeVisible();
+      await expect(page.getByText("You", { exact: true })).toBeVisible();
       await expect(page.getByText("dmitri.volkov@fennellabs.io")).toBeVisible();
       await expect(page.getByText("anasofia.villanueva-castellanos@fennellabs.io")).toBeVisible();
       await expect(page.getByText("Invitation pending")).toBeVisible();
@@ -679,7 +691,7 @@ for (const viewport of VIEWPORTS) {
 
       await expect(page.getByRole("heading", { level: 2, name: "Invite a member" })).toBeVisible();
       await expect(page.getByLabel("Email")).toHaveAttribute("placeholder", "name@company.com");
-      await expect(page.getByRole("button", { name: "Member" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Role" })).toContainText("Member");
       await expect(page.getByRole("button", { name: "Send invitation" })).toBeVisible();
 
       await expectCleanMarkup(page);
@@ -690,7 +702,7 @@ for (const viewport of VIEWPORTS) {
       await page.getByRole("button", { name: "Send invitation" }).click();
       expect(calls.invites.at(-1)).toEqual({ email: "ana.v@fennellabs.io", role: "member" });
       await expect(page.getByTestId("settings-toast")).toContainText("Invitation sent to ana.v@fennellabs.io.");
-      await expect(page.getByText("ana.v@fennellabs.io")).toBeVisible();
+      await expect(page.getByRole("list", { name: "Members" }).getByText("ana.v@fennellabs.io")).toBeVisible();
     });
 
     test("S-22 empty: only the owner so far, with the invite form", async ({ page }) => {
@@ -724,7 +736,7 @@ for (const viewport of VIEWPORTS) {
       ).toBeVisible();
       await expect(
         page.getByText(
-          "Dmitri loses access to the 48 meetings in Product team at once. Meetings his agent recorded here stay in the workspace, and his agent keeps working for his other workspaces.",
+          "Dmitri loses access to the 48 meetings in Product team at once. Meetings their agent recorded here stay in the workspace, and their agent keeps working for their other workspaces.",
         ),
       ).toBeVisible();
 
@@ -950,7 +962,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByText("Left 1,468 min")).toBeVisible();
 
       await expect(page.getByRole("heading", { level: 2, name: "At the same time" })).toBeVisible();
-      await expect(page.getByText("Your agent")).toBeVisible();
+      await expect(page.getByTestId("usage-island").getByText("Your agent", { exact: true })).toBeVisible();
       await expect(page.getByText("1 meeting")).toBeVisible();
       await expect(page.getByText("Product team", { exact: true }).first()).toBeVisible();
       await expect(page.getByText("2 meetings")).toBeVisible();

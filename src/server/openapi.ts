@@ -21,6 +21,16 @@ import {
 import { ScheduledCancelSchema, ScheduledResponseSchema } from "../schemas/scheduled.js";
 import { DeliveryPatchSchema, DeliveryResponseSchema } from "../schemas/delivery.js";
 import { UsageResponseSchema } from "../schemas/usage.js";
+import {
+  DeletionResponseSchema,
+  MembersResponseSchema,
+  MembersWriteSchema,
+  PrivacyPatchSchema,
+  PrivacyResponseSchema,
+  WorkspaceDeleteSchema,
+  WorkspacePatchSchema,
+  WorkspaceResponseSchema,
+} from "../schemas/workspaces.js";
 
 export const ErrorSchema = z
   .object({ error: z.string().describe("snake_case error code"), message: z.string().describe("one plain sentence") })
@@ -296,6 +306,66 @@ export const ROUTES: RouteDoc[] = [
     auth: "bearer",
     request: ScheduledCancelSchema,
     responses: { 204: "empty", 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/workspaces",
+    summary: "The workspace the caller owns or belongs to, with the caller's role and any deletion",
+    tag: "workspaces",
+    auth: "bearer",
+    responses: { 200: WorkspaceResponseSchema, 401: ErrorSchema },
+  },
+  {
+    method: "patch",
+    path: "/api/workspaces",
+    summary: "Rename the workspace or change its default time zone",
+    tag: "workspaces",
+    auth: "bearer",
+    request: WorkspacePatchSchema,
+    responses: { 200: WorkspaceResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 403: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/workspaces/members",
+    summary: "The workspace's verified members and pending invitations",
+    tag: "workspaces",
+    auth: "bearer",
+    responses: { 200: MembersResponseSchema, 401: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/workspaces/members",
+    summary: "Invite one address or revoke one membership",
+    tag: "workspaces",
+    auth: "bearer",
+    request: MembersWriteSchema,
+    responses: { 200: MembersResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 403: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/workspaces/privacy",
+    summary: "The retention periods, the approved disclosure and the deletion state",
+    tag: "workspaces",
+    auth: "bearer",
+    responses: { 200: PrivacyResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "patch",
+    path: "/api/workspaces/privacy",
+    summary: "Change the retention periods or approve the recording disclosure",
+    tag: "workspaces",
+    auth: "bearer",
+    request: PrivacyPatchSchema,
+    responses: { 200: PrivacyResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 403: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/workspaces/delete",
+    summary: "Tombstone the workspace and run its cleanup steps behind the typed name",
+    tag: "workspaces",
+    auth: "bearer",
+    request: WorkspaceDeleteSchema,
+    responses: { 202: DeletionResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 403: ErrorSchema },
   },
   {
     method: "get",

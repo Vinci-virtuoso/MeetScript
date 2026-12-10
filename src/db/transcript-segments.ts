@@ -164,3 +164,16 @@ export async function searchTranscriptSegments(
     .all<TranscriptSegmentRow>();
   return results.map(toTranscriptSegment);
 }
+
+/** Every transcript segment of one workspace. */
+export async function deleteTranscriptSegmentsForWorkspace(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+): Promise<number> {
+  const result = await db
+    .prepare("DELETE FROM transcript_segments WHERE owner_id = ? AND workspace_id = ?")
+    .bind(ownerId, workspaceId)
+    .run();
+  return result.meta.changes ?? 0;
+}
