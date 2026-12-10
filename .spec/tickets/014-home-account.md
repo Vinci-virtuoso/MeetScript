@@ -1,7 +1,7 @@
 ---
 id: 014
 title: Home and account pages for MeetScript: first run, empty, sessions, sign out everywhere
-status: ready
+status: doing
 deps: [012]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run tests/worker/sessions.test.ts && npx playwright test tests/e2e/home-account.spec.ts"
 budget: 8
