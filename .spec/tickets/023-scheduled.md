@@ -1,7 +1,7 @@
 ---
 id: 023
 title: Scheduled attendance for MeetScript
-status: doing
+status: done
 deps: [016, 018]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/scheduled.test.ts && npx playwright test tests/e2e/scheduled.spec.ts"
 budget: 8
