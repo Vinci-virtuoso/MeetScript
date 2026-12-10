@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Landing motion for MeetScript: poster first, GSAP and Lenis islands, lazy three.js scene, reduced motion
-status: doing
+status: blocked
 deps: [013]
 verify: "npm run verify"
 budget: 8
@@ -36,3 +36,6 @@ One screenshot of the landing per viewport in the default state and one with red
 
 ## Blocked
 TDD: source changed but no test changed (attempt 2, 2026-12-10T03:12:02+00:00)
+
+## Blocked
+design evidence missing: no file matches evidence/015/S-1-*mobile*.png (a mobile screenshot of the built screen S-1, named S-1-<state>-mobile.png) (attempt 2, 2026-12-10T04:56:19+00:00)
