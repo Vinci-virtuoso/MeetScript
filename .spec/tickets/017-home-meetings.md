@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Home overview and meetings library for MeetScript
-status: ready
+status: doing
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts"
 budget: 8
