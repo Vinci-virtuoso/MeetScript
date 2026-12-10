@@ -91,6 +91,9 @@ test.describe('landing enhancements', () => {
     await expect(page.getByText(/Each person gets a separate email/)).toHaveCSS('opacity','1');
   });
   for (const width of [390,1280]) test(`scene stops outside view and reveals settle at ${width}`,async ({page})=>{
+    // The landing now carries the pinned How it works ride (ticket 031), so the page is longer and
+    // the full-page evidence shot needs more than the 30 s default under software WebGL.
+    test.setTimeout(120000);
     await page.setViewportSize({width,height:width===390?844:900}); await page.goto('/');
     const canvas=page.locator('canvas[data-ready="true"]'); await expect(canvas).toBeAttached({timeout:90000});
     const frames=()=>canvas.evaluate(el=>Number((el as HTMLElement).dataset.frames));

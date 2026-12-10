@@ -38,6 +38,14 @@ async function open(page: Page, viewport = WIDE): Promise<void> {
   await page.route("**/auth/web/refresh", (route) => route.fulfill({ status: 204, body: "" }));
   await page.goto("/");
   await expect(page.locator(SECTION)).toBeAttached();
+  // The island loads on visibility (client:visible), so the ride exists only once the section is
+  // near the viewport. Scrolling there first is what a visitor does; the ride then starts at the top.
+  await page.locator(SECTION).scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => page.evaluate(() => Boolean(window.__sceneRide)), { timeout: 30000 })
+    .toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(400);
 }
 
 async function ride(page: Page): Promise<Ride> {
@@ -197,7 +205,7 @@ test.describe("no JavaScript", () => {
     }
     await expect(page.locator(".sx-track")).toHaveJSProperty("tagName", "OL");
     await expect(page.locator(".sx-panel")).toHaveCount(3);
-    await expect(page.getByRole("heading", { level: 3 })).toHaveCount(3);
+    await expect(page.locator(".sx-panel h3")).toHaveCount(3);
   });
 });
 

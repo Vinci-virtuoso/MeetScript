@@ -115,3 +115,6 @@
 - 029: the retention pass reads each workspace's privacy_audio_days and privacy_content_days; the Astro adapter entry exposes only fetch, so the cron expression is in wrangler.jsonc and scheduled() in src/server/cron.ts waits for a custom entry.
 - 029: tests/unit/contract.test.ts calls buildOpenApi directly and freezes the section 3 auth web and product routes, so a new route needs a ROUTES entry with its request and response schemas.
 - 2026-12-10 030: the typewriter suite takes about 8 minutes on software WebGL; read pointer positions against the canvas the scene listens on, not the stage box.
+- 031: in this build's Tailwind output the `min-[1200px]:` utilities are emitted before the `md:` block, so at 1280 px the 768 px step wins; the scene ride sets its own 1200 px values in src/styles/scene-ride.css, and the page-wide fix belongs to 033.
+- 031: the landing island loads on visibility (client:visible), so an e2e test must scroll the section into view and wait for its window diagnostics before it reads the ride's state.
+- 031: the pinned How it works ride adds about 3200 px of scroll at 1280 px, so a full-page landing screenshot (tests/e2e/landing-motion.spec.ts) needs a longer test timeout.

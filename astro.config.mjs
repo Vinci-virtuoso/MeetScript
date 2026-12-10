@@ -34,6 +34,9 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
     // Local verification reads rendered frames. Deployment builds omit the instrumentation.
-    define: { 'import.meta.env.HERO_FRAME_DIAGNOSTICS': JSON.stringify(!process.env.CLOUDFLARE_ENV) },
+    define: {
+      'import.meta.env.HERO_FRAME_DIAGNOSTICS': JSON.stringify(!process.env.CLOUDFLARE_ENV),
+      'import.meta.env.SCENE_RIDE_DIAGNOSTICS': JSON.stringify(!process.env.CLOUDFLARE_ENV),
+    },
   },
 });

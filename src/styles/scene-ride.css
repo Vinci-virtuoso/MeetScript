@@ -1,0 +1,482 @@
+/* How it works: the scene ride. The structure, spacing, glass treatment and the horizontal ride
+   come from the approved mockup's scene CSS, with its container queries rewritten as media
+   queries (768 px and 1200 px, architecture section 8b). Every value is a token; the finished
+   state is the markup's default, so no JavaScript, reduced motion and the board show every scene
+   complete. GSAP only adds the pin, the scrub and the entrance states. */
+
+.sx {
+  position: relative;
+  padding-block: var(--space-20);
+  overflow-x: clip;
+}
+.sx-pin { display: block; }
+.sx-head { display: grid; gap: var(--space-6); }
+.sx-section-head { display: grid; max-width: 720px; gap: var(--space-4); }
+/* The mockup sizes the section title on the page's own breakpoints; the utilities that carry the
+   1200 px step are overridden here so the section matches the artboard at 1280 px. */
+.sx-section-title {
+  font-size: var(--text-title-sm);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+}
+.sx:not(.is-horizontal) .sx-head { margin-block-end: var(--space-10); }
+.sx-rail { display: none; }
+.sx-track {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sx-panel {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+  min-width: 0;
+  padding-inline: var(--space-4);
+}
+.sx-copy {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+  max-width: 34rem;
+}
+.sx-num {
+  font-family: var(--font-display);
+  font-size: var(--text-display-xl);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--color-accent);
+}
+.sx-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-title-sm);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--color-text);
+}
+.sx-visual {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding-block: var(--space-6);
+}
+
+/* Scene 1: the invitation card with the approval stamp. */
+.sx-invite {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  width: min(var(--layout-form), 100%);
+  padding: var(--space-6);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-lg);
+}
+.sx-invite-row { display: block; margin: 0; }
+.sx-invite-title {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-text);
+}
+.sx-guests {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.sx-stamp {
+  position: absolute;
+  inset-inline-end: calc(var(--space-4) * -1);
+  inset-block-end: calc(var(--space-5) * -1);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-focus) solid var(--color-accent);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-raised);
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-lead);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  transform: rotate(-9deg);
+}
+
+/* Scene 2: the Meet call, frosted glass over the blurred meeting photo. The solid ink band is the
+   fallback under reduced transparency and in a browser without backdrop-filter. */
+.sx-call {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(var(--layout-form), 100%);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  isolation: isolate;
+}
+.sx-call-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  box-shadow: var(--shadow-lg);
+}
+.sx-call::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: color-mix(in srgb, var(--color-band) 58%, transparent);
+}
+.sx-meet {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: var(--border-hairline) solid color-mix(in srgb, var(--color-band-text) 22%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--color-band);
+  color: var(--color-band-text);
+  box-shadow: var(--shadow-lg);
+}
+.sx-stopbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-control);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-band-text) 10%, transparent);
+  font-size: var(--text-sm);
+}
+.sx-stopbar .rec {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 var(--space-1) color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+.sx-call-title {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+.sx-call-title b { overflow: hidden; text-overflow: ellipsis; }
+.sx-call-title .sx-time {
+  color: var(--color-band-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+}
+.sx-stop {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-control);
+  margin-inline-start: auto;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-danger-solid);
+  color: var(--color-danger-solid-text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+.sx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.sx-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-1);
+  aspect-ratio: 4 / 3;
+  padding: var(--space-2);
+  border: var(--border-hairline) solid color-mix(in srgb, var(--color-band-text) 14%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-band-text) 8%, transparent);
+  text-align: center;
+  font-size: var(--text-sm);
+}
+.sx-tile .sx-avatar {
+  display: grid;
+  place-items: center;
+  width: var(--size-control);
+  height: var(--size-control);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-selected);
+  color: var(--color-text);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-label);
+}
+.sx-tile.is-agent { background: color-mix(in srgb, var(--color-accent) 18%, transparent); }
+.sx-tile.is-agent .sx-avatar {
+  position: relative;
+  background: var(--color-action);
+  color: var(--color-action-text);
+}
+/* The agent's presence dot: the vermilion ring seen on every avatar that marks the agent. */
+.sx-tile.is-agent .sx-avatar::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -1px;
+  bottom: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-surface);
+}
+.sx-tile-tag {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-band) 50%, transparent);
+  color: var(--color-band-text);
+  font-size: var(--text-caption);
+}
+.sx-tile-state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-band-muted);
+  font-size: var(--text-caption);
+}
+.sx-ring {
+  position: absolute;
+  inset: 0;
+  border: var(--border-focus) solid var(--color-accent);
+  border-radius: inherit;
+  box-shadow: 0 0 var(--space-6) color-mix(in srgb, var(--color-accent) 45%, transparent);
+}
+.sx-dock { display: flex; justify-content: center; gap: var(--space-2); }
+.sx-dock-btn {
+  display: grid;
+  place-items: center;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--color-band-text) 12%, transparent);
+}
+.sx-dock-btn.is-leave {
+  width: var(--size-control-lg);
+  background: var(--color-danger-solid);
+  color: var(--color-danger-solid-text);
+}
+.sx-toast {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-end: calc(var(--space-5) * -1);
+  width: auto;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-action);
+  color: var(--color-action-text);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  translate: -50% 0;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .sx-meet {
+    background: color-mix(in srgb, var(--color-band) 42%, transparent);
+    backdrop-filter: blur(22px) saturate(1.5);
+  }
+  .sx-tile,
+  .sx-stopbar,
+  .sx-dock-btn:not(.is-leave) { backdrop-filter: blur(8px); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sx-meet { background: var(--color-band); backdrop-filter: none; }
+  .sx-tile,
+  .sx-stopbar,
+  .sx-dock-btn { backdrop-filter: none; }
+}
+
+/* Scene 3: transcript, connector paths, cited minutes and the recap emails. */
+.sx-receipts {
+  display: grid;
+  gap: var(--space-4);
+  width: min(640px, 100%);
+}
+.sx-transcript,
+.sx-sheet {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+}
+.sx-transcript { background: var(--color-surface-sunken); }
+.sx-sheet {
+  border: var(--border-hairline) solid var(--color-border);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-md);
+}
+.sx-line,
+.sx-minute,
+.sx-sheet-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+.sx-sheet-label {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+}
+.sx-stub {
+  position: relative;
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border: var(--border-hairline) dashed var(--color-border-control);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sx-link { display: none; }
+.sx-link path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: var(--border-focus);
+  vector-effect: non-scaling-stroke;
+}
+.sx-mails { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sx-mail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .sx-panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--space-12);
+    padding-inline: var(--space-8);
+  }
+  .sx-receipts {
+    grid-template-columns: minmax(0, 1fr) var(--space-16) minmax(0, 1fr);
+    align-items: center;
+  }
+  .sx-link { display: block; width: 100%; height: var(--space-32); }
+  .sx-mails { grid-column: 1 / -1; justify-content: flex-end; }
+}
+@media (min-width: 768px) {
+  .sx-section-title { font-size: var(--text-title); }
+}
+@media (min-width: 1200px) {
+  .sx-head { padding-inline: var(--space-12); }
+  .sx-panel { padding-inline: var(--space-12); }
+  .sx-section-title { font-size: var(--text-display-sm); }
+  .sx.is-horizontal .sx-panel {
+    padding-inline: max(var(--space-12), calc((var(--sx-w, 100vw) - var(--layout-site)) / 2 + var(--space-12)));
+  }
+}
+
+/* The horizontal ride: only while the GSAP enhancement runs on a wide, tall enough viewport. */
+.sx.is-horizontal { padding-block: 0; }
+.sx.is-horizontal .sx-pin {
+  display: flex;
+  flex-direction: column;
+  height: 100svh;
+  padding-block: var(--space-10) var(--space-6);
+  overflow: hidden;
+  background: var(--color-bg);
+}
+.sx.is-horizontal .sx-head {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  margin-block-end: 0;
+}
+.sx.is-horizontal .sx-rail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+.sx-rail-line {
+  position: relative;
+  width: clamp(var(--space-20), 14vw, 200px);
+  height: var(--border-focus);
+  background: var(--color-border);
+}
+.sx-rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+.sx-rail-mark { display: inline-flex; gap: var(--space-1); }
+.sx-rail-mark b {
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  font-weight: var(--weight-medium);
+}
+.sx-rail-mark.is-on { color: var(--color-text); }
+.sx-rail-mark.is-on b { color: var(--color-accent); }
+.sx.is-horizontal .sx-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.sx.is-horizontal .sx-track {
+  display: flex;
+  gap: 0;
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+.sx.is-horizontal .sx-panel {
+  flex: 0 0 var(--sx-w, 100vw);
+  height: 100%;
+  align-content: center;
+  padding-inline: max(var(--space-8), calc((var(--sx-w, 100vw) - var(--layout-site)) / 2 + var(--space-8)));
+}
+.sx.is-horizontal .sx-title { font-size: var(--text-title); }
+@media (max-width: 1199px) {
+  .sx.is-horizontal .sx-panel { padding-inline: var(--space-8); }
+}
+@media (max-width: 767px) {
+  .sx-call { padding: var(--space-3); }
+  .sx-stop { padding-inline: var(--space-3); }
+}
