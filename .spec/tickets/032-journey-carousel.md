@@ -1,7 +1,7 @@
 ---
 id: 032
 title: Journey carousel for MeetScript: Remotion Player, lazy import, CC0 photos
-status: doing
+status: blocked
 deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-carousel.spec.ts"
 budget: 8
@@ -32,3 +32,6 @@ The What your agent handles section of the landing. Port `motion/AgentCarousel.j
 
 ## Evidence
 One screenshot of the carousel section per viewport in the default state and one with reduced motion, under the evidence folder of this ticket, named by the factory rule. The Playwright output in the ticket log is the proof for the lazy import, the seek, the controls and the fallback.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:13:34+00:00)
