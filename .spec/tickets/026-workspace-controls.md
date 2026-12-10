@@ -1,7 +1,7 @@
 ---
 id: 026
 title: Workspace controls for MeetScript: workspace, members, privacy, usage
-status: blocked
+status: ready
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/workspaces.test.ts && npx playwright test tests/e2e/settings.spec.ts"
 budget: 8
