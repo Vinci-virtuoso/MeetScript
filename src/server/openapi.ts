@@ -1,7 +1,7 @@
 // OpenAPI 3.0 JSON generated from the zod schemas each route declares. zod 4 ships its own JSON
 // Schema export, so no extra dependency; the registry below is the one list of API routes.
 import { z } from "zod";
-import { AgentResponseSchema } from "../schemas/agent.js";
+import { AgentPatchSchema, AgentResponseSchema, OnboardingResponseSchema, OnboardingSchema, OrganizersResponseSchema } from "../schemas/agent.js";
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
 
@@ -44,6 +44,32 @@ export const ROUTES: RouteDoc[] = [
     tag: "agent",
     auth: "bearer",
     responses: { 200: AgentResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "patch",
+    path: "/api/agent",
+    summary: "Rename the agent or change one organizer's standing policy",
+    tag: "agent",
+    auth: "bearer",
+    request: AgentPatchSchema,
+    responses: { 200: AgentResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/agent/organizers",
+    summary: "The agent's approved organizers",
+    tag: "agent",
+    auth: "bearer",
+    responses: { 200: OrganizersResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/onboarding",
+    summary: "Create the first workspace, the agent and the consent record",
+    tag: "agent",
+    auth: "bearer",
+    request: OnboardingSchema,
+    responses: { 200: OnboardingResponseSchema, 201: OnboardingResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 409: ErrorSchema },
   },
   {
     method: "get",

@@ -43,23 +43,30 @@ export function AgentChip() {
     );
   }
 
-  const ready = agent.status === "ready";
+  const tone =
+    agent.status === "ready"
+      ? "bg-success-soft text-success"
+      : agent.status === "suspended"
+        ? "bg-danger-soft text-danger"
+        : "bg-warning-soft text-warning";
+  const label =
+    agent.status === "ready"
+      ? "Ready"
+      : agent.status === "suspended"
+        ? "Suspended"
+        : agent.status === "setup_required" || agent.status === "setup-required"
+          ? "Set up"
+          : "Ready";
   return (
     <a href="/app/agent" className="grid gap-2 rounded-[var(--radius-md)] border border-border bg-surface p-3 text-sm text-text no-underline">
       <span className="flex items-center justify-between gap-2">
         <b className="font-semibold">{agent.displayName}</b>
-        <span
-          className={
-            ready
-              ? "inline-flex min-h-6 items-center gap-1 rounded-full bg-success-soft px-2 text-caption font-medium text-success"
-              : "inline-flex min-h-6 items-center gap-1 rounded-full bg-warning-soft px-2 text-caption font-medium text-warning"
-          }
-        >
+        <span className={`inline-flex min-h-6 items-center gap-1 whitespace-nowrap rounded-full px-2 text-caption font-medium ${tone}`}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="size-3.5" aria-hidden="true">
             <circle cx="12" cy="12" r="8.5" />
             <path d="m8.5 12.2 2.4 2.4 4.6-4.8" />
           </svg>
-          {ready ? "Ready" : agent.status}
+          {label}
         </span>
       </span>
       <span className="font-mono text-caption text-text-muted [overflow-wrap:anywhere]">{agent.address}</span>

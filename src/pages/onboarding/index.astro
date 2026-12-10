@@ -1,0 +1,35 @@
+---
+// S-12 Onboarding: the first workspace, the recording disclosure and the agent address. The page
+// reads the consent version from the Worker env and the invitation display hints from the link, so
+// the offer can be drawn without a second API; the token stays opaque.
+import { env } from "cloudflare:workers";
+import App from "../../layouts/App.astro";
+import { Onboarding, type InvitationOffer } from "../../components/Onboarding";
+
+const bindings = env as unknown as Env;
+const params = Astro.url.searchParams;
+const token = params.get("invitation");
+const invitation: InvitationOffer | undefined = token
+  ? {
+      token,
+      workspace: params.get("workspace")?.trim() || "the workspace you were invited to",
+      invitedBy: params.get("invitedBy")?.trim() || "The workspace owner",
+      invitedByEmail: params.get("invitedByEmail")?.trim() || undefined,
+      expires: params.get("expires")?.trim() || "when the link expires",
+      expired: params.get("status") === "expired",
+    }
+  : undefined;
+const consentVersion = bindings.CONSENT_VERSION || "draft-1";
+---
+
+<App
+  title="Onboarding"
+  description="Name your first workspace, approve the recording disclosure and meet your meeting agent."
+  noindex
+>
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 py-8 md:px-8 md:py-16 min-[1200px]:px-12">
+    <div class="max-w-[720px]">
+      <Onboarding client:load consentVersion={consentVersion} invitation={invitation} />
+    </div>
+  </div>
+</App>

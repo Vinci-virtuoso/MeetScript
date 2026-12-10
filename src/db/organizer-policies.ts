@@ -70,6 +70,12 @@ export async function findOrganizerPolicy(db: D1Database, ownerId: string, id: s
   return row ? toOrganizerPolicy(row) : null;
 }
 
+/** One standing policy per organizer per agent; the route upserts through this read. */
+export async function findOrganizerPolicyByEmail(db: D1Database, ownerId: string, agentId: string, email: string): Promise<OrganizerPolicy | null> {
+  const row = await db.prepare("SELECT * FROM organizer_policies WHERE agent_id = ? AND organizer_email = ? AND owner_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1").bind(agentId, email.trim().toLowerCase(), ownerId).first<OrganizerPolicyRow>();
+  return row ? toOrganizerPolicy(row) : null;
+}
+
 export async function createOrganizerPolicy(db: D1Database, input: NewOrganizerPolicy): Promise<OrganizerPolicy> {
   const now = nowMs();
   const organizerPolicy: OrganizerPolicy = {

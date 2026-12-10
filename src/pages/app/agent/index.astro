@@ -1,0 +1,17 @@
+---
+// S-18 Agent: the address, name, status, default workspace and approved organizers, inside the
+// notebook shell. The island reads GET /api/agent and GET /api/agent/organizers through apiFetch.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { AgentPage } from "../../../components/AgentPage";
+---
+
+<Base
+  title="Agent"
+  description="Your agent's address, name and status, its default workspace and the approved organizers."
+  noindex
+>
+  <AppShell current="/app/agent" title="Agent">
+    <AgentPage client:load />
+  </AppShell>
+</Base>
