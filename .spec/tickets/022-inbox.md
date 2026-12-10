@@ -1,7 +1,7 @@
 ---
 id: 022
 title: Inbox and organizer approval for MeetScript
-status: blocked
+status: ready
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/inbox.test.ts && npx playwright test tests/e2e/inbox.spec.ts"
 budget: 8
