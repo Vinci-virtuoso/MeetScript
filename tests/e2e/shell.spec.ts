@@ -165,6 +165,8 @@ test("the theme choice holds on the next page and System removes it", async ({ p
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.goto("/about");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  // The switch only answers after its island hydrates on the new page; a click before that is lost.
+  await expect(page.getByTestId("theme-switch")).toHaveAttribute("data-ready", "true");
   await page.getByRole("button", { name: "System" }).click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", /.+/);
 });
