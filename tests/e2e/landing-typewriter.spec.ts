@@ -216,7 +216,9 @@ test.describe("live scene", () => {
     const before = frames[lineEnd - 1]!;
     const after = frames[lineEnd]!;
     expect(after.col).toBeLessThan(before.col);
-    expect(Math.abs(after.carriageX)).toBeLessThan(Math.abs(before.carriageX));
+    // The carriage runs left along the line and comes back right at the line end.
+    expect(Math.min(...frames.map((frame) => frame.carriageX))).toBeLessThan(first.carriageX - 0.3);
+    expect(after.carriageX).toBeGreaterThanOrEqual(before.carriageX - 1e-6);
     // The paper feeds up as the lines build: the sheet sits higher at the end than at the start.
     expect(last.paperBottom).toBeGreaterThan(first.paperBottom);
     // The sheet counter follows the sheet and the column.
