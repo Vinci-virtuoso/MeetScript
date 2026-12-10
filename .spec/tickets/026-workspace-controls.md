@@ -1,7 +1,7 @@
 ---
 id: 026
 title: Workspace controls for MeetScript: workspace, members, privacy, usage
-status: doing
+status: blocked
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/workspaces.test.ts && npx playwright test tests/e2e/settings.spec.ts"
 budget: 8
@@ -32,3 +32,6 @@ The settings area: workspace name and owner controls, members and roles, privacy
 
 ## Evidence
 One screenshot per screen, state and viewport under `evidence/026/`, named by the factory rule (`S-21` to `S-24`). The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:13:02+00:00)
