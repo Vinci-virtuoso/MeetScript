@@ -28,3 +28,6 @@
 - 012: Tailwind reads `text-[var(--text-title)]` as a color; use the theme size utilities (`text-title`, `text-display`) for token font sizes.
 - 012: the app-shell check wants about, terms, privacy and 404 files even when a later ticket writes their final copy, so ship a real shell and real prose early.
 - 012: `src/site.ts` drives nav, footer, sitemap and og.png; add `publicNav`, `appNav` and `footer` flags to PAGES instead of writing links by hand.
+- 013: the landing hero ships the poster image and the "Sample sheet" chip only; ticket 015 mounts HeroScene over the same frame and owns the ink and control bar, so there are no dead typewriter buttons to remove.
+- 013: the factory forbids em and en dashes, so the mockup's copy renders with plain hyphens ("MeetScript - recording", "14:00-14:45") even though the artboard draws the longer mark.
+- 013: Playwright full-page screenshots do not wait for lazy images below the fold; scroll the page once (the settleImages helper in tests/e2e/marketing.spec.ts) before capturing, or the journey photos come out blank.
