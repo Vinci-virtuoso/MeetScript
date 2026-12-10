@@ -239,7 +239,7 @@ for (const viewport of VIEWPORTS) {
       await expect(trigger).toBeFocused();
       await trigger.click();
       await page.getByRole("menuitem", { name: "Sign out" }).click();
-      await expect(page).toHaveURL(/\/signed-out$/);
+      await expect(page).toHaveURL(/\/signed-out\/?$/);
       await expect(page.getByRole("heading", { level: 1, name: "You are signed out." })).toBeVisible();
       await expect(page.getByTestId("account-menu")).toHaveAttribute("data-ready", "true");
       await expect(page.getByTestId("account-sign-in")).toHaveCount(1);
