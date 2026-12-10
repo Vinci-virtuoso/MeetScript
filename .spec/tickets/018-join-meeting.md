@@ -1,7 +1,7 @@
 ---
 id: 018
 title: Join a meeting from a pasted link for MeetScript
-status: doing
+status: ready
 deps: [016, 017]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/join.test.ts && npx playwright test tests/e2e/join.spec.ts"
 budget: 8
@@ -32,6 +32,6 @@ The Join meeting dialog and the capture lifecycle state machine. The user pastes
 ## Evidence
 One screenshot per S-15 state and viewport under `evidence/018/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
 
-## Blocked
-- Required dependencies 016 and 017 are both blocked. This checkout has no onboarding completion flow, no `GET /api/home` implementation for the populated S-15 backdrop, and no `src/server/routes/meetings.ts` module to extend with POST. Complete those dependencies before building 018 rather than rebuilding them in this ticket.
-- The URL error acceptance criterion requires the exact sentence `Use a Google Meet link such as https://meet.google.com/abc-defg-hij.` The approved S-15 error artboard adds a comma after `link` and a second sentence about Zoom and Teams. The architecture requires the artboard copy verbatim. Decide which copy is binding before building the dialog.
+## Decisions (binding, 2026-12-10, resolves the earlier block)
+- Dependencies 016 and 017 are built first; extend their routes and modules.
+- Copy: the approved S-15 error artboard is binding. Use its error text exactly as drawn (with the comma and the Zoom and Teams sentence); the acceptance criterion's sentence is superseded.

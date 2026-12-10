@@ -29,6 +29,3 @@ The account page's product content: the user's agent card and the recap-failure 
 
 ## Evidence
 One screenshot per S-11 state and viewport under `evidence/027/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:13:07+00:00)

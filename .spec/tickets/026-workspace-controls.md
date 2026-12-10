@@ -32,6 +32,3 @@ The settings area: workspace name and owner controls, members and roles, privacy
 
 ## Evidence
 One screenshot per screen, state and viewport under `evidence/026/`, named by the factory rule (`S-21` to `S-24`). The vitest and Playwright output in the ticket log is the proof for axe.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:13:02+00:00)

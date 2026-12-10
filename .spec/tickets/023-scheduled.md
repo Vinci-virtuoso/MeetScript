@@ -31,6 +31,3 @@ The Scheduled page: upcoming occurrences by day in the user's time zone, cancell
 
 ## Evidence
 One screenshot per S-20 state and viewport under `evidence/023/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:12:46+00:00)

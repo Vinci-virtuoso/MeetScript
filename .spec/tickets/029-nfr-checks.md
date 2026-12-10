@@ -28,6 +28,3 @@ Measurable checks for the eight NFRs and the frozen API contract. `scripts/load-
 
 ## Evidence
 The vitest and script output in the ticket log is the proof. No screens in this ticket.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:13:15+00:00)

@@ -33,6 +33,3 @@ The meeting detail page: the status strip (the lifecycle states from ticket 018)
 
 ## Evidence
 One screenshot per S-14 state and viewport under `evidence/019/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:12:24+00:00)

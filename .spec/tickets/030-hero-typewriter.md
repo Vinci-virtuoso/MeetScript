@@ -36,6 +36,3 @@ The hero lane of the landing that ticket 013 built. Port `tw/typewriter-scene.mj
 
 ## Evidence
 One screenshot of the landing hero per viewport in the default state and one with reduced motion, under the evidence folder of this ticket, named by the factory rule (screen id, state, mobile or desktop). The Playwright output in the ticket log is the proof for LCP, the stop rules, the controls and the fallbacks.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:13:21+00:00)

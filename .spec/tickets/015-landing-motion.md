@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Landing motion for MeetScript: poster first, GSAP and Lenis islands, lazy three.js scene, reduced motion
-status: blocked
+status: ready
 deps: [013]
 verify: "npm run verify"
 budget: 8
@@ -34,8 +34,8 @@ The motion layer of the MeetScript landing that ticket 013 built: the hero poste
 ## Evidence
 One screenshot of the landing per viewport in the default state and one with reduced motion, under the evidence folder of this ticket, named by the factory rule (screen id, state, mobile or desktop). The Playwright output in the ticket log is the proof for LCP, CLS, the pause and axe; the motion check output is the proof for the budget.
 
-## Blocked
-TDD: source changed but no test changed (attempt 2, 2026-12-10T03:12:02+00:00)
-
-## Blocked
-design evidence missing: no file matches evidence/015/S-1-*mobile*.png (a mobile screenshot of the built screen S-1, named S-1-<state>-mobile.png) (attempt 2, 2026-12-10T04:56:19+00:00)
+## Decisions (binding, 2026-12-10, resolves the earlier block)
+- Scope: 015 is the motion foundation only. It installs the libraries, adds `src/lib/motion.ts`, the hero poster as the LCP element, the lazy `client:visible` three.js island, the reduced-motion and no-WebGL fallbacks, `prerender = true` and the 150 KB budget. The storyboard rows for the hero typewriter, the Steps scene ride and the Journey carousel belong to tickets 030, 031 and 032; the "each storyboard row" criterion covers only the rows those tickets do not own (the simple reveals).
+- Lenis: install `lenis@1.3.27` exactly as the platform recipe says, but never start it on any page (architecture section 8b, the approved native-scroll design). The reduced-motion criterion "Lenis is not started" holds on every page. Do not add the Lenis island.
+- Evidence: `evidence/015/S-1-default-mobile.png`, `S-1-default-desktop.png`, `S-1-reduced-mobile.png`, `S-1-reduced-desktop.png` of the landing as it stands after this ticket. Poster-only is correct for 015.
+- TDD: add `tests/e2e/landing-motion.spec.ts` and `tests/unit/motion.test.ts` in the same change as the source.

@@ -29,6 +29,3 @@ The motion skill's FR-MOTION-4, as product work. Three honest loops only: home o
 
 ## Evidence
 The vitest and Playwright output in the ticket log is the proof. No new screens: the loops render inside the screens of tickets 017, 025 and 027.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:13:11+00:00)

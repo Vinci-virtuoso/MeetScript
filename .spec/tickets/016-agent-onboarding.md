@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Agent identity, onboarding and workspace for MeetScript
-status: blocked
+status: ready
 deps: [007, 012]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts"
 budget: 8
@@ -33,32 +33,8 @@ One agent per user, created at onboarding. The user names the first workspace, a
 ## Evidence
 One screenshot per screen, state and viewport under `evidence/016/`, named by the factory rule (`S-12`, `S-18`). The vitest and Playwright output in the ticket log is the proof for axe.
 
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:12:08+00:00)
-
-## Blocked
-verify failed: npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts
-Failure lines:
- ❯  worker  tests/worker/agent.test.ts (1 test | 1 failed) 37ms
-   × creates one agent and workspace, records consent, and returns the same records on retry 36ms
- FAIL   worker  tests/worker/agent.test.ts > creates one agent and workspace, records consent, and returns the same records on retry
-AssertionError: expected 404 to be 201 // Object.is equality
- Test Files  1 failed (1)
-      Tests  1 failed (1)
----
-Last lines:
- ❯ tests/worker/agent.test.ts:25:26
-     23|
-     24|   const created = await onboard("Product team");
-     25|   expect(created.status).toBe(201);
-       |                          ^
-     26|   const first = await created.json<{ agent: { id: string; address: str…
-     27|   expect(first.agent.address).toMatch(/^[^@]+@[^@]+$/);
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed (1)
-   Start at  04:59:20
-   Duration  4.86s (transform 1.37s, setup 275ms, import 3.29s, tests 37ms, environment 0ms) (attempt 2, 2026-12-10T04:59:25+00:00)
+## Decisions (binding, 2026-12-10, resolves the earlier block)
+- S-12 default: the approved artboard shows the form filled in. Build that same card with the workspace name field and the disclosure checkbox empty at first; the artboard's filled values are the valid state. Draw the field error with the existing field-error pattern of the sign-in screen (S-6 error state): the same Input, the error text under it, `aria-invalid`, focus on the field. Keep the input.
+- After a valid submit, show the agent address inside the same S-12 card, below the disclosure: a short heading "Meet your agent", the address in the mono type with a copy button, and the primary button "Open your notebook" to `/app`. Use existing components and tokens only. The `invitation` state is the artboard's membership offer, shown when `?invitation=<token>` is present.
+- Layout: do not edit `src/layouts/App.astro`. Render S-18 inside the existing `src/components/shell/AppShell.astro` (the notebook shell). Render S-12 inside `App` with `noindex`; the public nav and footer are acceptable on onboarding.
+- Implement the routes and screens in this ticket; a failing test alone is not a deliverable.

@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Home overview and meetings library for MeetScript
-status: blocked
+status: ready
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts"
 budget: 8
@@ -33,34 +33,8 @@ The product content of Home (the continue card on the last meeting or the live c
 ## Evidence
 One screenshot per screen, state and viewport under `evidence/017/`, named by the factory rule (`S-10`, `S-13`). The vitest and Playwright output in the ticket log is the proof for axe.
 
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:12:14+00:00)
-
-## Blocked
-verify failed: npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts
-Failure lines:
- ❯  worker  tests/worker/home-meetings.test.ts (2 tests | 2 failed) 19ms
-   × requires sign-in for GET /api/home 16ms
-   × requires sign-in for GET /api/meetings 1ms
- FAIL   worker  tests/worker/home-meetings.test.ts > requires sign-in for GET /api/home
- FAIL   worker  tests/worker/home-meetings.test.ts > requires sign-in for GET /api/meetings
-AssertionError: expected 404 to be 401 // Object.is equality
- Test Files  1 failed (1)
-      Tests  2 failed (2)
----
-Last lines:
- ❯ tests/worker/home-meetings.test.ts:11:27
-      9|   await waitOnExecutionContext(ctx);
-     10|
-     11|   expect(response.status).toBe(401);
-       |                           ^
-     12|   expect(await response.json()).toMatchObject({
-     13|     error: "unauthorized",
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
-
- Test Files  1 failed (1)
-      Tests  2 failed (2)
-   Start at  05:02:31
-   Duration  5.03s (transform 1.54s, setup 361ms, import 3.48s, tests 19ms, environment 0ms) (attempt 2, 2026-12-10T05:02:37+00:00)
+## Decisions (binding, 2026-12-10, resolves the earlier block)
+- Dependency 016 delivers onboarding first. Build after it; do not rebuild onboarding here.
+- S-10 `sample`: add the public `/sample` row to `PAGES` in `src/site.ts` (this one row is in scope for 017: `auth: "public"`, `sitemap: true`, `publicNav: true`, `publicNavLabel: "Sample meeting"`, taking that label from the home row) and point the public "Sample meeting" links at `/sample`. Update the shell and SEO tests that list the PAGES rows.
+- S-13 access filter: a second filter group in the same toolbar with the same chip component as the status filters (All, Private, Workspace), backed by `?access=`.
+- S-13 offline with no data: show the artboard's offline bar above the S-13 `empty` layout, with the copy "You are offline. Meetings will load when you reconnect." With data, follow the offline artboard.
