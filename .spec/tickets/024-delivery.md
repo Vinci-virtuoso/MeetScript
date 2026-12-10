@@ -1,7 +1,7 @@
 ---
 id: 024
 title: Recap delivery and delivery settings for MeetScript
-status: doing
+status: done
 deps: [019, 010]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/delivery.test.ts && npx playwright test tests/e2e/delivery.spec.ts"
 budget: 8
