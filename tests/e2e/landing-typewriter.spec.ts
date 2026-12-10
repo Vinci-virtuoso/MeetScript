@@ -216,8 +216,9 @@ test.describe("live scene", () => {
     const before = frames[lineEnd - 1]!;
     const after = frames[lineEnd]!;
     expect(after.col).toBeLessThan(before.col);
-    expect(after.paperBottom).toBeGreaterThan(before.paperBottom);
     expect(Math.abs(after.carriageX)).toBeLessThan(Math.abs(before.carriageX));
+    // The paper feeds up as the lines build: the sheet sits higher at the end than at the start.
+    expect(last.paperBottom).toBeGreaterThan(first.paperBottom);
     // The sheet counter follows the sheet and the column.
     expect(last.counter).not.toBe(first.counter);
     expect(last.counter).toMatch(/Sheet 001/);
@@ -293,14 +294,26 @@ test.describe("live scene", () => {
     expect(now.col).toBe(4);
     expect(now.inked.at(-1)).toBe("type");
 
-    // A key travels down and back on the machine while typing.
+    // A key travels down on the machine while typing, and comes back up.
     await page.keyboard.press("d");
     await expect
-      .poll(async () => {
-        const now = await state(page);
-        return now.keyBaseY.D! - now.keyY.D!;
-      }, { timeout: 20000 })
-      .toBeGreaterThan(0.01);
+      .poll(
+        async () => {
+          const now = await state(page);
+          return now.keyTravel.key === "D" ? now.keyTravel.depth : 0;
+        },
+        { timeout: 20000 },
+      )
+      .toBeGreaterThan(0.5);
+    await expect
+      .poll(
+        async () => {
+          const now = await state(page);
+          return now.keyBaseY.D! - now.keyY.D!;
+        },
+        { timeout: 20000 },
+      )
+      .toBe(0);
 
     await page.keyboard.press("Backspace");
     now = await state(page);
@@ -353,12 +366,19 @@ test.describe("live scene", () => {
     await expect.poll(async () => (await state(page)).text).toBe("");
     await expect(page.locator('[data-tw="counter"]')).toContainText("Sheet 002");
     await bar.getByRole("button", { name: "Stop the sample and type" }).click();
-    // 21 lines of 30 columns fill one sheet; the next character starts the next sheet.
-    await page.keyboard.type("a".repeat(700), { delay: 0 });
+    await expect(page.locator(SHEET)).toBeFocused();
+    // 21 lines of 30 columns fill one sheet; the next character starts the next sheet. One input
+    // event carries the characters through the same sheet field path a paste or autofill uses.
+    await page.locator(SHEET).evaluate((element, text) => {
+      const field = element as HTMLTextAreaElement;
+      field.value = text;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }, "a".repeat(640));
     const now = await state(page);
     expect(now.sheet).toBe(3);
     expect(now.line).toBe(1);
-    expect(now.text.length).toBeLessThan(40);
+    expect(now.text.length).toBe(10);
+    expect(now.text).toBe("a".repeat(10));
   });
 
   test("a physical part names itself in an ink label with a focus halo on hover and on focus", async ({ page }) => {
