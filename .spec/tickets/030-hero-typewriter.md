@@ -1,7 +1,7 @@
 ---
 id: 030
 title: Hero typewriter island for MeetScript: poster first, lazy three.js, stop rules
-status: ready
+status: doing
 deps: [015]
 verify: "npm run dev:vars && npm run build && npx playwright test tests/e2e/landing-typewriter.spec.ts"
 budget: 8
