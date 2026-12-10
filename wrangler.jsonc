@@ -6,6 +6,8 @@
   "name": "meetscript",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
+  // The cron reconciler and the retention pass (NFR-5) wake every five minutes.
+  "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true, "head_sampling_rate": 1 },
   "vars": {
     "APP_VERSION": "0.2.0",
@@ -38,6 +40,7 @@
       "name": "meetscript-preview",
       // The custom domain: `wrangler deploy` attaches the host; APP_ORIGIN is the same host.
       "routes": [{ "pattern": "meetscript-preview.divineweb.co", "custom_domain": true }],
+      "triggers": { "crons": ["*/5 * * * *"] },
       "observability": { "enabled": true, "head_sampling_rate": 1 },
       "vars": {
         "APP_VERSION": "0.2.0",
@@ -72,6 +75,7 @@
       "name": "meetscript",
       // Never *.workers.dev: Google OAuth refuses it and sign-in cookies bind to one host.
       "routes": [{ "pattern": "meetscript.divineweb.co", "custom_domain": true }],
+      "triggers": { "crons": ["*/5 * * * *"] },
       "observability": { "enabled": true, "head_sampling_rate": 1 },
       "vars": {
         "APP_VERSION": "0.2.0",

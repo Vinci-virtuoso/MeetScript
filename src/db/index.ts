@@ -35,3 +35,4 @@ export * from "./audit-events.js";
 export * from "./deletion-jobs.js";
 export * from "./deletion-job-steps.js";
 export * from "./inbox.js";
+export * from "./retention.js";

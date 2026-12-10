@@ -5,7 +5,7 @@ import { ActionPatchSchema, ActionResponseSchema, ActionsResponseSchema } from "
 import { AgentPatchSchema, AgentPrefsPatchSchema, AgentPrefsResponseSchema, AgentResponseSchema, OnboardingResponseSchema, OnboardingSchema, OrganizersResponseSchema } from "../schemas/agent.js";
 import { ChatRequestSchema, ChatStreamEventSchema, ConversationResponseSchema, ConversationsResponseSchema, CreateConversationSchema } from "../schemas/chat.js";
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
-import { SessionListSchema } from "../schemas/auth.js";
+import { CodeSendSchema, CodeVerifySchema, SessionListSchema, WebTokenSchema } from "../schemas/auth.js";
 import { HomeSchema } from "../schemas/home.js";
 import { InboxApproveSchema, InboxDecisionResponseSchema, InboxRejectSchema, InboxResponseSchema } from "../schemas/inbox.js";
 import { JoinRequestSchema, JoinResponseSchema } from "../schemas/join.js";
@@ -49,6 +49,9 @@ export interface RouteDoc {
 
 const HealthSchema = z.object({ status: z.string(), version: z.string(), checks: z.object({ db: z.string() }).optional() });
 const MeSchema = z.object({ user: PublicUserSchema });
+const CodeSendResponseSchema = z.object({ cooldownSeconds: z.number() });
+const AuthTokenResponseSchema = WebTokenSchema;
+const RefreshTokenResponseSchema = z.object({ accessToken: z.string(), expiresIn: z.number() });
 const OpenApiDocumentSchema = z
   .object({ openapi: z.string(), info: z.object({ title: z.string(), version: z.string() }) })
   .catchall(z.unknown());
@@ -375,6 +378,66 @@ export const ROUTES: RouteDoc[] = [
     auth: "bearer",
     request: WorkspaceDeleteSchema,
     responses: { 202: DeletionResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 403: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/auth/web/code/send",
+    summary: "Send a six-digit sign-in code",
+    tag: "auth",
+    request: CodeSendSchema,
+    responses: { 200: CodeSendResponseSchema, 400: ErrorSchema, 429: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/auth/web/code/verify",
+    summary: "Verify the code, set the refresh cookie and return the access token",
+    tag: "auth",
+    request: CodeVerifySchema,
+    responses: { 200: AuthTokenResponseSchema, 400: ErrorSchema, 429: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/auth/web/refresh",
+    summary: "Rotate the refresh cookie and return a new access token",
+    tag: "auth",
+    auth: "cookie",
+    responses: { 200: RefreshTokenResponseSchema, 204: "empty", 401: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/auth/web/logout",
+    summary: "Revoke this device and clear the refresh cookie",
+    tag: "auth",
+    auth: "cookie",
+    responses: { 204: "empty" },
+  },
+  {
+    method: "get",
+    path: "/auth/web/github/start",
+    summary: "Start GitHub sign-in",
+    tag: "auth",
+    responses: { 302: "empty", 404: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/auth/web/github/done",
+    summary: "Finish GitHub sign-in and set the refresh cookie",
+    tag: "auth",
+    responses: { 302: "empty" },
+  },
+  {
+    method: "get",
+    path: "/auth/web/google/start",
+    summary: "Start Google sign-in with PKCE",
+    tag: "auth",
+    responses: { 302: "empty", 404: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/auth/web/google/done",
+    summary: "Finish Google sign-in and set the refresh cookie",
+    tag: "auth",
+    responses: { 302: "empty" },
   },
   {
     method: "get",
