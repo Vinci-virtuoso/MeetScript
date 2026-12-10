@@ -1,7 +1,7 @@
 ---
 id: 019
 title: Meeting detail for MeetScript: cited minutes, transcript, audio, actions, recap
-status: ready
+status: doing
 deps: [016, 018]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/meeting-detail.test.ts && npx playwright test tests/e2e/meeting-detail.spec.ts"
 budget: 8
