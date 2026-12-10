@@ -1,7 +1,7 @@
 ---
 id: 029
 title: NFR checks and the frozen contract for MeetScript
-status: doing
+status: blocked
 deps: [019, 023, 024]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/nfr.test.ts && npx vitest run --project unit tests/unit/contract.test.ts && bash scripts/load-check.mjs && bash scripts/budget-check.mjs"
 budget: 4
@@ -28,3 +28,6 @@ Measurable checks for the eight NFRs and the frozen API contract. `scripts/load-
 
 ## Evidence
 The vitest and script output in the ticket log is the proof. No screens in this ticket.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:13:15+00:00)
