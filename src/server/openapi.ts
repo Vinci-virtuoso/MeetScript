@@ -5,7 +5,9 @@ import { AgentPatchSchema, AgentResponseSchema, OnboardingResponseSchema, Onboar
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
 import { HomeSchema } from "../schemas/home.js";
+import { JoinRequestSchema, JoinResponseSchema } from "../schemas/join.js";
 import { MeetingDetailResponseSchema, MeetingsResponseSchema } from "../schemas/meetings.js";
+import { UsageResponseSchema } from "../schemas/usage.js";
 
 export const ErrorSchema = z
   .object({ error: z.string().describe("snake_case error code"), message: z.string().describe("one plain sentence") })
@@ -90,12 +92,29 @@ export const ROUTES: RouteDoc[] = [
     responses: { 200: MeetingsResponseSchema, 400: ErrorSchema, 401: ErrorSchema },
   },
   {
+    method: "post",
+    path: "/api/meetings",
+    summary: "Join a pasted Google Meet link now or schedule one occurrence",
+    tag: "meetings",
+    auth: "bearer",
+    request: JoinRequestSchema,
+    responses: { 200: JoinResponseSchema, 201: JoinResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 409: ErrorSchema, 429: ErrorSchema, 503: ErrorSchema },
+  },
+  {
     method: "get",
     path: "/api/meetings/{id}",
     summary: "One meeting with its minutes and status",
     tag: "meetings",
     auth: "bearer",
     responses: { 200: MeetingDetailResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/usage",
+    summary: "The pilot's operational limits and the capture gate",
+    tag: "usage",
+    auth: "bearer",
+    responses: { 200: UsageResponseSchema, 401: ErrorSchema },
   },
   {
     method: "get",

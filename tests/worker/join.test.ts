@@ -29,7 +29,7 @@ const ORIGIN = "http://127.0.0.1:8787";
 const MONTH_LIMIT_SECONDS = 120_000;
 const DAY = 86_400_000;
 
-type TestEnv = Env & { CAPTURE_ENABLED?: string };
+type TestEnv = Omit<Env, "CAPTURE_ENABLED"> & { CAPTURE_ENABLED?: string };
 
 function withCapture(enabled: boolean): TestEnv {
   return { ...(env as unknown as TestEnv), CAPTURE_ENABLED: enabled ? "true" : "false" };
@@ -108,9 +108,19 @@ async function seedAgent(owner: Actor, workspaceId: string): Promise<string> {
   return agent.id;
 }
 
+let linkCounter = 0;
+
+/** A valid 3-4-3 code that no other test in this file uses (the meet-code index is global). */
+function uniqueMeetUrl(): string {
+  linkCounter += 1;
+  const alphabet = "abcdefghijklmnopqrstuvwxyz";
+  const code = `abc-defg-${alphabet[linkCounter % 26]}${alphabet[Math.floor(linkCounter / 26) % 26]}${alphabet[Math.floor(linkCounter / 676) % 26]}`;
+  return `https://meet.google.com/${code}`;
+}
+
 function joinBody(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
-    url: "https://meet.google.com/kfp-zqwr-hte",
+    url: uniqueMeetUrl(),
     title: "Customer interview: Halvorsen Logistics",
     timezone: "Europe/London",
     visibility: "private",
@@ -142,6 +152,7 @@ interface UsageResponse {
   captureEnabled: boolean;
   limitSeconds: number;
   resetsAt: number;
+  consentVersion: string | null;
 }
 
 function nextMonthStart(now: number): number {
@@ -264,21 +275,23 @@ describe("POST /api/meetings", () => {
     const workspaceId = await seedWorkspace(owner);
     const agentId = await seedAgent(owner, workspaceId);
 
-    const response = await postMeeting(joinBody(), { token: owner.token, testEnv: withCapture(true) });
+    const request = joinBody();
+    const response = await postMeeting(request, { token: owner.token, testEnv: withCapture(true) });
     expect(response.status).toBe(201);
     const body = await json<JoinResponse>(response);
     expect(body.duplicate).toBe(false);
     expect(body.meeting.title).toBe("Customer interview: Halvorsen Logistics");
     expect(body.meeting.status).toBe("joining");
     expect(body.meeting.access).toBe("private");
-    expect(body.meeting.durationSeconds).toBe(3600);
+    // A joining meeting has no recorded duration yet; the row must not claim one.
+    expect(body.meeting.durationSeconds).toBeNull();
     expect(await countMeetings(env.DB, owner.userId)).toBe(1);
     expect(await countMeetingOccurrences(env.DB, owner.userId)).toBe(0);
 
     const stored = await findMeeting(env.DB, owner.userId, body.meeting.id);
     expect(stored?.workspaceId).toBe(workspaceId);
     expect(stored?.agentId).toBe(agentId);
-    expect(stored?.meetCode).toBe("kfp-zqwr-hte");
+    expect(stored?.meetCode).toBe(normalizeMeetUrl(String(request.url))?.code);
   });
 
   it("creates one meeting and one occurrence for a scheduled join", async () => {
@@ -313,11 +326,12 @@ describe("POST /api/meetings", () => {
     const owner = await actor();
     await seedWorkspace(owner);
 
-    const first = await postMeeting(joinBody(), { token: owner.token, testEnv: withCapture(true) });
+    const body = joinBody();
+    const first = await postMeeting(body, { token: owner.token, testEnv: withCapture(true) });
     expect(first.status).toBe(201);
     const created = await json<JoinResponse>(first);
 
-    const second = await postMeeting(joinBody({ durationMinutes: 30 }), { token: owner.token, testEnv: withCapture(true) });
+    const second = await postMeeting({ ...body, durationMinutes: 30 }, { token: owner.token, testEnv: withCapture(true) });
     expect(second.status).toBe(200);
     const duplicate = await json<JoinResponse>(second);
     expect(duplicate.duplicate).toBe(true);
@@ -363,16 +377,17 @@ describe("POST /api/meetings", () => {
 
     const first = await actor();
     await seedWorkspace(first);
-    const created = await postMeeting(joinBody(), { token: first.token, testEnv: withCapture(true) });
+    const body = joinBody();
+    const created = await postMeeting(body, { token: first.token, testEnv: withCapture(true) });
     expect(created.status).toBe(201);
 
     const second = await actor();
     await seedWorkspace(second);
-    const conflict = await postMeeting(joinBody(), { token: second.token, testEnv: withCapture(true) });
+    const conflict = await postMeeting(body, { token: second.token, testEnv: withCapture(true) });
     expect(conflict.status).toBe(409);
-    const body = await json<Record<string, unknown>>(conflict);
-    expectEnvelope(body, "meeting_conflict");
-    expect(body.meetingId).toBeUndefined();
+    const conflictBody = await json<Record<string, unknown>>(conflict);
+    expectEnvelope(conflictBody, "meeting_conflict");
+    expect(conflictBody.meetingId).toBeUndefined();
     expect(await countMeetings(env.DB, second.userId)).toBe(0);
   });
 });
@@ -407,6 +422,7 @@ describe("GET /api/usage", () => {
     expect(body.durationCap).toBe(MAX_CAPTURE_MINUTES);
     expect(body.captureEnabled).toBe(true);
     expect(body.resetsAt).toBe(nextMonthStart(Date.now()));
+    expect(body.consentVersion).toBe("draft-1");
 
     const off = await json<UsageResponse>(await call("/api/usage", {}, { token: owner.token, testEnv: withCapture(false) }));
     expect(off.captureEnabled).toBe(false);
@@ -445,22 +461,25 @@ describe("the stored meeting row", () => {
   it("keeps an existing ready meeting's code so a later join is not silently merged", async () => {
     const owner = await actor();
     const workspaceId = await seedWorkspace(owner);
+    const body = joinBody();
+    const link = normalizeMeetUrl(String(body.url));
+    expect(link).not.toBeNull();
     const existing = await createMeeting(env.DB, {
       ownerId: owner.userId,
       workspaceId,
       title: "Earlier meeting",
-      meetUrl: "https://meet.google.com/kfp-zqwr-hte",
-      meetCode: "kfp-zqwr-hte",
+      meetUrl: link!.url,
+      meetCode: link!.code,
       status: "ready",
       access: "private",
       durationMinutes: 30,
     });
 
-    const response = await postMeeting(joinBody(), { token: owner.token, testEnv: withCapture(true) });
+    const response = await postMeeting(body, { token: owner.token, testEnv: withCapture(true) });
     expect(response.status).toBe(409);
-    const body = await json<{ error: string; meetingId?: string }>(response);
-    expectEnvelope(body as unknown as Record<string, unknown>, "meeting_exists");
-    expect(body.meetingId).toBe(existing.id);
+    const existsBody = await json<{ error: string; meetingId?: string }>(response);
+    expectEnvelope(existsBody as unknown as Record<string, unknown>, "meeting_exists");
+    expect(existsBody.meetingId).toBe(existing.id);
     expect(await countMeetings(env.DB, owner.userId)).toBe(1);
   });
 });

@@ -94,6 +94,12 @@ export async function findMeeting(db: D1Database, ownerId: string, id: string): 
   return row ? toMeeting(row) : null;
 }
 
+/** The caller's meeting for an active meet code, the join dialog's duplicate link. */
+export async function findMeetingByMeetCode(db: D1Database, ownerId: string, meetCode: string): Promise<Meeting | null> {
+  const row = await db.prepare("SELECT * FROM meetings WHERE meet_code = ? AND owner_id = ? ORDER BY created_at DESC, id DESC LIMIT 1").bind(meetCode, ownerId).first<MeetingRow>();
+  return row ? toMeeting(row) : null;
+}
+
 export async function createMeeting(db: D1Database, input: NewMeeting): Promise<Meeting> {
   const now = nowMs();
   const meeting: Meeting = {

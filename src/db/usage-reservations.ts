@@ -120,3 +120,12 @@ export async function sumCapturedSeconds(db: D1Database, ownerId: string): Promi
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
+
+/** The reserved seconds this owner still holds, the usage line's second term. */
+export async function sumReservedSeconds(db: D1Database, ownerId: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT COALESCE(SUM(reserved_seconds), 0) AS n FROM usage_reservations WHERE owner_id = ? AND state = 'reserved'")
+    .bind(ownerId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}

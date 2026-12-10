@@ -31,14 +31,32 @@ const AGENT = {
   createdAt: JOINED,
 };
 
-const HOME_EMPTY = {
+const HOME_DEFAULT = {
   firstRun: false,
-  continueCard: null,
-  recentMeetings: [],
-  openActions: [],
-  nextOccurrence: null,
-  pendingInvitations: [],
-  usage: { capturedSeconds: 0, limitSeconds: 120000 },
+  continueCard: {
+    meetingId: "mtg-1",
+    title: "Product design review",
+    status: "ready",
+    occurredAt: NOW - 2 * 86_400_000,
+    durationSeconds: 1920,
+    access: "private",
+    lines: [
+      { kind: "Decision", text: "Keep recording controls at the top of the meeting, including on mobile.", seconds: 204 },
+      { kind: "Action", text: "Share the updated recording controls prototype.", seconds: 221 },
+    ],
+  },
+  recentMeetings: [
+    { id: "m-2", title: "Engineering weekly sync", occurredAt: NOW - 5 * 86_400_000, durationSeconds: 2820, access: "workspace", status: "partial" },
+    { id: "m-3", title: "Customer research debrief", occurredAt: NOW - 6 * 86_400_000, durationSeconds: 3480, access: "workspace", status: "ready" },
+  ],
+  openActions: [
+    { id: "a-1", title: "Test evidence links with five participants", ownerName: "Maya Okafor", dueAt: NOW + 2 * 86_400_000, meetingId: "m-2", seconds: 668 },
+  ],
+  nextOccurrence: { id: "occ-1", title: "Design crit: onboarding flow v3", startsAt: NOW + 3 * 3_600_000, timeZone: "GMT" },
+  pendingInvitations: [
+    { id: "inv-1", fromName: "Priya Raman", summary: "Design crit: onboarding flow v3 - today 14:00", receivedAt: NOW - 3 * 60_000 },
+  ],
+  usage: { capturedSeconds: 24720, limitSeconds: 120000 },
 };
 
 const USAGE = {
@@ -50,6 +68,7 @@ const USAGE = {
   captureEnabled: true,
   limitSeconds: 120000,
   resetsAt: RESETS,
+  consentVersion: "draft-1",
 };
 
 const USAGE_OFF = { ...USAGE, captureEnabled: false };
@@ -111,7 +130,7 @@ async function openJoin(
   post: { status: number; body: unknown } = { status: 201, body: { meeting: MEETING, duplicate: false, occurrenceId: null } },
 ): Promise<Locator> {
   await signedIn(page);
-  await json(page, "**/api/home", HOME_EMPTY);
+  await json(page, "**/api/home", HOME_DEFAULT);
   await json(page, "**/api/usage", usage);
   await json(page, "**/api/meetings", post.body, post.status);
   await page.goto("/app?join=1");
@@ -126,6 +145,17 @@ async function fillJoin(dialog: Locator): Promise<void> {
 }
 
 async function shot(page: Page, state: string, viewport: string): Promise<void> {
+  await page.evaluate(() => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined));
+  // A phone sheet may be taller than 844 px once Scheduled adds its fields. Grow the viewport (the
+  // width the factory checks stays 390) so the evidence shows the whole state, not a clipped form.
+  if ((page.viewportSize()?.width ?? 0) < 600) {
+    const needed = await page
+      .getByTestId("join-dialog")
+      .evaluate((element) => (element instanceof HTMLElement ? element.scrollHeight + 160 : 0));
+    if (needed > (page.viewportSize()?.height ?? 0)) {
+      await page.setViewportSize({ width: 390, height: Math.min(needed, 1400) });
+    }
+  }
   await page.waitForTimeout(80);
   await page.screenshot({ path: `evidence/018/S-15-${state}-${viewport}.png` });
 }
@@ -203,7 +233,7 @@ for (const viewport of VIEWPORTS) {
 
     test("S-15 quota: the used limit and the reset date block the join", async ({ page }) => {
       const dialog = await openJoin(page, USAGE_EXHAUSTED);
-      await fillJoin(dialog);
+      await dialog.getByLabel("Google Meet link").fill(URL_VALUE);
 
       await expect(dialog).toHaveAttribute("data-state", "quota");
       await expect(dialog.getByText("This month's 2,000 operational minutes are used.")).toBeVisible();
@@ -255,7 +285,7 @@ for (const viewport of VIEWPORTS) {
         release = resolve;
       });
       await signedIn(page);
-      await json(page, "**/api/home", HOME_EMPTY);
+      await json(page, "**/api/home", HOME_DEFAULT);
       await json(page, "**/api/usage", USAGE);
       await json(page, "**/api/meetings", { meeting: MEETING, duplicate: false }, 201, gate);
       await page.goto("/app?join=1");
@@ -295,10 +325,11 @@ for (const viewport of VIEWPORTS) {
 
     test("S-15 keyboard: focus moves to the title, Escape closes and returns focus to the trigger", async ({ page }) => {
       await signedIn(page);
-      await json(page, "**/api/home", HOME_EMPTY);
+      await json(page, "**/api/home", HOME_DEFAULT);
       await json(page, "**/api/usage", USAGE);
       await json(page, "**/api/meetings", { meeting: MEETING, duplicate: false }, 201);
       await page.goto("/app");
+      await expect(page.getByTestId("home-island")).toHaveAttribute("data-ready", "true");
 
       const trigger = page.locator("[data-join-open]:visible").first();
       await trigger.click();
