@@ -119,3 +119,4 @@
 - 031: the landing island loads on visibility (client:visible), so an e2e test must scroll the section into view and wait for its window diagnostics before it reads the ride's state.
 - 031: the pinned How it works ride adds about 3200 px of scroll at 1280 px, so a full-page landing screenshot (tests/e2e/landing-motion.spec.ts) needs a longer test timeout.
 - 2026-12-10 032 blocked: no changes since the checkpoint
+- 2026-12-10 033: load the session inside the try of an island load, or a connection lost while it loads leaves the island on loading for good. Actions, Agent, Delivery, Home, Inbox, Members and Onboarding still await loadSession before their try: check them in the audit.
