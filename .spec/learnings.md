@@ -73,3 +73,6 @@
 - 2026-12-10 025 blocked: no changes since the checkpoint
 - 015: HeroScene uploads a separately decoded currentSrc image. Passing the responsive poster element directly to three.js can allocate a texture at the wrong resolution and leave a blank canvas.
 - 015: The prerendered landing sends frame-ancestors in public/_headers, not the Astro meta policy. Keep its script and style hashes in place.
+- 016: `/onboarding?invitation=<token>` keeps the token opaque and takes optional `workspace`, `invitedBy`, `invitedByEmail`, `expires` and `status=expired` display hints from the link; ticket 022 and 026 should replace those hints with the real invitation read.
+- 016: the agent DTO now carries `defaultWorkspaceName` and `createdAt` so S-18 needs only GET /api/agent and GET /api/agent/organizers; organizer policies store `scope` as `auto` or `ask` and PATCH /api/agent upserts one row per agent and email.
+- 016: the app-shell check refuses helper text under a field, so the Agent Settings explanations belong in the card description, not under the display name input.
