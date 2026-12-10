@@ -1,7 +1,7 @@
 ---
 id: 016
 title: Agent identity, onboarding and workspace for MeetScript
-status: ready
+status: doing
 deps: [007, 012]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/agent.test.ts && npx playwright test tests/e2e/agent-onboarding.spec.ts"
 budget: 8
