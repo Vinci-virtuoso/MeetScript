@@ -337,6 +337,12 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
       await expect(page.getByTestId("delivery-island").getByText("Product team")).toBeVisible();
 
+      if (viewport.name === "desktop") {
+        const crumb = page.getByRole("navigation", { name: "Breadcrumb" });
+        await expect(crumb.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/app/settings/workspace");
+        await expect(crumb.getByText("Delivery")).toBeVisible();
+      }
+
       const nav = page.getByRole("navigation", { name: "Settings" });
       await expect(nav.getByRole("link", { name: "Delivery" })).toHaveAttribute("aria-current", "page");
       await expect(nav.getByRole("link", { name: "Workspace" })).toHaveAttribute("href", "/app/settings/workspace");
@@ -352,11 +358,6 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByText("4 recipients approved · version 5")).toBeVisible();
       const review = page.getByRole("button", { name: "Review Priya Raman's list" });
       await expect(review).toHaveAttribute("aria-expanded", "false");
-      await review.click();
-      await expect(review).toHaveAttribute("aria-expanded", "true");
-      const reviewed = page.getByRole("region", { name: "Priya Raman's approved recipients" });
-      await expect(reviewed.getByText("tomas@halvorsen-logistics.no")).toBeVisible();
-      await expect(reviewed.getByText("6 approved recipients")).toBeVisible();
 
       await expect(page.getByRole("heading", { level: 2, name: "Sender and links" })).toBeVisible();
       await expect(page.getByText("Sent from")).toBeVisible();
@@ -367,9 +368,6 @@ for (const viewport of VIEWPORTS) {
 
       const guestSwitch = page.getByRole("switch", { name: "Recipients can open the meeting after an email code" });
       await expect(guestSwitch).toHaveAttribute("aria-checked", "true");
-      await guestSwitch.click();
-      expect(calls.patches.at(-1)).toEqual({ guestLinkAccess: false });
-      await expect(guestSwitch).toHaveAttribute("aria-checked", "false");
       await expect(page.getByText("2 suppressed addresses never receive recaps.")).toBeVisible();
 
       await expect(page.getByRole("heading", { level: 2, name: "Delivery history" })).toBeVisible();
@@ -384,6 +382,17 @@ for (const viewport of VIEWPORTS) {
       await expectCleanMarkup(page);
       await expectNoSeriousViolations(page);
       await shot(page, "default", viewport.name);
+
+      await review.click();
+      await expect(review).toHaveAttribute("aria-expanded", "true");
+      const reviewed = page.getByRole("region", { name: "Priya Raman's approved recipients" });
+      await expect(reviewed.getByText("tomas@halvorsen-logistics.no")).toBeVisible();
+      await expect(reviewed.getByText("6 approved recipients")).toBeVisible();
+      await review.click();
+
+      await guestSwitch.click();
+      expect(calls.patches.at(-1)).toEqual({ guestLinkAccess: false });
+      await expect(guestSwitch).toHaveAttribute("aria-checked", "false");
 
       // The Failed filter narrows the table and is addressable in the URL.
       await page.getByRole("button", { name: "Failed" }).click();

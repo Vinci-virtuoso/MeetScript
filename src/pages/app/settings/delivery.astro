@@ -1,0 +1,18 @@
+---
+// S-25 Delivery: the approved recipient policy, the sender setup, the guest link switch, the
+// suppressions and the delivery history, inside the notebook shell. The island reads GET
+// /api/delivery, writes PATCH /api/delivery and retries a failed send through the meeting recap route.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { DeliverySettings } from "../../../components/DeliverySettings";
+---
+
+<Base
+  title="Delivery"
+  description="The approved recipient policy, the sender setup, guest link access, suppressions and the delivery history."
+  noindex
+>
+  <AppShell current="/app/settings/delivery" title="Delivery" parentTitle="Settings" parentHref="/app/settings/workspace">
+    <DeliverySettings client:load />
+  </AppShell>
+</Base>

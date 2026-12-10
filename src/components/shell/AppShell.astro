@@ -14,9 +14,12 @@ interface Props {
   title: string;
   /** The public sample: the primary action is Sign up instead of Join, because nobody is signed in. */
   sample?: boolean;
+  /** The parent crumb's label and path, for a settings page inside Settings. */
+  parentTitle?: string;
+  parentHref?: string;
   children?: unknown;
 }
-const { current, title, sample = false } = Astro.props;
+const { current, title, sample = false, parentTitle, parentHref } = Astro.props;
 const primaryHref = sample ? "/sign-in?intent=signup" : "/app?join=1";
 const primaryLabel = sample ? "Sign up" : "Join";
 const joinIsLocal = !sample && current === "/app";
@@ -57,7 +60,11 @@ const AGENT_NAV: NavItem[] = [
 const DOCK = NAV.slice(0, 5);
 
 const isCurrent = (path: string): boolean =>
-  path === "/app" ? current === "/app" : current === path || current.startsWith(`${path}/`);
+  path === "/app"
+    ? current === "/app"
+    : current === path ||
+      current.startsWith(`${path}/`) ||
+      (path === "/app/settings/workspace" && current.startsWith("/app/settings/"));
 
 const itemClass =
   "relative flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-md)] px-1 py-1 text-center text-caption font-medium text-text-muted no-underline transition-colors hover:text-text min-[1200px]:min-h-11 min-[1200px]:flex-row min-[1200px]:justify-start min-[1200px]:gap-3 min-[1200px]:px-3 min-[1200px]:text-left min-[1200px]:text-sm";
@@ -133,6 +140,18 @@ const next = Astro.url.pathname + Astro.url.search;
     <div class="flex min-w-0 flex-col md:min-h-[calc(100vh-var(--space-6))] md:overflow-clip md:rounded-[var(--radius-xl)] md:border md:border-border md:bg-surface-sunken md:shadow-[var(--shadow-sheet)]">
       <div class="sticky top-0 z-10 hidden min-h-16 items-center gap-3 border-b border-border bg-surface-sunken px-6 md:flex">
         <nav aria-label="Breadcrumb" class="mr-auto flex min-w-0 items-center gap-2 text-sm text-text-muted">
+          {
+            parentTitle && parentHref && (
+              <>
+                <a href={parentHref} class="inline-flex min-h-11 items-center text-text-muted underline decoration-border-control underline-offset-4 hover:text-text">
+                  {parentTitle}
+                </a>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-4 shrink-0" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </>
+            )
+          }
           <b aria-current="page" data-page-title class="overflow-hidden text-ellipsis whitespace-nowrap font-medium text-text">{title}</b>
         </nav>
         <a href={primaryHref} data-join-open={joinIsLocal ? "" : undefined} class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-control px-4 text-sm font-semibold text-text no-underline">
