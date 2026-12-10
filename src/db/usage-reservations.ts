@@ -129,3 +129,22 @@ export async function sumReservedSeconds(db: D1Database, ownerId: string): Promi
     .first<{ n: number }>();
   return row?.n ?? 0;
 }
+
+/**
+ * Release the unused reservations a dispatch key still holds, so a cancelled occurrence gives its
+ * operational minutes back. `prefix` is the occurrence id: the scheduler keys one reservation per
+ * dispatch and a rescheduled occurrence gets a new key under the same prefix.
+ */
+export async function releaseUsageReservations(
+  db: D1Database,
+  ownerId: string,
+  dispatchKey: string,
+  prefix: string,
+  now: number = nowMs(),
+): Promise<number> {
+  const result = await db
+    .prepare("UPDATE usage_reservations SET state = 'released', updated_at = ? WHERE owner_id = ? AND state = 'reserved' AND (dispatch_key = ? OR dispatch_key LIKE ?)")
+    .bind(now, ownerId, dispatchKey, `${prefix}:%`)
+    .run();
+  return result.meta.changes ?? 0;
+}

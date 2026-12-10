@@ -12,6 +12,14 @@ export interface MeetingOccurrenceRow {
   ends_at_utc: number;
   state: string;
   revision: number;
+  event_revision: number;
+  consent_version: string | null;
+  meet_url: string | null;
+  dispatch_key: string | null;
+  dispatched_at: number | null;
+  cancelled_at: number | null;
+  cancelled_by: string | null;
+  blocked_reason: string | null;
   created_at: number;
   updated_at: number;
 }
@@ -27,6 +35,14 @@ export interface MeetingOccurrence {
   endsAtUtc: number;
   state: string;
   revision: number;
+  eventRevision: number;
+  consentVersion: string | null;
+  meetUrl: string | null;
+  dispatchKey: string | null;
+  dispatchedAt: number | null;
+  cancelledAt: number | null;
+  cancelledBy: string | null;
+  blockedReason: string | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -41,6 +57,9 @@ export interface NewMeetingOccurrence {
   endsAtUtc: number;
   state: string;
   revision: number;
+  eventRevision?: number;
+  consentVersion?: string | null;
+  meetUrl?: string | null;
 }
 
 export function toMeetingOccurrence(row: MeetingOccurrenceRow): MeetingOccurrence {
@@ -55,6 +74,14 @@ export function toMeetingOccurrence(row: MeetingOccurrenceRow): MeetingOccurrenc
     endsAtUtc: row.ends_at_utc,
     state: row.state,
     revision: row.revision,
+    eventRevision: row.event_revision,
+    consentVersion: row.consent_version,
+    meetUrl: row.meet_url,
+    dispatchKey: row.dispatch_key,
+    dispatchedAt: row.dispatched_at,
+    cancelledAt: row.cancelled_at,
+    cancelledBy: row.cancelled_by,
+    blockedReason: row.blocked_reason,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -91,12 +118,20 @@ export async function createMeetingOccurrence(db: D1Database, input: NewMeetingO
     endsAtUtc: input.endsAtUtc,
     state: input.state,
     revision: input.revision,
+    eventRevision: input.eventRevision ?? input.revision,
+    consentVersion: input.consentVersion ?? null,
+    meetUrl: input.meetUrl ?? null,
+    dispatchKey: null,
+    dispatchedAt: null,
+    cancelledAt: null,
+    cancelledBy: null,
+    blockedReason: null,
     createdAt: now,
     updatedAt: now,
   };
   await db
-    .prepare("INSERT INTO meeting_occurrences (id, owner_id, workspace_id, event_id, agent_id, recurrence_key, starts_at_utc, ends_at_utc, state, revision, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(meetingOccurrence.id, meetingOccurrence.ownerId, meetingOccurrence.workspaceId, meetingOccurrence.eventId, meetingOccurrence.agentId, meetingOccurrence.recurrenceKey, meetingOccurrence.startsAtUtc, meetingOccurrence.endsAtUtc, meetingOccurrence.state, meetingOccurrence.revision, now, now)
+    .prepare("INSERT INTO meeting_occurrences (id, owner_id, workspace_id, event_id, agent_id, recurrence_key, starts_at_utc, ends_at_utc, state, revision, event_revision, consent_version, meet_url, dispatch_key, dispatched_at, cancelled_at, cancelled_by, blocked_reason, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(meetingOccurrence.id, meetingOccurrence.ownerId, meetingOccurrence.workspaceId, meetingOccurrence.eventId, meetingOccurrence.agentId, meetingOccurrence.recurrenceKey, meetingOccurrence.startsAtUtc, meetingOccurrence.endsAtUtc, meetingOccurrence.state, meetingOccurrence.revision, meetingOccurrence.eventRevision, meetingOccurrence.consentVersion, meetingOccurrence.meetUrl, meetingOccurrence.dispatchKey, meetingOccurrence.dispatchedAt, meetingOccurrence.cancelledAt, meetingOccurrence.cancelledBy, meetingOccurrence.blockedReason, now, now)
     .run();
   return meetingOccurrence;
 }

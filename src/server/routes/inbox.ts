@@ -243,6 +243,9 @@ inboxRoutes.post("/api/inbox/:id/approve", requireUser(), async (c) => {
     endsAtUtc,
     state: "scheduled",
     revision: 1,
+    eventRevision: event.revision,
+    consentVersion,
+    meetUrl: invitation.meetUrl,
   });
 
   const next = await decideInvitation(db, user.id, invitation.id, "accepted", {

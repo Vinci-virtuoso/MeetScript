@@ -19,6 +19,7 @@ import { homeRoutes } from "./routes/home.js";
 import { inboxRoutes } from "./routes/inbox.js";
 import { meetingsRoutes } from "./routes/meetings.js";
 import { meRoutes } from "./routes/me.js";
+import { scheduledRoutes } from "./routes/scheduled.js";
 import { systemRoutes } from "./routes/system.js";
 import { usageRoutes } from "./routes/usage.js";
 
@@ -78,6 +79,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.route("/", homeRoutes as unknown as Hono<AppEnv>);
   app.route("/", inboxRoutes as unknown as Hono<AppEnv>);
   app.route("/", meetingsRoutes as unknown as Hono<AppEnv>);
+  app.route("/", scheduledRoutes as unknown as Hono<AppEnv>);
   app.route("/", usageRoutes as unknown as Hono<AppEnv>);
   app.route("/", meRoutes as unknown as Hono<AppEnv>);
   app.route("/", authWebRoutes as unknown as Hono<AppEnv>);

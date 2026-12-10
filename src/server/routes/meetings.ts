@@ -221,6 +221,9 @@ meetingsRoutes.post("/api/meetings", requireUser(), async (c) => {
         endsAtUtc: endsAt,
         state: "scheduled",
         revision: 1,
+        eventRevision: event.revision,
+        consentVersion: body.consentVersion,
+        meetUrl: link.url,
       });
       eventId = event.id;
       occurrenceId = occurrence.id;

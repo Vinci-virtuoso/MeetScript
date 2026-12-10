@@ -386,6 +386,19 @@ export async function createInvitationApproval(db: D1Database, input: NewInvitat
   return approval;
 }
 
+/** The approved decision for one event, owner scoped; the scheduler rechecks it before dispatch. */
+export async function findInvitationApprovalByEvent(
+  db: D1Database,
+  ownerId: string,
+  eventId: string,
+): Promise<InvitationApproval | null> {
+  const row = await db
+    .prepare("SELECT * FROM invitation_approvals WHERE owner_id = ? AND event_id = ? AND decision = 'approved' ORDER BY decided_at DESC LIMIT 1")
+    .bind(ownerId, eventId)
+    .first<ApprovalRow>();
+  return row ? toApproval(row) : null;
+}
+
 export async function findInvitationApproval(db: D1Database, ownerId: string, invitationId: string): Promise<InvitationApproval | null> {
   const row = await db
     .prepare("SELECT * FROM invitation_approvals WHERE invitation_id = ? AND owner_id = ?")

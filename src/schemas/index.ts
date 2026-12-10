@@ -9,3 +9,4 @@ export * from "./join.js";
 export * from "./usage.js";
 export * from "./chat.js";
 export * from "./inbox.js";
+export * from "./scheduled.js";

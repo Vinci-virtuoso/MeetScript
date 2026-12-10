@@ -1,0 +1,18 @@
+---
+// S-20 Scheduled: the month grid and week strip beside the selected-day agenda, in the user's time
+// zone. The island reads GET /api/scheduled, cancels one occurrence with its revision and resolves
+// overlaps. The shell is the mockup's app frame.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { ScheduledIsland } from "../../../components/ScheduledPage";
+---
+
+<Base
+  title="Scheduled"
+  description="Upcoming attendance by day in your time zone, with conflicts and cancellations."
+  noindex
+>
+  <AppShell current="/app/scheduled" title="Scheduled">
+    <ScheduledIsland client:load />
+  </AppShell>
+</Base>

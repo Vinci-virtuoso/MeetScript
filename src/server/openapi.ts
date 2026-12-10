@@ -17,6 +17,7 @@ import {
   StopResponseSchema,
   TranscriptResponseSchema,
 } from "../schemas/meeting-detail.js";
+import { ScheduledCancelSchema, ScheduledResponseSchema } from "../schemas/scheduled.js";
 import { UsageResponseSchema } from "../schemas/usage.js";
 
 export const ErrorSchema = z
@@ -251,6 +252,23 @@ export const ROUTES: RouteDoc[] = [
     auth: "bearer",
     request: InboxRejectSchema,
     responses: { 200: InboxDecisionResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/scheduled",
+    summary: "The user's upcoming occurrences by day in their time zone",
+    tag: "scheduled",
+    auth: "bearer",
+    responses: { 200: ScheduledResponseSchema, 400: ErrorSchema, 401: ErrorSchema },
+  },
+  {
+    method: "post",
+    path: "/api/scheduled/{id}/cancel",
+    summary: "Cancel one occurrence and release its unused reservation",
+    tag: "scheduled",
+    auth: "bearer",
+    request: ScheduledCancelSchema,
+    responses: { 204: "empty", 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
   },
   {
     method: "get",

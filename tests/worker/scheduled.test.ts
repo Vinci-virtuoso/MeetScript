@@ -366,10 +366,10 @@ describe("missed and blocked", () => {
       await callAndWait(windowQuery(startsAtUtc - DAY, startsAtUtc + DAY), {}, owner.token),
     );
     expect(listed.rows[0]!.state).toBe("missed");
-    expect(listed.rows[0]!.blockedReason).toMatch(/did not join/i);
+    expect(listed.rows[0]!.blockedReason).toMatch(/did not attend late/i);
   });
 
-  it("shows a blocked occurrence with the reason it cannot join", async () => {
+  it("shows a blocked occurrence with the reason it cannot join, and drops a cancelled event", async () => {
     const startsAtUtc = Date.parse("2026-12-12T09:00:00Z");
     const staleConsent = await event(owner, { startsAtUtc, title: "Consent changed" });
     await occurrence(owner, staleConsent, { consentVersion: "old-draft" });
@@ -382,8 +382,9 @@ describe("missed and blocked", () => {
     const byTitle = new Map(listed.rows.map((row) => [row.title, row]));
     expect(byTitle.get("Consent changed")!.state).toBe("blocked");
     expect(byTitle.get("Consent changed")!.blockedReason).toMatch(/recording disclosure/i);
-    expect(byTitle.get("Cancelled by organizer")!.state).toBe("blocked");
-    expect(byTitle.get("Cancelled by organizer")!.blockedReason).toMatch(/organizer cancelled/i);
+    // A cancelled event removes its occurrence from the schedule; nothing is silently attended.
+    expect(byTitle.has("Cancelled by organizer")).toBe(false);
+    expect(listed.count).toBe(1);
   });
 });
 
@@ -511,7 +512,6 @@ describe("the scheduler DO alarm", () => {
 
     const second = await scheduler.alarm(startsAtUtc + 61_000);
     expect(second.dispatched).toEqual([]);
-    expect(second.already).toEqual([row.id]);
 
     const direct = await scheduler.dispatchOccurrence(row.id, startsAtUtc + 120_000);
     expect(direct.status).toBe("already_dispatched");

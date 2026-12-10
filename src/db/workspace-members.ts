@@ -66,6 +66,20 @@ export async function findWorkspaceMember(db: D1Database, ownerId: string, id: s
   return row ? toWorkspaceMember(row) : null;
 }
 
+/** The live membership of one address in a workspace, owner scoped; a revoked row is not a member. */
+export async function findWorkspaceMemberByEmail(
+  db: D1Database,
+  ownerId: string,
+  workspaceId: string,
+  email: string,
+): Promise<WorkspaceMember | null> {
+  const row = await db
+    .prepare("SELECT * FROM workspace_members WHERE owner_id = ? AND workspace_id = ? AND email = ? AND revoked_at IS NULL LIMIT 1")
+    .bind(ownerId, workspaceId, email.trim().toLowerCase())
+    .first<WorkspaceMemberRow>();
+  return row ? toWorkspaceMember(row) : null;
+}
+
 export async function createWorkspaceMember(db: D1Database, input: NewWorkspaceMember): Promise<WorkspaceMember> {
   const now = nowMs();
   const workspaceMember: WorkspaceMember = {

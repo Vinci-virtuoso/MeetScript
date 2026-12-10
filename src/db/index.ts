@@ -8,6 +8,7 @@ export * from "./workspaces.js";
 export * from "./workspace-members.js";
 export * from "./meeting-events.js";
 export * from "./meeting-occurrences.js";
+export * from "./occurrences.js";
 export * from "./meetings.js";
 export * from "./meeting-grants.js";
 export * from "./recipient-lists.js";

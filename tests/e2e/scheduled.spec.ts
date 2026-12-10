@@ -130,8 +130,10 @@ const DEFAULT_ROWS: Row[] = [
     organizerName: null,
     meetUrl: "https://meet.google.com/wqe-pkdt-axv",
   }),
-  occurrence(day(-7, 10, 0), day(-7, 11, 0), { id: "occ-design", title: "Product design review" }),
-  occurrence(day(-2, 9, 0), day(-2, 9, 30), { id: "occ-hiring", title: "Hiring sync" }),
+  occurrence(day(-7, 9, 0), day(-7, 9, 30), { id: "occ-hiring", title: "Hiring sync" }),
+  occurrence(day(-3, 10, 0), day(-3, 11, 0), { id: "occ-design", title: "Product design review" }),
+  occurrence(day(-1, 14, 0), day(-1, 14, 45), { id: "occ-crit", title: "Design crit: onboarding flow v3" }),
+  occurrence(day(4, 10, 0), day(4, 11, 0), { id: "occ-design-next", title: "Product design review" }),
   occurrence(day(5, 15, 0), day(5, 16, 0), {
     id: "occ-board",
     title: "Board prep",
@@ -140,6 +142,13 @@ const DEFAULT_ROWS: Row[] = [
     cancelledAt: day(4, 12, 0).getTime(),
     cancelledBy: "Priya Raman",
   }),
+  occurrence(day(7, 9, 30), day(7, 10, 15), {
+    id: "occ-eng-next",
+    title: "Engineering weekly sync",
+    recurrenceRule: "FREQ=WEEKLY;INTERVAL=1",
+    organizerName: "Dmitri Volkov",
+    organizerEmail: "dmitri.volkov@fennellabs.io",
+  }),
   occurrence(day(11, 13, 0), day(11, 13, 45), {
     id: "occ-ostrander",
     title: "Customer interview: Ostrander",
@@ -147,10 +156,6 @@ const DEFAULT_ROWS: Row[] = [
     rawState: "scheduled",
     blockedReason: "Your agent is on hold until you approve the new recording disclosure.",
   }),
-];
-
-const CONFLICT_ROWS: Row[] = [
-  ...DEFAULT_ROWS.map((row) => ({ ...row })),
   occurrence(TOMORROW, new Date(TOMORROW.getTime() + 60 * 60_000), {
     id: "occ-roadmap",
     title: "Roadmap review",
@@ -172,6 +177,8 @@ const CONFLICT_ROWS: Row[] = [
     meetUrl: "https://meet.google.com/kqp-wwhd-zrt",
   }),
 ];
+
+const CONFLICT_ROWS: Row[] = DEFAULT_ROWS.map((row) => ({ ...row }));
 
 const LONG_ROWS: Row[] = Array.from({ length: 30 }, (_, index) => {
   const start = day(index, 9 + (index % 6), 30);
@@ -315,7 +322,7 @@ const tomorrowKey = keyFor(TOMORROW);
 
 for (const viewport of VIEWPORTS) {
   test.describe(`${viewport.name} ${viewport.width} px`, () => {
-    test.use({ viewport: { width: viewport.width, height: viewport.height } });
+    test.use({ viewport: { width: viewport.width, height: viewport.height }, timezoneId: "Europe/London" });
 
     test("S-20 default: occurrences by day in the user's time zone, cancelled and blocked states", async ({ page }) => {
       await signedIn(page);
