@@ -1,31 +1,112 @@
 ---
+// Terms: authorized use, recording duties, AI output limits, availability and the way out. The text is
+// the approved mockup's, marked as a draft until the owner signs it off.
 import App from "../layouts/App.astro";
+import Prose from "../components/marketing/Prose.astro";
+import { SITE } from "../site.js";
+
+const sections = [
+  { id: "who", label: "Who can use it" },
+  { id: "recording", label: "Recording duties" },
+  { id: "ai", label: "AI output" },
+  { id: "availability", label: "Availability" },
+  { id: "ending", label: "Ending your account" },
+  { id: "contact", label: "Contact" },
+];
 ---
 
-<App title="Terms" description="Authorized use, recording duties, AI output limits and availability for MeetScript." current="/terms">
-  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 pb-16 pt-10 md:px-8 md:pt-16 min-[1200px]:px-12">
-    <article class="prose max-w-[var(--layout-prose)]">
-      <p class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">Draft until the owner approves</p>
-      <h1 class="mt-3 font-heading text-title-sm leading-title tracking-title text-text md:text-title">Terms</h1>
-      <p class="mt-4 text-lead leading-relaxed text-text-muted">
-        These terms cover authorized use of MeetScript, the duties that come with recording a meeting and the limits of generated minutes.
+<App
+  title="Terms"
+  description="Authorized use, recording duties, AI output limits and availability for MeetScript."
+  current="/terms"
+>
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 min-[1200px]:px-12">
+    <header class="grid gap-4 pb-8 pt-10">
+      <p class="inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted">
+        <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>Terms of use
       </p>
-      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">Authorized use</h2>
-      <p class="mt-3 leading-relaxed text-text">
-        Use MeetScript only for meetings you may record and only with the consent the meeting requires. Do not use the agent to join a meeting without telling the participants.
+      <h1 class="font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title">
+        The rules for using MeetScript.
+      </h1>
+      <p class="max-w-[62ch] text-lead leading-relaxed text-text-muted">
+        These terms apply when you create an account, set up your agent or read a shared meeting. They are
+        short on purpose.
       </p>
-      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">Recording duties</h2>
-      <p class="mt-3 leading-relaxed text-text">
-        You are responsible for the notice and consent each participant needs. The agent appears as a named participant, and the interface shows the disclosure version you approved.
-      </p>
-      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">AI output limits</h2>
-      <p class="mt-3 leading-relaxed text-text">
-        Transcripts and minutes are machine output. They can be wrong. Check a claim against its source before you rely on it. Source links open the exact segment the server stored.
-      </p>
-      <h2 class="mt-10 font-heading text-h2 leading-heading text-text">Availability</h2>
-      <p class="mt-3 leading-relaxed text-text">
-        The preview is provided as it is. Capture may be unavailable, and the interface says so instead of claiming a recording. No paid plan is offered.
-      </p>
-    </article>
+      <div class="flex flex-wrap items-center gap-3">
+        <span
+          class="inline-flex min-h-6 items-center gap-1 rounded-full bg-warning-soft px-2 text-caption font-medium leading-none text-warning"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-4"
+            aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8h.01"></path></svg
+          >
+          Draft for owner approval
+        </span>
+        <span class="font-mono text-meta text-text-muted">Version 0.3 · 9 December 2026</span>
+      </div>
+    </header>
+
+    <div class="grid gap-10 min-[1200px]:grid-cols-[220px_minmax(0,1fr)] min-[1200px]:gap-16">
+      <nav class="hidden content-start min-[1200px]:sticky min-[1200px]:top-8 min-[1200px]:grid" aria-label="On this page">
+        {
+          sections.map((section) => (
+            <a
+              href={`#${section.id}`}
+              class="flex min-h-9 items-center text-sm text-text-muted no-underline hover:text-text"
+            >
+              {section.label}
+            </a>
+          ))
+        }
+      </nav>
+
+      <Prose>
+        <h2 id="who">Who can use it</h2>
+        <p>
+          You need a verified email address. You may invite your agent only to meetings that you are allowed
+          to record, for a lawful purpose, in the places where the participants are.
+        </p>
+
+        <h2 id="recording">Recording duties</h2>
+        <p>
+          You are responsible for telling participants that the meeting is recorded and for getting consent
+          where the law requires it. The agent joins under a visible name, but its presence does not replace
+          your duty to inform people.
+        </p>
+        <ul>
+          <li>Do not invite the agent to meetings that need a Google sign-in. It will not join them.</li>
+          <li>Do not use MeetScript to record people who have refused.</li>
+          <li>Stop the recording when a participant asks you to.</li>
+        </ul>
+
+        <h2 id="ai">AI output</h2>
+        <p>
+          Transcripts and minutes are written by AI models and can be wrong. Each item links to its source so
+          that you can check it. Do not rely on the minutes alone for legal, medical or financial decisions.
+        </p>
+
+        <h2 id="availability">Availability</h2>
+        <p>
+          MeetScript is a free preview with no paid plans and no service level. Live capture is not open yet.
+          We can change or stop features, and we will tell account holders by email first when the change
+          removes data.
+        </p>
+
+        <h2 id="ending">Ending your account</h2>
+        <p>
+          You can delete your account at any time from the account page. Deletion stops scheduled attendance,
+          cancels unsent recaps and removes your content as described in the privacy notice.
+        </p>
+
+        <h2 id="contact">Contact</h2>
+        <p>Write to <a href={`mailto:${SITE.contact}`}>{SITE.contact}</a>.</p>
+      </Prose>
+    </div>
   </div>
 </App>

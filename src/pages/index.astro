@@ -1,22 +1,703 @@
 ---
+// The landing: the hero with the product's one idea and one primary action, the proof band, the
+// tagline, how it works in three steps, the journeys, the consent note, the FAQ and the final call to
+// action. Everything here is static HTML so the page is prerendered and the copy is the mockup's.
+// The hero typewriter is the poster image until the scene island of ticket 015 mounts over it; the
+// mockup's control bar belongs to that island, so it is not drawn twice.
 import App from "../layouts/App.astro";
+import { Accordion, type AccordionItem } from "../components/ui/accordion";
 import { SITE } from "../site.js";
+
+const eyebrow =
+  "inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted";
+const wrap =
+  "mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 min-[1200px]:px-12";
+const sectionTitle =
+  "font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title min-[1200px]:text-display-sm";
+const lead = "text-lead leading-relaxed text-text-muted";
+const primaryPill =
+  "inline-flex min-h-[52px] items-center gap-2 rounded-full bg-action pl-6 pr-2 text-base font-semibold text-action-text no-underline shadow-[var(--shadow-key)] transition-colors hover:bg-action-hover";
+const arrowLink =
+  "inline-flex min-h-11 items-center gap-2 font-medium text-text no-underline";
+const sourceStub =
+  "relative inline-flex min-h-7 items-center gap-1 rounded-[var(--radius-xs)] border border-dashed border-border-control bg-surface px-2 font-mono text-meta text-text no-underline after:absolute after:inset-x-[-4px] after:inset-y-[-8px] after:content-['']";
+
+const proofs = {
+  said: [
+    {
+      time: "03:12",
+      who: "Priya Raman",
+      text: "On a phone the stop button is under the fold, so people never find it during a call.",
+    },
+    {
+      time: "03:24",
+      who: "Unknown speaker",
+      text: "We agreed to put recording controls at the top of the meeting. Stop should always be visible, including on mobile.",
+      cited: true,
+    },
+    {
+      time: "03:41",
+      who: "Unknown speaker",
+      text: "I will share the updated prototype after this review.",
+    },
+    {
+      time: "11:08",
+      who: "Dmitri Volkov",
+      text: "Let's test the evidence links with five participants before the next iteration.",
+    },
+  ],
+  minutes: [
+    {
+      kind: "Decision",
+      line: "Keep recording controls at the top of the meeting, including on mobile.",
+      time: "03:24",
+      cited: true,
+    },
+    {
+      kind: "Action · unassigned",
+      line: "Share the updated recording controls prototype.",
+      time: "03:41",
+    },
+    { kind: "Action · Dmitri Volkov", line: "Test the evidence links with five participants.", time: "11:08" },
+    { kind: "Open question", line: "How to explain audio that expired under retention.", time: "18:02" },
+  ],
+};
+
+const steps = [
+  {
+    num: "01",
+    title: "Invite it, or paste a link",
+    body: "Add your agent's address to a calendar invitation, or paste a Google Meet link and choose Now or a time. New organizers wait in your inbox for your approval.",
+  },
+  {
+    num: "02",
+    title: "It attends where everyone can see it",
+    body: "The agent joins as “MeetScript - recording” with camera and microphone off. The host admits it, and you can stop it at any moment.",
+  },
+  {
+    num: "03",
+    title: "Minutes arrive with receipts",
+    body: "Each approved recipient gets the minutes by email. Every decision and action links to the transcript segment it came from.",
+  },
+];
+
+const journeys = [
+  {
+    image: "/landing/journey-invite.jpg",
+    alt: "An open paper planner and pencil on a wooden desk",
+    title: "Invitations wait for your yes",
+    body: "Forward a calendar invitation or add the agent as a guest. Unknown organizers never trigger a join; you approve them once, or every time.",
+  },
+  {
+    image: "/landing/meeting.jpg",
+    alt: "A team around a meeting table with laptops, notebooks and drinks",
+    title: "It sits at the table, visibly",
+    body: "The agent joins as a named participant with its camera and microphone off, and records only after consent.",
+  },
+  {
+    image: "/landing/journey-notes.jpg",
+    alt: "Hands writing notes in a notebook beside a cup of coffee",
+    title: "Minutes you can check",
+    body: "Each decision and action carries a time stamp that opens the exact transcript moment.",
+  },
+  {
+    image: "/landing/journey-laptop.jpg",
+    alt: "Hands typing on a laptop over printed plans",
+    title: "Ask across every meeting",
+    body: "Answers come only from meetings you can open, and each claim shows where it came from.",
+  },
+];
+
+const facts = [
+  { term: "Visible by name", text: "“MeetScript - recording”, camera and microphone off." },
+  {
+    term: "Consent before capture",
+    text: "Admission alone is not consent. The workspace owner sets the disclosure procedure.",
+  },
+  {
+    term: "Approved recipients only",
+    text: "Recaps go to a list the organizer approved, one email per person.",
+  },
+  {
+    term: "Short retention",
+    text: "Audio for 30 days, transcripts and minutes for 90 days by default. Owners can shorten both.",
+  },
+];
+
+const participants = [
+  { initials: "PR", name: "Priya Raman", detail: "Meeting host" },
+  { initials: "DV", name: "Dmitri Volkov", detail: "Fennel Labs" },
+  { initials: "MO", name: "Maya Okafor", detail: "Owns the agent" },
+];
+
+const faq: AccordionItem[] = [
+  {
+    id: "faq-1",
+    question: "Does the agent need its own Google account?",
+    answer:
+      "No. It joins as a guest. When a meeting admits only signed-in Google accounts, the agent stops, marks the meeting “Authentication required” and tells you. It never tries to get around the check.",
+  },
+  {
+    id: "faq-2",
+    question: "Who decides that a meeting is recorded?",
+    answer:
+      "You approve each organizer, and the workspace owner approves how participants are told and how they consent. The host still has to admit the agent.",
+  },
+  {
+    id: "faq-3",
+    question: "Who receives the minutes?",
+    answer:
+      "Only the recipients on the list the organizer approved. Each person gets a separate email, so nobody sees the other addresses.",
+  },
+  {
+    id: "faq-4",
+    question: "What if audio is missing or a speaker is unclear?",
+    answer:
+      "The minutes say so. A gap shows the time range that was lost, an unclear speaker stays “Unknown speaker”, and a section with no evidence says “No evidence found”.",
+  },
+  {
+    id: "faq-5",
+    question: "How long do you keep recordings?",
+    answer:
+      "Audio for 30 days and transcripts, minutes and actions for 90 days by default. Workspace owners can shorten both or delete everything at once.",
+  },
+  {
+    id: "faq-6",
+    question: "Can I stop a recording?",
+    answer:
+      "Yes. Stop recording sits at the top of the meeting on every screen size, and the agent leaves as soon as you select it.",
+  },
+  {
+    id: "faq-7",
+    question: "Does it work with Zoom or Microsoft Teams?",
+    answer: "Not yet. This release supports Google Meet only.",
+  },
+  {
+    id: "faq-8",
+    question: "What does it cost?",
+    answer:
+      "Nothing. There are no paid plans. Live capture opens after a private pilot; until then you can sign up, set up your agent and read the sample meeting.",
+  },
+];
 ---
 
 <App title={`${SITE.name}: ${SITE.tagline}`} description={SITE.description} current="/">
-  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 pb-16 pt-8 md:px-8 md:pt-12 min-[1200px]:px-12">
-    <section class="grid max-w-[var(--layout-hero-copy)] gap-5">
-      <p class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">
-        <span class="mr-2 inline-block size-2 rounded-full bg-brand"></span>Sample meeting · not a live recording
-      </p>
-      <h1 class="font-heading text-title-sm leading-title tracking-title text-text md:text-title">Meetings, with receipts.</h1>
-      <p class="max-w-[var(--layout-prose)] text-lead leading-relaxed text-text-muted">
-        MeetScript attends visibly, records with consent and writes minutes you can check against what was said.
-      </p>
-      <div class="flex flex-wrap items-center gap-4 pt-2">
-        <a href="/sign-in?intent=signup" class="inline-flex min-h-11 items-center rounded-full bg-action px-5 text-sm font-semibold text-action-text shadow-key">Get your meeting agent</a>
-        <a href="/about" class="inline-flex min-h-11 items-center text-sm font-medium text-text underline-offset-4 hover:underline">How it works</a>
+  <!-- Hero: one idea, one primary action, the typewriter poster as the LCP image. -->
+  <section class="relative pb-12 pt-6 min-[1200px]:pb-16 min-[1200px]:pt-10" aria-labelledby="hero-title">
+    <div
+      class="mx-auto grid w-full max-w-[var(--layout-site)] gap-8 px-4 md:px-8 min-[1200px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1200px]:items-center min-[1200px]:px-12"
+    >
+      <div class="grid max-w-[var(--layout-hero-copy)] content-start gap-5 min-[1200px]:gap-6">
+        <p class={eyebrow}>
+          <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>
+          <strong class="font-medium text-text">Personal meeting agent</strong>
+          <span aria-hidden="true" class="h-px w-7 bg-border-control"></span>Google Meet
+        </p>
+        <h1
+          id="hero-title"
+          class="font-heading text-display-sm font-normal leading-display tracking-display text-text md:text-display min-[1200px]:text-display-xl"
+        >
+          <span class="block">Your meetings, </span>
+          <span class="block"><em>with receipts</em><span class="text-brand">.</span></span>
+        </h1>
+        <p class="max-w-[62ch] text-lead leading-relaxed text-text-muted">
+          Give your meeting agent its own email address. Invite it like a colleague: it joins where everyone
+          can see it, records with consent, and sends minutes where every line links back to what was said.
+        </p>
+        <div class="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href="/sign-in?intent=signup" class={primaryPill}>
+            Get your meeting agent
+            <span
+              aria-hidden="true"
+              class="grid size-[38px] place-items-center rounded-full bg-action-hover text-action-text"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="size-5"
+                ><path d="M19 5.5v6a3 3 0 0 1-3 3H6M10 10.5l-4 4 4 4"></path
+              ></svg>
+            </span>
+          </a>
+          <a href="/app?sample=1" class={`${arrowLink} hover:underline`}>
+            Read a sample meeting
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="size-5"
+              aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+            >
+          </a>
+        </div>
+        <p class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">
+          Google Meet · Email code sign-in · No paid plans · Live capture not yet open
+        </p>
       </div>
-    </section>
-  </div>
+
+      <div class="relative min-w-0">
+        <div class="relative aspect-[1120/960] rounded-2xl">
+          <img
+            src="/landing/poster.webp"
+            width="1120"
+            height="960"
+            fetchpriority="high"
+            alt="A vermilion typewriter with a sheet of sample minutes for a product design review. The decision to keep recording controls at the top on mobile and two actions each end in a vermilion time stamp that points to the transcript."
+            class="absolute inset-0 h-full w-full object-contain"
+          />
+          <span
+            class="absolute left-0 top-2 z-[1] inline-flex max-w-full items-center gap-1 rounded-full bg-bg px-2 py-1 text-caption font-medium leading-none text-text shadow-[inset_0_0_0_1px_var(--color-border-control)]"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="size-4 shrink-0"
+              aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5M12 8h.01"></path></svg
+            >
+            Sample sheet · local demo, not a live recording
+          </span>
+        </div>
+        <div class="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <p class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">
+            <b class="font-medium text-text">Sheet 001</b> / Ln 13 · Col 22 / 46 words
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proof: they said / you get, one sample meeting. -->
+  <section class="bg-band text-band-text" aria-labelledby="proof-title">
+    <div class={`${wrap} py-20 min-[1200px]:py-32`}>
+      <div class="mb-10 grid max-w-[720px] gap-4">
+        <p class="inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-band-muted">
+          <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>Before and after · one sample meeting
+        </p>
+        <h2 class={sectionTitle} id="proof-title">
+          Thirty-two minutes of talk. <em>Four lines you can check.</em>
+        </h2>
+      </div>
+      <div class="grid gap-4 md:grid-cols-2">
+        <div class="min-w-0 rounded-2xl bg-surface-sunken p-5 text-text md:p-8">
+          <span class="mb-4 block font-mono text-caption uppercase tracking-eyebrow text-text-muted">They said</span>
+          {
+            proofs.said.map((row) => (
+              <div
+                class:list={[
+                  "grid grid-cols-[56px_minmax(0,1fr)] gap-3 py-2 text-sm leading-snug",
+                  row.cited && "-mx-2 rounded-md bg-accent-subtle px-2",
+                ]}
+              >
+                <span class="font-mono text-meta tabular-nums text-text-muted">{row.time}</span>
+                <span><b class="font-semibold">{row.who}</b> - {row.text}</span>
+              </div>
+            ))
+          }
+        </div>
+        <div class="min-w-0 rounded-2xl bg-surface p-5 text-text md:p-8">
+          <span class="mb-4 block font-mono text-caption uppercase tracking-eyebrow text-text-muted">You get</span>
+          {
+            proofs.minutes.map((minute) => (
+              <div class="grid gap-2 border-t border-border py-3 first-of-type:border-t-0">
+                <span class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">{minute.kind}</span>
+                <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+                  <span>{minute.line}</span>
+                  <a
+                    href="/app?sample=1"
+                    class={sourceStub}
+                    aria-current={minute.cited ? "true" : undefined}
+                    aria-label={`Source: ${minute.time} in the transcript of Product design review`}
+                  >
+                    {minute.time}
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.75"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      class="size-4"
+                      aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"></path></svg
+                    >
+                  </a>
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The promise in one sentence. -->
+  <section class="py-20 min-[1200px]:py-32" aria-label="What MeetScript promises">
+    <div class={wrap}>
+      <p
+        class="max-w-[18ch] font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-display-sm min-[1200px]:ml-[16.6667%] min-[1200px]:max-w-[20ch] min-[1200px]:text-display"
+      >
+        Every decision keeps a line back to the moment someone said it.
+      </p>
+    </div>
+  </section>
+
+  <!-- How it works: three steps, each in its finished state. -->
+  <section class="relative py-20" id="how" aria-labelledby="how-title">
+    <div class={`${wrap} grid gap-10`}>
+      <div class="grid max-w-[720px] gap-4">
+        <p class={eyebrow}><span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>How it works</p>
+        <h2 class={sectionTitle} id="how-title">Three steps, <em>no new habits.</em></h2>
+      </div>
+
+      <ol class="grid gap-16">
+        {
+          steps.map((step, index) => (
+            <li class="grid min-w-0 items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-12 md:px-8 min-[1200px]:px-12">
+              <div class="grid max-w-[34rem] content-start gap-4">
+                <span
+                  aria-hidden="true"
+                  class="font-heading text-display-xl leading-display tracking-display text-brand"
+                >
+                  {step.num}
+                </span>
+                <h3 class="font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title">
+                  {step.title}
+                </h3>
+                <p class={lead}>{step.body}</p>
+              </div>
+
+              <div class="grid min-w-0 place-items-center py-6" aria-hidden="true">
+                {index === 0 && (
+                  <div class="relative grid w-full max-w-[var(--layout-form)] gap-3 rounded-xl border border-border bg-surface-raised p-6 shadow-pop">
+                    <p class="font-mono text-meta text-text-muted">Invitation · Google Calendar</p>
+                    <p class="font-heading text-h2 font-normal leading-heading tracking-heading text-text">
+                      Design crit: onboarding flow v3
+                    </p>
+                    <p class="text-sm text-text-muted">Wed 9 Dec · 14:00-14:45 GMT · Google Meet</p>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-sm text-text-muted">Guests</span>
+                      <span class="inline-flex min-h-6 items-center rounded-full bg-surface-subtle px-2 text-caption font-medium leading-none text-text">
+                        Priya Raman
+                      </span>
+                      <span class="inline-flex min-h-6 items-center rounded-full bg-surface-subtle px-2 text-caption font-medium leading-none text-text">
+                        Dmitri Volkov
+                      </span>
+                      <span class="inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-subtle px-2 text-caption font-medium leading-none text-text">
+                        <span class="size-2 rounded-full bg-brand"></span>
+                        <span class="font-mono">7k2q9f@agent.meetscript.app</span>
+                      </span>
+                    </div>
+                    <span class="absolute -bottom-5 -right-4 rotate-[-9deg] rounded-[var(--radius-xs)] border-2 border-brand bg-surface-raised px-4 py-2 font-mono text-lead font-semibold uppercase tracking-eyebrow text-brand">
+                      Approved
+                    </span>
+                  </div>
+                )}
+
+                {index === 1 && (
+                  <div class="relative isolate grid w-full max-w-[var(--layout-form)] place-items-center rounded-2xl p-3 md:p-6">
+                    <img
+                      src="/landing/meeting.jpg"
+                      alt=""
+                      width="900"
+                      height="900"
+                      loading="lazy"
+                      class="absolute inset-0 -z-20 h-full w-full rounded-2xl object-cover shadow-pop"
+                    />
+                    <span class="absolute inset-0 -z-10 rounded-2xl bg-band/55"></span>
+                    <div class="relative grid w-full gap-3 rounded-xl border border-band-text/20 bg-band/80 p-3 text-band-text shadow-pop">
+                      <div class="flex min-h-11 items-center gap-2 rounded-full bg-band-text/10 pl-4 pr-1 text-sm">
+                        <span class="size-2 rounded-full bg-brand"></span>
+                        <span class="min-w-0 inline-flex items-baseline gap-2 font-semibold">
+                          <b>Design crit</b>
+                          <span class="font-mono text-meta tabular-nums text-band-muted">12:48</span>
+                        </span>
+                        <span
+                          class="ml-auto inline-flex min-h-9 items-center gap-1 rounded-full bg-danger-solid px-3 text-sm font-semibold text-danger-solid-text"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.75"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="size-4"
+                            ><rect x="6.5" y="6.5" width="11" height="11" rx="2"></rect></svg
+                          >Stop recording
+                        </span>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2">
+                        {["PR|Priya Raman|Host", "DV|Dmitri Volkov|", "MO|Maya Okafor|"].map((tile) => {
+                          const [initials, name, tag] = tile.split("|");
+                          return (
+                            <div class="relative grid aspect-[4/3] place-content-center place-items-center gap-1 rounded-md border border-band-text/15 bg-band-text/10 p-2 text-center text-sm">
+                              <span class="grid size-11 place-items-center rounded-full bg-surface-selected text-caption font-semibold text-text">
+                                {initials}
+                              </span>
+                              <span>{name}</span>
+                              {tag && (
+                                <span class="absolute left-2 top-2 rounded-full bg-band/60 px-2 text-caption text-band-text">
+                                  {tag}
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })}
+                        <div class="relative grid aspect-[4/3] place-content-center place-items-center gap-1 rounded-md border border-band-text/15 bg-brand/20 p-2 text-center text-sm ring-2 ring-brand">
+                          <span class="absolute left-2 top-2 rounded-full bg-band/60 px-2 text-caption text-band-text">
+                            Agent
+                          </span>
+                          <span class="grid size-11 place-items-center rounded-full bg-action text-caption font-semibold text-action-text">
+                            MS
+                          </span>
+                          <span class="font-semibold">MeetScript - recording</span>
+                          <span class="inline-flex items-center gap-1 text-caption text-band-muted">
+                            <svg
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.75"
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              class="size-4"
+                              ><path d="M9 9v2.5a3 3 0 0 0 5.1 2.1M15 10V6.5a3 3 0 0 0-5.6-1.5"></path><path
+                                  d="M6.5 11.5a5.5 5.5 0 0 0 9.4 3.9M17.5 11.5a5.5 5.5 0 0 1-.3 1.8M12 17v3M4 4l16 16"
+                                ></path></svg
+                              >Mic and camera off
+                          </span>
+                        </div>
+                      </div>
+                      <div class="flex justify-center gap-2">
+                        {[0, 1, 2, 3].map(() => (
+                          <span class="grid size-9 place-items-center rounded-full bg-band-text/10">
+                            <span class="size-4 rounded-[var(--radius-xs)] bg-band-text/60"></span>
+                          </span>
+                        ))}
+                        <span class="grid h-9 w-13 place-items-center rounded-full bg-danger-solid">
+                          <span class="h-4 w-3 rounded-[3px] bg-danger-solid-text"></span>
+                        </span>
+                      </div>
+                    </div>
+                    <p class="absolute -bottom-5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-action px-4 py-2 text-sm text-action-text shadow-pop">
+                      Priya Raman admitted your agent
+                    </p>
+                  </div>
+                )}
+
+                {index === 2 && (
+                  <div class="grid w-full max-w-[640px] items-center gap-4 md:grid-cols-2">
+                    <div class="grid gap-2 rounded-md bg-surface-sunken p-4">
+                      {[
+                        ["03:12", "Stop is under the fold on phones."],
+                        ["03:24", "Keep recording controls at the top."],
+                        ["11:08", "Test the links with five people."],
+                      ].map(([time, line]) => (
+                        <p class="flex flex-wrap items-center gap-2 text-sm leading-snug">
+                          <span class="font-mono text-meta text-text-muted">{time}</span>
+                          {line}
+                        </p>
+                      ))}
+                    </div>
+                    <div class="grid gap-2 rounded-md border border-border bg-surface-raised p-4 shadow-pop">
+                      <p class="font-mono text-meta text-text-muted">Minutes</p>
+                      <p class="flex flex-wrap items-center gap-2 text-sm leading-snug">
+                        Decision: controls stay at the top
+                        <span class="inline-flex min-h-7 items-center gap-1 rounded-[var(--radius-xs)] border border-dashed border-border-control bg-surface px-2 font-mono text-meta">
+                          03:24 ↗
+                        </span>
+                      </p>
+                      <p class="flex flex-wrap items-center gap-2 text-sm leading-snug">
+                        Action: test with five participants
+                        <span class="inline-flex min-h-7 items-center gap-1 rounded-[var(--radius-xs)] border border-dashed border-border-control bg-surface px-2 font-mono text-meta">
+                          11:08 ↗
+                        </span>
+                      </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2 md:col-span-2 md:justify-end">
+                      {["To Priya", "To Dmitri", "To Maya", "To Alex"].map((tag) => (
+                        <span class="inline-flex min-h-6 items-center rounded-[var(--radius-xs)] bg-surface-subtle px-2 font-mono text-caption uppercase tracking-label text-text-muted">
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- What your agent handles: the four journeys, in their static finished state. -->
+  <section class="py-20" id="journeys" aria-labelledby="j-title">
+    <div class={`${wrap} grid gap-4`}>
+      <p class={eyebrow}><span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>What your agent handles</p>
+      <h2 class={sectionTitle} id="j-title">Built around the inbox <em>you already use.</em></h2>
+      <ol class="mx-auto mt-6 grid max-w-[var(--layout-site)] gap-12 md:grid-cols-2">
+        {
+          journeys.map((journey) => (
+            <li class="grid justify-items-center gap-3 text-center">
+              <img
+                src={journey.image}
+                alt={journey.alt}
+                width="900"
+                height="900"
+                loading="lazy"
+                class="h-auto w-[min(320px,80%)] rounded-full object-cover shadow-pop"
+              />
+              <h3 class="font-heading text-h2 font-normal leading-heading tracking-heading text-text">
+                {journey.title}
+              </h3>
+              <p class="max-w-[34rem] text-base leading-relaxed text-text-muted">{journey.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="mt-4 text-center text-caption text-text-muted">Photos: rawpixel and StockSnap (CC0).</p>
+    </div>
+  </section>
+
+  <!-- Consent and privacy, with the sample participant list. -->
+  <section class="pb-20 pt-0" aria-labelledby="c-title">
+    <div
+      class={`${wrap} grid gap-8 min-[1200px]:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] min-[1200px]:items-center min-[1200px]:gap-16`}
+    >
+      <div class="grid gap-6">
+        <div class="grid max-w-[720px] gap-4">
+          <p class={eyebrow}>
+            <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>Consent and privacy
+          </p>
+          <h2 class={sectionTitle} id="c-title">Recording is <em>never quiet.</em></h2>
+          <p class={lead}>
+            Your agent shows up by name in the participant list. It records only after the workspace's
+            disclosure and consent steps pass, and it never joins a meeting that needs a Google sign-in.
+          </p>
+        </div>
+        <dl class="grid gap-4 min-[1200px]:grid-cols-2">
+          {
+            facts.map((fact) => (
+              <div class="grid gap-1 border-t border-border pt-4">
+                <dt class="font-semibold text-text">{fact.term}</dt>
+                <dd class="text-text-muted">{fact.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <a href="/privacy" class={`${arrowLink} hover:underline`}>
+          Read how we handle your data
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-5"
+            aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg
+          >
+        </a>
+      </div>
+
+      <div
+        class="grid gap-2 rounded-2xl border border-border bg-surface p-4"
+        role="group"
+        aria-label="Sample participant list in Google Meet"
+      >
+        <p class="px-3 py-1 font-mono text-meta text-text-muted">Participants · 4</p>
+        {
+          participants.map((person) => (
+            <div class="flex min-h-[52px] items-center gap-3 rounded-md px-3 py-2">
+              <span
+                aria-hidden="true"
+                class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-selected text-caption font-semibold tracking-label text-text"
+              >
+                {person.initials}
+              </span>
+              <span class="grid min-w-0 flex-1">
+                <b class="font-semibold">{person.name}</b>
+                <span class="text-caption text-text-muted">{person.detail}</span>
+              </span>
+            </div>
+          ))
+        }
+        <div class="flex min-h-[52px] items-center gap-3 rounded-md bg-accent-subtle px-3 py-2">
+          <span
+            aria-hidden="true"
+            class="grid size-9 shrink-0 place-items-center rounded-full bg-action text-caption font-semibold tracking-label text-action-text"
+          >
+            MS
+          </span>
+          <span class="grid min-w-0 flex-1">
+            <b class="font-semibold">MeetScript - recording</b>
+            <span class="text-caption text-text-muted">Audio only</span>
+          </span>
+          <span
+            class="inline-flex min-h-6 items-center gap-1 rounded-full bg-accent-subtle px-2 text-caption font-medium leading-none text-text shadow-[inset_0_0_0_1px_var(--color-border-control)]"
+          >
+            <span class="size-2 rounded-full bg-brand"></span>Recording
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="pb-20 pt-0" aria-labelledby="faq-title">
+    <div class={`${wrap} grid gap-8 min-[1200px]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] min-[1200px]:gap-16`}>
+      <div class="grid content-start gap-3">
+        <p class={eyebrow}><span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>Questions</p>
+        <h2 class={sectionTitle} id="faq-title">Before you <em>invite it.</em></h2>
+      </div>
+      <div>
+        <Accordion client:load items={faq} defaultOpen="faq-1" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Final call to action -->
+  <section class="bg-band text-band-text" aria-labelledby="final-title">
+    <div
+      class={`${wrap} grid justify-items-start gap-6 py-20 min-[1200px]:grid-cols-[minmax(0,1fr)_auto] min-[1200px]:items-end`}
+    >
+      <div class="grid gap-4">
+        <h2 class={sectionTitle} id="final-title">Give your next meeting <em>a paper trail.</em></h2>
+        <p class="text-lead leading-relaxed text-band-muted">
+          Sign in with an email code. Your agent gets its own address when you finish setup.
+        </p>
+      </div>
+      <a
+        href="/sign-in?intent=signup"
+        class="inline-flex min-h-[52px] items-center gap-2 rounded-full bg-band-text pl-6 pr-2 text-base font-semibold text-band no-underline shadow-[var(--shadow-key)]"
+      >
+        Get your meeting agent
+        <span
+          aria-hidden="true"
+          class="grid size-[38px] place-items-center rounded-full bg-band/10 text-band"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-5"
+            ><path d="M19 5.5v6a3 3 0 0 1-3 3H6M10 10.5l-4 4 4 4"></path
+          ></svg>
+        </span>
+      </a>
+    </div>
+  </section>
 </App>

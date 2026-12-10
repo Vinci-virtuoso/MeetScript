@@ -30,6 +30,19 @@ async function expectNoSeriousViolations(page: import("@playwright/test").Page):
   expect(results.violations).toEqual([]);
 }
 
+/** Scroll the whole page so lazy images below the fold load before a full-page screenshot. */
+async function settleImages(page: import("@playwright/test").Page): Promise<void> {
+  await page.evaluate(async () => {
+    const step = window.innerHeight;
+    for (let y = 0; y < document.body.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((resolve) => setTimeout(resolve, 80));
+    }
+    window.scrollTo(0, 0);
+  });
+  await page.waitForTimeout(250);
+}
+
 /** The rendered HTML must carry no native select and no inline style attribute. */
 async function expectCleanMarkup(page: import("@playwright/test").Page): Promise<void> {
   const html = await page.content();
@@ -62,6 +75,7 @@ for (const viewport of VIEWPORTS) {
         await expectNoSeriousViolations(page);
 
         if (viewport.name !== "tablet") {
+          await settleImages(page);
           await page.screenshot({
             path: `evidence/013/${screen.id}-default-${viewport.name}.png`,
             fullPage: true,
@@ -77,6 +91,7 @@ for (const viewport of VIEWPORTS) {
         await page.evaluate(() => window.scrollTo(0, 0));
         await expectNoSeriousViolations(page);
         if (viewport.name !== "tablet") {
+          await settleImages(page);
           await page.screenshot({
             path: `evidence/013/${screen.id}-default-${viewport.name}-dark.png`,
             fullPage: true,
@@ -157,7 +172,7 @@ test.describe("the legal pages", () => {
   test("privacy names the stored data, the processors and the retention", async ({ page }) => {
     await signedOut(page);
     await page.goto("/privacy");
-    await expect(page.getByRole("heading", { name: "What we store" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "What we store", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Where it lives" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "How long we keep it" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Who processes it" })).toBeVisible();
