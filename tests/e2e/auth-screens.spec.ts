@@ -29,9 +29,18 @@ async function expectAccessible(page: Page): Promise<void> {
   expect(await page.locator("[style]").count()).toBe(0);
 }
 
+/** The factory names design evidence by screen id: S-6 sign-in, S-7 code, S-8 signed in, S-9 signed out. */
+const SCREEN_IDS: Record<string, string> = { "signed-out": "S-9", "signed-in": "S-8", "sign-in": "S-6", code: "S-7" };
+
+function evidenceName(name: string): string {
+  const screen = Object.keys(SCREEN_IDS).find((key) => name === key || name.startsWith(`${key}-`));
+  if (!screen) throw new Error(`no screen id for evidence ${name}`);
+  return `${SCREEN_IDS[screen]}${name.slice(screen.length)}`;
+}
+
 async function shot(page: Page, name: string, viewport: string): Promise<void> {
   await page.mouse.move(0, 0);
-  await page.screenshot({ path: `evidence/006/${name}-${viewport}.png`, fullPage: true, animations: "disabled" });
+  await page.screenshot({ path: `evidence/006/${evidenceName(name)}-${viewport}.png`, fullPage: true, animations: "disabled" });
 }
 
 async function mockSend(page: Page, cooldownSeconds = 42): Promise<void> {
