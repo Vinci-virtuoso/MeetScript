@@ -1,7 +1,7 @@
 ---
 id: 028
 title: Honest return loops for MeetScript: continue card, reminder opt-in, share link
-status: blocked
+status: ready
 deps: [017, 025, 027]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/return-loops.test.ts && npx playwright test tests/e2e/return-loops.spec.ts"
 budget: 8
