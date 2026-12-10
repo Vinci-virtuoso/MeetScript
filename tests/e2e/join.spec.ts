@@ -332,6 +332,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByTestId("home-island")).toHaveAttribute("data-ready", "true");
 
       const trigger = page.locator("[data-join-open]:visible").first();
+      await expect(trigger).toHaveAttribute("href", "/app?join=1");
       await trigger.click();
       const dialog = page.getByTestId("join-dialog");
       await expect(dialog).toBeVisible();

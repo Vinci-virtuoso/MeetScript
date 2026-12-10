@@ -441,7 +441,7 @@ function HomeFirstRun({ agent, email }: { agent: AgentDto | null; email: string 
             </p>
           </div>
           <div className="border-t border-border px-5 py-2 md:px-6">
-            <Button type="button" onClick={openJoin} className="gap-2 rounded-full px-5">
+            <Button render={<a href="/app?join=1" onClick={(event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); openJoin(); }} />} className="gap-2 rounded-full px-5">
               <Icon shape={ICONS.plus} className="size-5" />
               Join meeting
             </Button>
@@ -467,7 +467,7 @@ function HomeEmpty({ agent }: { agent: AgentDto | null }) {
           <h2 className="font-heading text-h2 font-normal leading-heading text-text">No meetings yet</h2>
           <p className="max-w-[48ch] text-text-muted">Your agent has not recorded anything yet. Invite it to a meeting, or paste a Google Meet link.</p>
           <div className="flex flex-wrap items-center gap-3 pt-2">
-            <Button type="button" onClick={openJoin} className="gap-2 rounded-full px-5">
+            <Button render={<a href="/app?join=1" onClick={(event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); openJoin(); }} />} className="gap-2 rounded-full px-5">
               <Icon shape={ICONS.plus} className="size-5" />
               Join meeting
             </Button>
