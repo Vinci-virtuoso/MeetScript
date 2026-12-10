@@ -1,7 +1,7 @@
 ---
 id: 025
 title: Guest access via verified email for MeetScript
-status: doing
+status: blocked
 deps: [024]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/guest.test.ts"
 budget: 8
@@ -29,3 +29,6 @@ The server side of the share loop: a recap source link resolves through a verifi
 
 ## Evidence
 The vitest output in the ticket log is the proof. No screenshots: the guest state's screenshot is owned by ticket 019.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:12:56+00:00)
