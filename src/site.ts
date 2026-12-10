@@ -109,6 +109,15 @@ export const PAGES: SitePage[] = [
     footer: ["legal"],
   },
   {
+    path: "/signed-out",
+    title: "Signed out",
+    description: "You are signed out of MeetScript.",
+    auth: "public",
+    nav: "none",
+    sitemap: false,
+    label: "Signed out",
+  },
+  {
     path: "/sign-in/code",
     title: "Enter your code",
     description: "Enter the six digit code from the email that MeetScript sent you.",

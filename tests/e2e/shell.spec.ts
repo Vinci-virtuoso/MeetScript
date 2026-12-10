@@ -147,9 +147,10 @@ for (const viewport of VIEWPORTS) {
       } else {
         await expect(page.getByRole("link", { name: "Open your notebook" })).toBeVisible();
       }
-      await page.getByTestId("account-menu").locator("summary").click();
-      await expect(page.getByRole("link", { name: "Account", exact: true })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Your agent" })).toBeVisible();
+      await page.getByTestId("account-trigger").click();
+      const menu = page.getByRole("menu", { name: "Account" });
+      await expect(menu.getByRole("menuitem", { name: "Account", exact: true })).toBeVisible();
+      await expect(menu.getByRole("menuitem", { name: "Your agent" })).toBeVisible();
       await expectNoSeriousViolations(page);
     });
   });

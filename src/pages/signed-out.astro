@@ -1,0 +1,33 @@
+---
+// S-9 Signed out: the public shell after sign out, with the confirmation and the way back in. A page
+// of its own so it can be prerendered like the landing (a prerendered page cannot read ?signed-out=1).
+import App from "../layouts/App.astro";
+
+export const prerender = true;
+---
+
+<App title="Signed out" description="You are signed out of MeetScript." noindex>
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 py-10 md:px-8 md:py-16 min-[1200px]:px-12">
+    <div class="grid max-w-[640px] gap-6">
+      <p class="flex flex-wrap items-center gap-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted">
+        <span aria-hidden="true" class="size-2 rounded-full bg-brand" />
+        Signed out
+      </p>
+      <h1 class="font-heading text-title-sm leading-title tracking-title text-text md:text-title">You are signed out.</h1>
+      <p class="text-lead leading-relaxed text-text-muted">
+        Your session on this device has ended and the private data on this page was cleared. Your agent keeps its schedule.
+      </p>
+      <div class="flex flex-wrap items-center gap-3 md:gap-6">
+        <a href="/sign-in" class="inline-flex min-h-[var(--size-control)] items-center justify-center rounded-full bg-action px-5 text-sm font-semibold text-action-text no-underline shadow-[var(--shadow-key)] transition-colors hover:bg-action-hover">
+          Sign in again
+        </a>
+        <a href="/" class="inline-flex min-h-11 items-center gap-2 text-base font-medium text-text no-underline">
+          Back to the home page
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</App>
