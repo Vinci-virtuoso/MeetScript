@@ -1,0 +1,237 @@
+/* What your agent handles: the journey carousel. Structure, spacing and the stage treatment come
+   from the approved mockup's carousel CSS, with its container queries rewritten as media queries at
+   the design's breakpoints (768 px and 1200 px, architecture section 8b). Every value is a token; the
+   static list is the markup's default, so no JavaScript, reduced motion and the board show the four
+   journeys complete with their round photos. The island only adds the pinned stage. */
+
+.jc {
+  position: relative;
+  padding-block: var(--space-20);
+}
+.jc-head {
+  display: grid;
+  gap: var(--space-4);
+}
+.jc-eyebrow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-caption);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+.jc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+.jc-section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-title-sm);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--color-text);
+}
+.jc-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-title-sm);
+  line-height: var(--leading-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--color-text);
+}
+.jc-lead {
+  margin: 0;
+  font-size: var(--text-lead);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+.jc-player,
+.jc-caption,
+.jc-controls {
+  display: none;
+}
+.jc-list {
+  display: grid;
+  gap: var(--space-12);
+  margin: var(--space-10) auto 0;
+  padding: 0 var(--space-4);
+  max-width: var(--layout-site);
+  list-style: none;
+}
+.jc-item {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  text-align: center;
+}
+.jc-item img {
+  display: block;
+  width: min(320px, 80%);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  box-shadow: var(--shadow-lg);
+}
+.jc-item .jc-lead {
+  max-width: 34rem;
+}
+.jc-credit {
+  margin-block-start: var(--space-8);
+  padding-inline: var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--text-caption);
+  line-height: var(--leading-normal);
+}
+@media (min-width: 768px) {
+  .jc-section-title {
+    font-size: var(--text-title);
+  }
+  .jc-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: var(--space-8);
+  }
+}
+@media (min-width: 1200px) {
+  .jc-section-title {
+    font-size: var(--text-display-sm);
+  }
+}
+
+/* The pinned stage: one viewport tall, drawn by the Remotion Player under the HTML copy. It is
+   pinned with position sticky and the section carries the travel, so the pin never depends on a
+   cached document offset (the How it works ride above changes the page height when it enhances). */
+.jc.is-enhanced {
+  padding-block: 0;
+  height: calc(100svh + var(--jc-travel, 0px));
+}
+.jc.is-enhanced .jc-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--color-stage-1);
+  color: var(--color-stage-text);
+}
+.jc.is-enhanced .jc-player {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-base);
+}
+.jc.is-enhanced .jc-top {
+  position: absolute;
+  inset: var(--space-10) 0 auto;
+  z-index: var(--z-sticky);
+  display: grid;
+  gap: var(--space-5);
+  justify-items: center;
+  padding-inline: var(--space-4);
+  text-align: center;
+  pointer-events: none;
+}
+.jc.is-enhanced .jc-head {
+  justify-items: center;
+}
+.jc.is-enhanced .jc-eyebrow {
+  color: var(--color-stage-muted);
+}
+.jc.is-enhanced .jc-section-title {
+  color: var(--color-stage-text);
+}
+.jc.is-enhanced .jc-caption {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 34rem;
+}
+.jc.is-enhanced .jc-caption .jc-title {
+  color: var(--color-stage-text);
+}
+.jc.is-enhanced .jc-caption .jc-lead {
+  color: var(--color-stage-muted);
+}
+.jc.is-enhanced .jc-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: absolute;
+  inset: auto var(--space-4) var(--space-4);
+  z-index: var(--z-sticky);
+}
+.jc-prev-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.jc-count {
+  font-family: var(--font-mono);
+  font-size: var(--text-meta);
+  color: var(--color-stage-muted);
+  font-variant-numeric: tabular-nums;
+}
+.jc-btn:disabled {
+  opacity: 0.5;
+}
+.jc-stage :focus-visible {
+  outline: var(--border-focus) solid var(--color-stage-text);
+  outline-offset: var(--border-focus);
+}
+/* The same four journeys stay a real list for screen readers; the drawn stage carries the same
+   words visually, so the list is clipped rather than removed. */
+.jc.is-enhanced .jc-list {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.jc.is-enhanced .jc-credit {
+  position: absolute;
+  inset: auto calc(var(--space-4) + var(--size-control) + var(--space-3)) calc(var(--space-4) + var(--space-3)) auto;
+  z-index: var(--z-sticky);
+  margin: 0;
+  padding: 0;
+  color: var(--color-stage-muted);
+  font-size: var(--text-caption);
+  text-align: end;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .jc.is-enhanced .jc-controls {
+    inset: auto var(--space-8) var(--space-6);
+  }
+  .jc.is-enhanced .jc-credit {
+    inset: auto calc(var(--space-8) + var(--size-control) + var(--space-3)) calc(var(--space-6) + var(--space-3)) auto;
+  }
+}
+@media (min-width: 1200px) {
+  .jc.is-enhanced .jc-caption .jc-title {
+    font-size: var(--text-title);
+  }
+}
+@media (max-width: 767px) {
+  .jc.is-enhanced .jc-credit,
+  .jc-prev-group .jc-count {
+    display: none;
+  }
+  .jc.is-enhanced .jc-top {
+    inset-block-start: var(--space-8);
+  }
+  .jc.is-enhanced .jc-caption .jc-title {
+    font-size: var(--text-h2);
+  }
+  .jc.is-enhanced .jc-section-title {
+    font-size: var(--text-title-sm);
+  }
+}

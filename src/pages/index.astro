@@ -8,8 +8,10 @@ export const prerender = true;
 import '../styles/landing-motion.css';
 import '../styles/hero-typewriter.css';
 import '../styles/scene-ride.css';
+import '../styles/journey-carousel.css';
 import HeroScene from '../components/motion/HeroScene';
 import SceneRide from '../components/landing/SceneRide';
+import JourneyCarousel from '../components/landing/JourneyCarousel';
 import Reveal from '../components/motion/Reveal';
 import App from "../layouts/App.astro";
 import { Accordion, type AccordionItem } from "../components/ui/accordion";
@@ -334,34 +336,9 @@ const faq: AccordionItem[] = [
        ScrollTrigger enhancement pins and scrubs it from 768 px wide and 600 px tall. -->
   <SceneRide scenes={steps} client:visible />
 
-  <!-- What your agent handles: the four journeys, in their static finished state. -->
-  <section class="py-20" id="journeys" aria-labelledby="j-title">
-    <div class={`${wrap} grid gap-4`}>
-      <p class={eyebrow}><span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>What your agent handles</p>
-      <h2 class={sectionTitle} id="j-title">Built around the inbox <em>you already use.</em></h2>
-      <ol class="mx-auto mt-6 grid max-w-[var(--layout-site)] gap-12 md:grid-cols-2">
-        {
-          journeys.map((journey) => (
-            <li class="grid justify-items-center gap-3 text-center">
-              <img
-                src={journey.image}
-                alt={journey.alt}
-                width="900"
-                height="900"
-                loading="lazy"
-                class="h-auto w-[min(320px,80%)] rounded-full object-cover shadow-pop"
-              />
-              <h3 class="font-heading text-h2 font-normal leading-heading tracking-heading text-text">
-                {journey.title}
-              </h3>
-              <p class="max-w-[34rem] text-base leading-relaxed text-text-muted">{journey.body}</p>
-            </li>
-          ))
-        }
-      </ol>
-      <p class="mt-4 text-center text-caption text-text-muted">Photos: rawpixel and StockSnap (CC0).</p>
-    </div>
-  </section>
+  <!-- What your agent handles: the journey carousel (ticket 032). The Remotion Player arrives through
+       a dynamic import() when the section nears the viewport; reduced motion shows the static list. -->
+  <JourneyCarousel journeys={journeys} client:visible />
 
   <!-- Consent and privacy, with the sample participant list. -->
   <section class="pb-20 pt-0" aria-labelledby="c-title">
