@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Home overview and meetings library for MeetScript
-status: doing
+status: blocked
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts"
 budget: 8
@@ -32,3 +32,6 @@ The product content of Home (the continue card on the last meeting or the live c
 
 ## Evidence
 One screenshot per screen, state and viewport under `evidence/017/`, named by the factory rule (`S-10`, `S-13`). The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:12:14+00:00)

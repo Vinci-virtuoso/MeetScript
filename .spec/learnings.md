@@ -36,3 +36,4 @@
 - 014: loginbase exports `revokeSession`, so a per-device sign out is `POST /auth/web/sessions/:id/revoke`; the auth check also reads a `.on(...)` 405 guard as a route, so mark it `// @public`.
 - 2026-12-10 015 blocked: TDD: source changed but no test changed
 - 2026-12-10 016 blocked: no changes since the checkpoint
+- 2026-12-10 017 blocked: no changes since the checkpoint
