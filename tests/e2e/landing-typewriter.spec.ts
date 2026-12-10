@@ -412,7 +412,8 @@ test.describe("live scene", () => {
 
   test("a fine pointer turns the machine at most 4 degrees of yaw and 2 of pitch, eased", async ({ page }) => {
     await live(page);
-    const box = await page.locator(STAGE).boundingBox();
+    // The scene reads the pointer against the canvas, which can be taller than the stage box.
+    const box = await page.locator('canvas[data-ready="true"]').boundingBox();
     expect(box).not.toBeNull();
     // The tilt eases toward the pointer on the render loop, so each step is polled.
     await page.mouse.move(box!.x + box!.width * 0.94, box!.y + box!.height * 0.15);
