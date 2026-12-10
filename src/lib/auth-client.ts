@@ -9,6 +9,7 @@ export class ApiClientError extends Error {
     public readonly code: string,
     message: string,
     public readonly fields: Record<string, unknown> = {},
+    public readonly requestId: string | null = null,
   ) {
     super(message);
     this.name = "ApiClientError";
@@ -48,7 +49,14 @@ export async function errorFrom(response: Response): Promise<ApiClientError> {
     // no JSON body
   }
   const { error, message, ...fields } = body;
-  return new ApiClientError(response.status, typeof error === "string" ? error : "http_error", typeof message === "string" ? message : `Request failed (${response.status}).`, fields);
+  const requestId = response.headers.get("X-Request-Id");
+  return new ApiClientError(
+    response.status,
+    typeof error === "string" ? error : "http_error",
+    typeof message === "string" ? message : `Request failed (${response.status}).`,
+    fields,
+    requestId,
+  );
 }
 
 function setToken(token: string, expiresIn: number): void {

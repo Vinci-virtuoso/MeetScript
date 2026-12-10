@@ -64,8 +64,8 @@ export function resolveMinutesBody(body: MinutesBody, segments: TranscriptSegmen
   return { ...body, sections };
 }
 
-/** The source offset the minutes gave an action, matched by its title. */
-function actionSeconds(action: ActionItem, body: MinutesBody): number | null {
+/** The source offset the minutes gave an action, matched by its title. The Actions page reuses it. */
+export function actionSeconds(action: ActionItem, body: MinutesBody): number | null {
   const title = action.title.trim().toLowerCase();
   for (const section of body.sections) {
     for (const claim of section.claims) {

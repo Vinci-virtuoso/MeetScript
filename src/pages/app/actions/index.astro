@@ -1,0 +1,18 @@
+---
+// S-17 Actions: the actions the minutes found, filtered to open. The island reads GET /api/actions,
+// edits through PATCH /api/actions/:id and resolves a revision conflict in the drawer. The shell is
+// the mockup's app frame.
+import Base from "../../../layouts/Base.astro";
+import AppShell from "../../../components/shell/AppShell.astro";
+import { ActionsPage } from "../../../components/ActionsPage";
+---
+
+<Base
+  title="Actions"
+  description="Review, edit and complete the actions the minutes found, with their sources."
+  noindex
+>
+  <AppShell current="/app/actions" title="Actions">
+    <ActionsPage client:load />
+  </AppShell>
+</Base>

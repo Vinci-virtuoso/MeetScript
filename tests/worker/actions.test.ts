@@ -54,9 +54,9 @@ interface Actor {
 
 let counter = 0;
 
-async function actor(): Promise<Actor> {
+async function actor(name = "actions"): Promise<Actor> {
   counter += 1;
-  const email = `actions-${counter}-${Date.now()}@example.com`;
+  const email = `${name}.${counter}.${Date.now()}@example.com`;
   const { user } = await findOrCreateUser(env.DB, email);
   const token = await signAccessToken(env.JWT_SECRET!, user.id, `session-${user.id}`);
   return { token, email, userId: user.id };
@@ -110,9 +110,9 @@ const MINUTES = {
 };
 
 async function seed(): Promise<Seeds> {
-  const owner = await actor();
-  const maya = await actor();
-  const dmitri = await actor();
+  const owner = await actor("maya.okafor");
+  const maya = owner;
+  const dmitri = await actor("dmitri.volkov");
   const workspace = await createWorkspace(env.DB, {
     ownerId: owner.userId,
     name: "Product team",

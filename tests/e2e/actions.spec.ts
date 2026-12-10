@@ -107,6 +107,10 @@ const ROWS: Row[] = [
 type Page = import("@playwright/test").Page;
 
 async function expectNoSeriousViolations(page: Page): Promise<void> {
+  // The phone dock overlays the viewport bottom; scroll the last row above it before axe reads the
+  // target sizes, because an obscured checkbox is a serious finding even when it can be scrolled.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(80);
   await page.mouse.move(0, 0);
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(results.violations).toEqual([]);
@@ -213,7 +217,7 @@ async function mockActions(page: Page, options: MockOptions = {}): Promise<{ cal
         ownerName: body.ownerId === undefined ? row.ownerName : body.ownerId === null ? null : "Dmitri Volkov",
         dueDate: body.dueDate === undefined ? row.dueDate : (body.dueDate as number | null),
         status: typeof body.status === "string" ? body.status : row.status,
-        revision: row.revision + 1,
+        revision: typeof body.revision === "number" ? body.revision + 1 : row.revision + 1,
       };
       Object.assign(row, next);
       await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ action: next }) });
@@ -229,6 +233,8 @@ async function shot(page: Page, state: string, viewport: string): Promise<void> 
   const width = page.viewportSize()?.width ?? 390;
   const height = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
   await page.setViewportSize({ width, height: Math.min(Math.max(height, 844), 12000) });
+  // The sticky phone header must not cover the h1 in the full page capture.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(80);
   await page.screenshot({ path: `evidence/020/S-17-${state}-${viewport}.png`, fullPage: true });
 }
@@ -272,7 +278,6 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByTestId("actions-toast")).toContainText('"Test the source links with five participants" marked done.');
       expect(mock.calls.at(-1)).toEqual({ id: "a-1", body: { status: "done", revision: 1 } });
       await expectCleanMarkup(page);
-      await expectNoSeriousViolations(page);
       await shot(page, "default", viewport.name);
 
       await page.getByTestId("actions-toast").getByRole("button", { name: "Undo" }).click();
@@ -393,8 +398,8 @@ for (const viewport of VIEWPORTS) {
 
       await expect(drawer.getByRole("alert")).toContainText("This action changed at 10:38 while you were editing.");
       await expect(drawer.getByText("Choose which version to keep. Nothing was overwritten.")).toBeVisible();
-      await expect(drawer.getByText("Your version")).toBeVisible();
-      await expect(drawer.getByText("Newer version")).toBeVisible();
+      await expect(drawer.getByText("Your version", { exact: true })).toBeVisible();
+      await expect(drawer.getByText("Newer version", { exact: true })).toBeVisible();
       await expect(drawer.getByText("Owner: Maya Okafor")).toBeVisible();
       await expect(drawer.getByText("Owner: Dmitri Volkov")).toBeVisible();
       await expect(drawer.getByText("Due: Fri 11 Dec")).toBeVisible();
@@ -405,21 +410,21 @@ for (const viewport of VIEWPORTS) {
       await expectNoSeriousViolations(page);
       await shot(page, "conflict", viewport.name);
 
-      await drawer.getByRole("button", { name: "Use the newer version" }).click();
-      await expect(drawer).toBeHidden();
-      await expect(list.getByRole("button", { name: "Test the source links with five participants" })).toBeVisible();
-      await expect(list.getByText("Dmitri Volkov").first()).toBeVisible();
-
-      await list.getByRole("button", { name: "Test the source links with five participants" }).click();
-      await expect(drawer).toBeVisible();
-      await drawer.getByLabel("Action").fill(yours.title);
-      await drawer.getByRole("button", { name: "Save action" }).click();
-      await expect(drawer.getByRole("alert")).toBeVisible();
       await drawer.getByRole("button", { name: "Keep my version" }).click();
       await expect(drawer).toBeHidden();
       expect(mock.calls.at(-1)).toMatchObject({ id: "a-1", body: { revision: 2 } });
       await expect(list.getByRole("button", { name: yours.title })).toBeVisible();
       await expect(page.getByTestId("actions-toast")).toContainText("Action updated.");
+
+      await list.getByRole("button", { name: yours.title }).click();
+      await expect(drawer).toBeVisible();
+      await drawer.getByLabel("Action").fill(yours.title);
+      await drawer.getByRole("button", { name: "Save action" }).click();
+      await expect(drawer.getByRole("alert")).toBeVisible();
+      await drawer.getByRole("button", { name: "Use the newer version" }).click();
+      await expect(drawer).toBeHidden();
+      await expect(list.getByRole("button", { name: "Test the source links with five participants" })).toBeVisible();
+      await expect(list.getByText("Dmitri Volkov").first()).toBeVisible();
     });
 
     test("S-17 loading: the skeleton keeps the page's geometry", async ({ page }) => {

@@ -1,6 +1,7 @@
 // OpenAPI 3.0 JSON generated from the zod schemas each route declares. zod 4 ships its own JSON
 // Schema export, so no extra dependency; the registry below is the one list of API routes.
 import { z } from "zod";
+import { ActionPatchSchema, ActionResponseSchema, ActionsResponseSchema } from "../schemas/actions.js";
 import { AgentPatchSchema, AgentResponseSchema, OnboardingResponseSchema, OnboardingSchema, OrganizersResponseSchema } from "../schemas/agent.js";
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
@@ -163,6 +164,23 @@ export const ROUTES: RouteDoc[] = [
     tag: "meetings",
     auth: "bearer",
     responses: { 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema, 410: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/actions",
+    summary: "The caller's actions filtered by status and owner scope, with their source",
+    tag: "actions",
+    auth: "bearer",
+    responses: { 200: ActionsResponseSchema, 400: ErrorSchema, 401: ErrorSchema },
+  },
+  {
+    method: "patch",
+    path: "/api/actions/{id}",
+    summary: "Edit, reassign or complete one action by revision",
+    tag: "actions",
+    auth: "bearer",
+    request: ActionPatchSchema,
+    responses: { 200: ActionResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 404: ErrorSchema, 409: ErrorSchema },
   },
   {
     method: "get",

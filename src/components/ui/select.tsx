@@ -17,12 +17,14 @@ interface SelectProps {
   id?: string
   disabled?: boolean
   className?: string
+  /** Keep the open list in flow (the action drawer) instead of overlaying what follows. */
+  inline?: boolean
 }
 
 // A listbox select on a real button: arrows move between options, Enter or Space picks, Escape
 // closes and returns focus to the trigger. No native <select> (the design forbids it) and no inline
 // positioning style.
-function Select({ value, items, onValueChange, labelId, id, disabled, className }: SelectProps) {
+function Select({ value, items, onValueChange, labelId, id, disabled, className, inline = false }: SelectProps) {
   const [open, setOpen] = React.useState(false)
   const wrapperRef = React.useRef<HTMLDivElement>(null)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
@@ -123,7 +125,10 @@ function Select({ value, items, onValueChange, labelId, id, disabled, className 
           id={listId}
           role="listbox"
           aria-labelledby={labelId}
-          className="absolute z-[var(--z-dropdown)] mt-1 grid w-full gap-0.5 rounded-[var(--radius-md)] border border-border bg-surface-raised p-1 shadow-[var(--shadow-md)]"
+          className={cn(
+            "z-[var(--z-dropdown)] mt-1 grid w-full gap-0.5 rounded-[var(--radius-md)] border border-border bg-surface-raised p-1 shadow-[var(--shadow-md)]",
+            inline ? "relative" : "absolute",
+          )}
         >
           {items.map((item, index) => (
             <li

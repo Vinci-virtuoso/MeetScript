@@ -19,7 +19,7 @@ export * from "./inbound-messages.js";
 export * from "./transcripts.js";
 export * from "./transcript-segments.js";
 export * from "./minutes.js";
-export * from "./action-items.js";
+export * from "./actions.js";
 export * from "./conversations.js";
 export * from "./messages.js";
 export * from "./chat-citations.js";
