@@ -108,3 +108,6 @@
 - 027: the recap failure opt-in lives in `agent_prefs` (one owner-scoped row, a missing row is the default off); `GET /api/agent` carries `recapFailureEmail` so Account and Agent Settings need no second read, and `PATCH /api/agent/prefs` answers `{ prefs }`.
 - 027: a failed recap notifies the owner from `sendDelivery`'s catch branch only when `recapFailureEmailEnabled` is true, through the same seam provider, keyed `recap-failure:<deliveryId>` so a retry inside the provider window sends one email; the notification never changes the delivery row.
 - 027: `tests/e2e/join.spec.ts` is stale against the 026 usage DTO (it omits `workspaceName`, `scheduled` fields and `heldOccurrences`), so its 16 cases fail before the dialog form renders; that belongs to ticket 033.
+- 028: GET /api/home opens on a live capture first, then the meeting with the newest updated_at; the continue card never shows cited lines for a capture in progress.
+- 028: a recap source link is /app/meetings/:id?guest=1&grant=<token>; the token is an HMAC of sendIntentId so a retry reuses one grant, and the guest page must pass the page's grant into guestMeetingUrl or the read answers 401.
+- 028: the motion check scans dist for exit-intent, shaming and scarcity patterns and src for beforeunload outside a *Form.tsx; keep new copy inside those bounds.
