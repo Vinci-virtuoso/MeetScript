@@ -1,7 +1,7 @@
 ---
 id: 033
 title: Regression repair from full verification
-status: doing
+status: done
 deps: []
 verify: "npm run verify"
 scope_out: []
