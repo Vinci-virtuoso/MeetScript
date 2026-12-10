@@ -1,7 +1,7 @@
 ---
 id: 017
 title: Home overview and meetings library for MeetScript
-status: doing
+status: blocked
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts"
 budget: 8
@@ -35,3 +35,32 @@ One screenshot per screen, state and viewport under `evidence/017/`, named by th
 
 ## Blocked
 no changes since the checkpoint (attempt 2, 2026-12-10T03:12:14+00:00)
+
+## Blocked
+verify failed: npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/home-meetings.test.ts && npx playwright test tests/e2e/home-meetings.spec.ts
+Failure lines:
+ ❯  worker  tests/worker/home-meetings.test.ts (2 tests | 2 failed) 19ms
+   × requires sign-in for GET /api/home 16ms
+   × requires sign-in for GET /api/meetings 1ms
+ FAIL   worker  tests/worker/home-meetings.test.ts > requires sign-in for GET /api/home
+ FAIL   worker  tests/worker/home-meetings.test.ts > requires sign-in for GET /api/meetings
+AssertionError: expected 404 to be 401 // Object.is equality
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+---
+Last lines:
+ ❯ tests/worker/home-meetings.test.ts:11:27
+      9|   await waitOnExecutionContext(ctx);
+     10|
+     11|   expect(response.status).toBe(401);
+       |                           ^
+     12|   expect(await response.json()).toMatchObject({
+     13|     error: "unauthorized",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  05:02:31
+   Duration  5.03s (transform 1.54s, setup 361ms, import 3.48s, tests 19ms, environment 0ms) (attempt 2, 2026-12-10T05:02:37+00:00)
