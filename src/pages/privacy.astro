@@ -38,7 +38,7 @@ const head = "border-b border-border py-3 pr-3 text-left font-semibold text-text
   description="What MeetScript stores, where it lives, how long it stays and how deletion works."
   current="/privacy"
 >
-  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 min-[1200px]:px-12">
+  <div class="mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 wide:px-12">
     <header class="grid gap-4 pb-8 pt-10">
       <p class="inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted">
         <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>Privacy notice
@@ -70,8 +70,8 @@ const head = "border-b border-border py-3 pr-3 text-left font-semibold text-text
       </div>
     </header>
 
-    <div class="grid gap-10 min-[1200px]:grid-cols-[220px_minmax(0,1fr)] min-[1200px]:gap-16">
-      <nav class="hidden content-start min-[1200px]:sticky min-[1200px]:top-8 min-[1200px]:grid" aria-label="On this page">
+    <div class="grid gap-10 wide:grid-cols-[220px_minmax(0,1fr)] wide:gap-16">
+      <nav class="hidden content-start wide:sticky wide:top-8 wide:grid" aria-label="On this page">
         {
           sections.map((section) => (
             <a

@@ -12,6 +12,14 @@
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
+/* The design's two breakpoints: 768 px (md) and 1200 px (wide). A named theme breakpoint is sorted
+   by width, so the 1200 px utilities are emitted after the 768 px ones. A pixel-arbitrary variant
+   is emitted in the order the utilities are met while scanning, which let a later md: rule win at
+   1280 px (ticket 033). */
+@theme {
+  --breakpoint-wide: 75rem;
+}
+
 @theme inline reference {
   /* shadcn semantic names -> MeetScript tokens */
   --color-background: var(--color-bg);

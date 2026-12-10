@@ -104,7 +104,7 @@ function LoadingState() {
         <span className="size-4 rounded-full border-2 border-current border-e-transparent" aria-hidden="true" />
         Loading the conversation...
       </p>
-      <div className="chat grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_320px]" aria-hidden="true">
+      <div className="chat grid gap-6 wide:grid-cols-[minmax(0,1fr)_320px]" aria-hidden="true">
         <div className="grid content-start gap-6">
           <Skeleton className="h-10 w-3/5 rounded-[var(--radius-lg)]" />
           <Skeleton className="h-4 w-11/12" />
@@ -495,7 +495,7 @@ function ChatPage() {
       {view.kind === "error" && <LoadError message={view.message} requestId={view.requestId} onRetry={() => void load()} />}
 
       {view.kind === "ready" && (
-        <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="grid gap-6 wide:grid-cols-[minmax(0,1fr)_320px]">
           <div role="log" aria-label="Conversation" aria-live="off" className="grid content-start gap-6">
             {messages.length === 0 && phase === "idle" && <EmptyThread onAsk={(question) => void send(question)} />}
 
@@ -546,7 +546,7 @@ function ChatPage() {
             </aside>
           )}
 
-          <div className="min-[1200px]:col-start-1">
+          <div className="wide:col-start-1">
             <Composer
               value={input}
               onChange={setInput}

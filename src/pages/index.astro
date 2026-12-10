@@ -18,9 +18,9 @@ import { SITE } from "../site.js";
 const eyebrow =
   "inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted";
 const wrap =
-  "mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 min-[1200px]:px-12";
+  "mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 wide:px-12";
 const sectionTitle =
-  "font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title min-[1200px]:text-display-sm";
+  "font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title wide:text-display-sm";
 const lead = "text-lead leading-relaxed text-text-muted";
 const primaryPill =
   "inline-flex min-h-[52px] items-center gap-2 rounded-full bg-action pl-6 pr-2 text-base font-semibold text-action-text no-underline shadow-[var(--shadow-key)] transition-colors hover:bg-action-hover";
@@ -191,11 +191,11 @@ const faq: AccordionItem[] = [
 <App title={`${SITE.name}: ${SITE.tagline}`} description={SITE.description} current="/">
   <Reveal client:visible />
   <!-- Hero: one idea, one primary action, the typewriter poster as the LCP image. -->
-  <section class="relative pb-12 pt-6 min-[1200px]:pb-16 min-[1200px]:pt-10" aria-labelledby="hero-title">
+  <section class="relative pb-12 pt-6 wide:pb-16 wide:pt-10" aria-labelledby="hero-title">
     <div
-      class="mx-auto grid w-full max-w-[var(--layout-site)] gap-8 px-4 md:px-8 min-[1200px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] min-[1200px]:items-center min-[1200px]:px-12"
+      class="mx-auto grid w-full max-w-[var(--layout-site)] gap-8 px-4 md:px-8 wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-center wide:px-12"
     >
-      <div class="grid max-w-[var(--layout-hero-copy)] content-start gap-5 min-[1200px]:gap-6">
+      <div class="grid max-w-[var(--layout-hero-copy)] content-start gap-5 wide:gap-6">
         <p class={eyebrow}>
           <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>
           <strong class="font-medium text-text">Personal meeting agent</strong>
@@ -203,7 +203,7 @@ const faq: AccordionItem[] = [
         </p>
         <h1
           id="hero-title" data-motion="Hero headline"
-          class="font-heading text-display-sm font-normal leading-display tracking-display text-text md:text-display min-[1200px]:text-display-xl"
+          class="font-heading text-display-sm font-normal leading-display tracking-display text-text md:text-display wide:text-display-xl"
         >
           <span class="block">Your meetings, </span>
           <span class="block"><em>with receipts</em><span class="text-brand">.</span></span>
@@ -257,7 +257,7 @@ const faq: AccordionItem[] = [
 
   <!-- Proof: they said / you get, one sample meeting. -->
   <section data-motion="Proof reveal" class="bg-band text-band-text" aria-labelledby="proof-title">
-    <div class={`${wrap} py-20 min-[1200px]:py-32`}>
+    <div class={`${wrap} py-20 wide:py-32`}>
       <div class="mb-10 grid max-w-[720px] gap-4">
         <p class="inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-band-muted">
           <span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>Before and after · one sample meeting
@@ -319,10 +319,10 @@ const faq: AccordionItem[] = [
   </section>
 
   <!-- The promise in one sentence. -->
-  <section class="py-20 min-[1200px]:py-32" aria-label="What MeetScript promises">
+  <section class="py-20 wide:py-32" aria-label="What MeetScript promises">
     <div class={wrap}>
       <p
-        class="max-w-[18ch] font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-display-sm min-[1200px]:ml-[16.6667%] min-[1200px]:max-w-[20ch] min-[1200px]:text-display"
+        class="max-w-[18ch] font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-display-sm wide:ml-[16.6667%] wide:max-w-[20ch] wide:text-display"
         data-motion="Tagline reveal" role="group" aria-label="Every decision keeps a line back to the moment someone said it."
       >
         {'Every decision keeps a line back to the moment someone said it.'.split(' ').map(word => <><span aria-hidden="true">{word}</span>{' '}</>)}
@@ -366,7 +366,7 @@ const faq: AccordionItem[] = [
   <!-- Consent and privacy, with the sample participant list. -->
   <section class="pb-20 pt-0" aria-labelledby="c-title">
     <div
-      class={`${wrap} grid gap-8 min-[1200px]:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] min-[1200px]:items-center min-[1200px]:gap-16`}
+      class={`${wrap} grid gap-8 wide:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] wide:items-center wide:gap-16`}
     >
       <div class="grid gap-6">
         <div class="grid max-w-[720px] gap-4">
@@ -379,7 +379,7 @@ const faq: AccordionItem[] = [
             disclosure and consent steps pass, and it never joins a meeting that needs a Google sign-in.
           </p>
         </div>
-        <dl class="grid gap-4 min-[1200px]:grid-cols-2">
+        <dl class="grid gap-4 wide:grid-cols-2">
           {
             facts.map((fact) => (
               <div class="grid gap-1 border-t border-border pt-4">
@@ -449,7 +449,7 @@ const faq: AccordionItem[] = [
 
   <!-- FAQ -->
   <section class="pb-20 pt-0" aria-labelledby="faq-title">
-    <div class={`${wrap} grid gap-8 min-[1200px]:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] min-[1200px]:gap-16`}>
+    <div class={`${wrap} grid gap-8 wide:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] wide:gap-16`}>
       <div class="grid content-start gap-3">
         <p class={eyebrow}><span aria-hidden="true" class="size-2 rounded-full bg-brand"></span>Questions</p>
         <h2 class={sectionTitle} id="faq-title">Before you <em>invite it.</em></h2>
@@ -463,7 +463,7 @@ const faq: AccordionItem[] = [
   <!-- Final call to action -->
   <section data-motion="Final call" class="bg-band text-band-text" aria-labelledby="final-title">
     <div
-      class={`${wrap} grid justify-items-start gap-6 py-20 min-[1200px]:grid-cols-[minmax(0,1fr)_auto] min-[1200px]:items-end`}
+      class={`${wrap} grid justify-items-start gap-6 py-20 wide:grid-cols-[minmax(0,1fr)_auto] wide:items-end`}
     >
       <div class="grid gap-4">
         <h2 data-final-item class={sectionTitle} id="final-title">Give your next meeting <em>a paper trail.</em></h2>

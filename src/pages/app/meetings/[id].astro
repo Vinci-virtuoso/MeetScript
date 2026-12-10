@@ -19,7 +19,7 @@ const guest = Astro.url.searchParams.get("guest") === "1";
   {
     guest ? (
       <div class="min-h-screen">
-        <header class="mx-auto flex w-full max-w-[var(--layout-site)] flex-wrap items-center gap-3 px-4 py-4 md:px-8 min-[1200px]:px-12">
+        <header class="mx-auto flex w-full max-w-[var(--layout-site)] flex-wrap items-center gap-3 px-4 py-4 md:px-8 wide:px-12">
           <a href="/" aria-label="MeetScript home" class="inline-flex min-h-11 items-center gap-2 text-text no-underline">
             <span aria-hidden="true" class="grid size-[30px] place-items-center rounded-full shadow-[inset_0_0_0_2px_var(--color-text)]">
               <span class="size-2.5 rounded-full bg-brand" />
@@ -28,7 +28,7 @@ const guest = Astro.url.searchParams.get("guest") === "1";
           </a>
           <span data-guest-viewer class="text-sm text-text-muted" />
         </header>
-        <main id="main" class="mx-auto grid w-full max-w-[var(--layout-content)] content-start gap-6 px-4 pb-16 md:px-8 min-[1200px]:px-12">
+        <main id="main" class="mx-auto grid w-full max-w-[var(--layout-content)] content-start gap-6 px-4 pb-16 md:px-8 wide:px-12">
           <MeetingDetail id={id} guest client:load />
         </main>
       </div>

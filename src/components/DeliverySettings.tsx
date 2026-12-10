@@ -134,7 +134,7 @@ function PolicyCards({
   onToggleGuest: () => void;
 }) {
   return (
-    <div className="grid gap-4 min-[1200px]:grid-cols-2 min-[1200px]:gap-6">
+    <div className="grid gap-4 wide:grid-cols-2 wide:gap-6">
       <Card className="gap-0 rounded-[var(--radius-lg)] border border-border bg-surface py-0 shadow-xs ring-0">
         <div className="grid gap-1 px-5 pt-5">
           <h2 className="text-base font-semibold">Approved recipients</h2>
@@ -298,8 +298,8 @@ function HistoryTable({
   }
   return (
     <div className="mt-4 overflow-x-auto">
-      <table className="block w-full border-collapse text-sm min-[1200px]:table">
-        <thead className="hidden min-[1200px]:table-header-group">
+      <table className="block w-full border-collapse text-sm wide:table">
+        <thead className="hidden wide:table-header-group">
           <tr>
             <th scope="col" className="border-b border-border px-5 py-3 text-left font-mono text-caption font-normal uppercase tracking-label text-text-muted">Sent</th>
             <th scope="col" className="border-b border-border px-5 py-3 text-left font-mono text-caption font-normal uppercase tracking-label text-text-muted">Meeting</th>
@@ -308,27 +308,27 @@ function HistoryTable({
             <th scope="col" className="border-b border-border px-5 py-3 text-left font-mono text-caption font-normal uppercase tracking-label text-text-muted"><span className="sr-only">Action</span></th>
           </tr>
         </thead>
-        <tbody className="block min-[1200px]:table-row-group">
+        <tbody className="block wide:table-row-group">
           {rows.map((row) => (
-            <tr key={row.id} className="grid gap-1 border-b border-border px-5 py-3 last:border-b-0 min-[1200px]:table-row">
-              <td data-label="Sent" className="flex justify-between gap-3 font-mono text-meta text-text before:text-left before:font-body before:text-caption before:text-text-muted before:content-[attr(data-label)] min-[1200px]:table-cell min-[1200px]:border-b min-[1200px]:border-border min-[1200px]:px-5 min-[1200px]:py-3 min-[1200px]:before:content-none">
-                <span className="text-right min-[1200px]:text-left">{sentLabel(row.sentAt)}</span>
+            <tr key={row.id} className="grid gap-1 border-b border-border px-5 py-3 last:border-b-0 wide:table-row">
+              <td data-label="Sent" className="flex justify-between gap-3 font-mono text-meta text-text before:text-left before:font-body before:text-caption before:text-text-muted before:content-[attr(data-label)] wide:table-cell wide:border-b wide:border-border wide:px-5 wide:py-3 wide:before:content-none">
+                <span className="text-right wide:text-left">{sentLabel(row.sentAt)}</span>
               </td>
-              <td data-label="Meeting" className="flex justify-between gap-3 text-text before:text-left before:text-caption before:text-text-muted before:content-[attr(data-label)] min-[1200px]:table-cell min-[1200px]:border-b min-[1200px]:border-border min-[1200px]:px-5 min-[1200px]:py-3 min-[1200px]:before:content-none">
-                <span className="min-w-0 break-words text-right min-[1200px]:text-left">{row.meetingTitle}</span>
+              <td data-label="Meeting" className="flex justify-between gap-3 text-text before:text-left before:text-caption before:text-text-muted before:content-[attr(data-label)] wide:table-cell wide:border-b wide:border-border wide:px-5 wide:py-3 wide:before:content-none">
+                <span className="min-w-0 break-words text-right wide:text-left">{row.meetingTitle}</span>
               </td>
-              <td data-label="Recipient" className="flex justify-between gap-3 before:text-left before:text-caption before:text-text-muted before:content-[attr(data-label)] min-[1200px]:table-cell min-[1200px]:border-b min-[1200px]:border-border min-[1200px]:px-5 min-[1200px]:py-3 min-[1200px]:before:content-none">
-                <span className="min-w-0 break-all text-right font-mono text-meta text-text min-[1200px]:text-left">{row.recipientEmail}</span>
+              <td data-label="Recipient" className="flex justify-between gap-3 before:text-left before:text-caption before:text-text-muted before:content-[attr(data-label)] wide:table-cell wide:border-b wide:border-border wide:px-5 wide:py-3 wide:before:content-none">
+                <span className="min-w-0 break-all text-right font-mono text-meta text-text wide:text-left">{row.recipientEmail}</span>
               </td>
-              <td data-label="Status" className="flex justify-between gap-3 before:text-left before:text-caption before:text-text-muted before:content-[attr(data-label)] min-[1200px]:table-cell min-[1200px]:border-b min-[1200px]:border-border min-[1200px]:px-5 min-[1200px]:py-3 min-[1200px]:before:content-none">
-                <span className="grid justify-items-end gap-1 min-[1200px]:justify-items-start">
+              <td data-label="Status" className="flex justify-between gap-3 before:text-left before:text-caption before:text-text-muted before:content-[attr(data-label)] wide:table-cell wide:border-b wide:border-border wide:px-5 wide:py-3 wide:before:content-none">
+                <span className="grid justify-items-end gap-1 wide:justify-items-start">
                   <StatusBadge status={row.status} />
                   {row.status === "failed" && row.lastError && (
                     <span className="block text-caption text-text-muted">{row.lastError}</span>
                   )}
                 </span>
               </td>
-              <td data-label="Action" className="flex justify-end pt-1 min-[1200px]:table-cell min-[1200px]:border-b min-[1200px]:border-border min-[1200px]:px-5 min-[1200px]:py-3 min-[1200px]:before:content-none">
+              <td data-label="Action" className="flex justify-end pt-1 wide:table-cell wide:border-b wide:border-border wide:px-5 wide:py-3 wide:before:content-none">
                 {row.status === "failed" && row.retryable && (
                   <Button
                     variant="outline"

@@ -21,11 +21,11 @@ type RideSnapshot = {
 type Trigger = { progress: number; getVelocity(): number };
 type Gsap = typeof import("gsap").gsap;
 
-const wrap = "mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 min-[1200px]:px-12";
+const wrap = "mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 wide:px-12";
 const eyebrow =
   "inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted";
 const sectionTitle =
-  "font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title min-[1200px]:text-display-sm";
+  "font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title wide:text-display-sm";
 const lead = "text-lead leading-relaxed text-text-muted";
 const chip =
   "inline-flex min-h-6 items-center rounded-full bg-surface-subtle px-2 text-caption font-medium leading-none text-text";

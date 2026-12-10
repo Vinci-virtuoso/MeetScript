@@ -175,7 +175,7 @@ function DetailSkeleton() {
           <Skeleton className="h-8 w-3/5" />
           <Skeleton className="h-3 w-2/5" />
         </div>
-        <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_var(--layout-evidence)]">
+        <div className="grid gap-6 wide:grid-cols-[minmax(0,1fr)_var(--layout-evidence)]">
           <div className="grid gap-3">
             <Skeleton className="h-24 w-full rounded-[var(--radius-md)]" />
             <Skeleton className="h-3 w-11/12" />
@@ -323,7 +323,7 @@ function MinutesView({
     : null;
 
   return (
-    <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_var(--layout-evidence)] min-[1200px]:gap-8">
+    <div className="grid gap-6 wide:grid-cols-[minmax(0,1fr)_var(--layout-evidence)] wide:gap-8">
       <div className="grid max-w-[var(--layout-prose)] gap-8">
         <section className="grid gap-3">
           <h2 className="sr-only">Summary</h2>
@@ -382,7 +382,7 @@ function MinutesView({
         ))}
       </div>
 
-      <aside className="grid content-start gap-4 min-[1200px]:sticky min-[1200px]:top-[calc(var(--size-header)+var(--space-6))]" aria-label={guest ? "Get your own agent" : "Source"}>
+      <aside className="grid content-start gap-4 wide:sticky wide:top-[calc(var(--size-header)+var(--space-6))]" aria-label={guest ? "Get your own agent" : "Source"}>
         {guest ? (
           <div className="grid gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-xs">
             <h2 className="text-base font-semibold text-text">Get your own agent</h2>
@@ -550,7 +550,7 @@ function TranscriptView({
   const unknown = new Set(transcript.segments.filter((row) => row.speaker.toLowerCase().includes("unknown")).map((row) => row.speaker));
 
   return (
-    <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_var(--layout-evidence)] min-[1200px]:gap-8">
+    <div className="grid gap-6 wide:grid-cols-[minmax(0,1fr)_var(--layout-evidence)] wide:gap-8">
       <div className="grid content-start gap-4">
         {!readOnly && (
           <div className="field grid gap-2">
@@ -609,7 +609,7 @@ function TranscriptView({
         </div>
       </div>
 
-      <aside className="grid content-start gap-4 min-[1200px]:sticky min-[1200px]:top-[calc(var(--size-header)+var(--space-6))]">
+      <aside className="grid content-start gap-4 wide:sticky wide:top-[calc(var(--size-header)+var(--space-6))]">
         <section className="grid gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-xs">
           <h2 className="text-base font-semibold text-text">Transcript</h2>
           <dl className="grid gap-2 text-sm">
@@ -728,7 +728,7 @@ function RecapView({
     );
   }
   return (
-    <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_var(--layout-evidence)] min-[1200px]:gap-8">
+    <div className="grid gap-6 wide:grid-cols-[minmax(0,1fr)_var(--layout-evidence)] wide:gap-8">
       <div className="grid content-start gap-4">
         <p className="text-sm text-text-muted">
           {recaps.deliveries.length > 0

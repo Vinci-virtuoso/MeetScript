@@ -161,7 +161,7 @@ function LoadingState() {
         <span aria-hidden="true" className="size-4 rounded-full border-2 border-current border-r-transparent" />
         Loading the schedule…
       </p>
-      <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_340px] min-[1200px]:items-start" aria-hidden="true">
+      <div className="grid gap-6 wide:grid-cols-[minmax(0,1fr)_340px] wide:items-start" aria-hidden="true">
         <div className="grid gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-6 shadow-xs">
           <Skeleton className="h-7 w-1/3" />
           <Skeleton className="h-24 rounded-[var(--radius-md)]" />
@@ -450,7 +450,7 @@ export function ScheduledIsland() {
       {view.kind === "ready" && view.data.rows.length === 0 && <EmptyState />}
 
       {view.kind === "ready" && view.data.rows.length > 0 && params.view === "month" && (
-        <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_340px] min-[1200px]:items-start">
+        <div className="grid gap-6 wide:grid-cols-[minmax(0,1fr)_340px] wide:items-start">
           <Calendar
             occurrences={calendarRows}
             selected={selected}

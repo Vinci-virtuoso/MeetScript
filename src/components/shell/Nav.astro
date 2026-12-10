@@ -14,7 +14,7 @@ const isCurrent = (href: string) =>
 ---
 
 <header class="relative z-10" data-site-nav>
-  <div class="mx-auto flex min-h-[72px] w-full max-w-[var(--layout-site)] flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 md:gap-x-4 md:px-8 min-[1200px]:px-12">
+  <div class="mx-auto flex min-h-[72px] w-full max-w-[var(--layout-site)] flex-wrap items-center gap-x-2 gap-y-2 px-4 py-2 md:gap-x-4 md:px-8 wide:px-12">
     <a
       href="/"
       aria-label={`${SITE.name} home`}
@@ -29,7 +29,7 @@ const isCurrent = (href: string) =>
     <nav
       aria-label="Main"
       data-nav-links
-      class="order-3 hidden w-full flex-col gap-1 rounded-[var(--radius-lg)] border border-border bg-surface-raised p-2 shadow-pop data-[open=true]:flex min-[1200px]:order-2 min-[1200px]:mx-auto min-[1200px]:flex min-[1200px]:w-auto min-[1200px]:flex-row min-[1200px]:items-center min-[1200px]:gap-2 min-[1200px]:border-0 min-[1200px]:bg-transparent min-[1200px]:p-0 min-[1200px]:shadow-none"
+      class="order-3 hidden w-full flex-col gap-1 rounded-[var(--radius-lg)] border border-border bg-surface-raised p-2 shadow-pop data-[open=true]:flex wide:order-2 wide:mx-auto wide:flex wide:w-auto wide:flex-row wide:items-center wide:gap-2 wide:border-0 wide:bg-transparent wide:p-0 wide:shadow-none"
     >
       {PUBLIC_NAV.map((page) => (
         <a
@@ -48,14 +48,14 @@ const isCurrent = (href: string) =>
       </a>
     </nav>
 
-    <div role="group" aria-label="Account" class="order-2 ml-auto flex min-w-0 items-center gap-2 min-[1200px]:order-3 min-[1200px]:ml-0">
+    <div role="group" aria-label="Account" class="order-2 ml-auto flex min-w-0 items-center gap-2 wide:order-3 wide:ml-0">
       <AccountMenu client:load next={next} />
       <button
         type="button"
         data-nav-toggle
         aria-label="Open the menu"
         aria-expanded="false"
-        class="grid size-11 place-items-center rounded-full border border-transparent text-text transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring min-[1200px]:hidden"
+        class="grid size-11 place-items-center rounded-full border border-transparent text-text transition-colors hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring wide:hidden"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" />

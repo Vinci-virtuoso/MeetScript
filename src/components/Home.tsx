@@ -334,7 +334,7 @@ function ContinueCard({ data }: { data: NonNullable<HomeData["continueCard"]> })
 
 function UsageLine({ usage }: { usage: NonNullable<HomeData["usage"]> }) {
   return (
-    <p className="font-mono text-meta text-text-muted min-[1200px]:col-span-2">
+    <p className="font-mono text-meta text-text-muted wide:col-span-2">
       Operational limits: {count(usage.capturedSeconds / 60)} of {count(usage.limitSeconds / 60)} minutes used this month · one
       recording at a time · <a href="/app/settings/usage" className="underline decoration-border-control underline-offset-4">Usage</a>
     </p>
@@ -361,7 +361,7 @@ function HomeDefault({ data, agent, email }: { data: HomeData; agent: AgentDto |
           </span>
         </p>
       </header>
-      <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1200px]:items-start">
+      <div className="grid gap-6 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] wide:items-start">
         <div className="grid gap-6">
           {data.continueCard && <ContinueCard data={data.continueCard} />}
           <RecentMinutes meetings={data.recentMeetings ?? []} />
@@ -372,7 +372,7 @@ function HomeDefault({ data, agent, email }: { data: HomeData; agent: AgentDto |
           <ActionsCard actions={data.openActions ?? []} />
         </div>
         {data.usage && (
-          <div className="min-[1200px]:col-span-2">
+          <div className="wide:col-span-2">
             <UsageLine usage={data.usage} />
           </div>
         )}
@@ -516,7 +516,7 @@ function HomeLoading() {
           <Skeleton className="h-7 w-2/5" />
           <Skeleton className="h-3 w-3/5" />
         </div>
-        <div className="grid gap-6 min-[1200px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="grid gap-6 wide:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <div className="grid gap-6">
             <div className="grid gap-4 rounded-[var(--radius-lg)] border border-border bg-surface p-5 shadow-xs">
               <Skeleton className="h-3 w-1/3" />

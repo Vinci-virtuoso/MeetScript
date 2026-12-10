@@ -153,11 +153,11 @@ function AccountMenuBody({ next }: { next: string }) {
       <div data-testid="account-signed-in" className="flex items-center gap-1">
         <a
           href="/app"
-          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-text underline-offset-4 hover:underline min-[1200px]:hidden"
+          className="inline-flex min-h-11 items-center rounded-md px-3 text-sm font-medium text-text underline-offset-4 hover:underline wide:hidden"
         >
           Open your notebook
         </a>
-        <nav className="hidden items-center gap-1 min-[1200px]:flex" aria-label="Your notebook">
+        <nav className="hidden items-center gap-1 wide:flex" aria-label="Your notebook">
           {APP_LINKS.map((page) => (
             <a
               key={page.path}

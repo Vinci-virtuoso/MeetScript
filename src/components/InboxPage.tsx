@@ -702,7 +702,7 @@ function InboxPage() {
       {view.kind === "ready" && islandState === "empty" && <EmptyState address={agent?.address ?? "your agent"} onCopy={() => void copyAddress()} />}
 
       {view.kind === "ready" && islandState !== "empty" && (
-        <div className="grid gap-6 min-[1200px]:grid-cols-[380px_minmax(0,1fr)] min-[1200px]:items-start">
+        <div className="grid gap-6 wide:grid-cols-[380px_minmax(0,1fr)] wide:items-start">
           <section aria-label="Invitations" className="rounded-[var(--radius-lg)] border border-border bg-surface shadow-xs">
             <header className="flex flex-wrap items-center justify-between gap-4 px-4 pb-2 pt-5 md:px-5">
               <h2 className="text-base font-semibold">Invitations</h2>
@@ -761,7 +761,7 @@ function LoadingState() {
         </svg>
         Loading invitations…
       </p>
-      <div className="grid gap-6 min-[1200px]:grid-cols-[380px_minmax(0,1fr)] min-[1200px]:items-start" aria-hidden="true">
+      <div className="grid gap-6 wide:grid-cols-[380px_minmax(0,1fr)] wide:items-start" aria-hidden="true">
         <div className="rounded-[var(--radius-lg)] border border-border bg-surface shadow-xs">
           <ul className="grid">
             {[0, 1, 2, 3, 4].map((index) => (
