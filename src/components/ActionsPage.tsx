@@ -136,6 +136,7 @@ function ActionsPage() {
   const [view, setView] = React.useState<View>({ kind: "loading" });
   const [params, setParams] = React.useState<Params>(readParams);
   const [hydrated, setHydrated] = React.useState(false);
+  const [ready, setReady] = React.useState(false);
   const [rows, setRows] = React.useState<ActionRow[]>([]);
   const [self, setSelf] = React.useState<{ id: string; name: string } | null>(null);
   const [editor, setEditor] = React.useState<EditorState | null>(null);
@@ -146,6 +147,7 @@ function ActionsPage() {
   React.useEffect(() => {
     setParams(readParams());
     setHydrated(true);
+    setReady(true);
   }, []);
 
   React.useEffect(() => {
@@ -449,7 +451,7 @@ function ActionsPage() {
   const listRows = view.kind === "ready" ? view.rows : rows;
 
   return (
-    <div data-testid="actions-island" data-state={stateName} data-ready="true" className="grid gap-6">
+    <div data-testid="actions-island" data-state={stateName} data-ready={ready ? "true" : undefined} className="grid gap-6">
       <header className="grid gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="grid gap-2">

@@ -229,6 +229,11 @@ async function mockActions(page: Page, options: MockOptions = {}): Promise<{ cal
   return { calls, rows };
 }
 
+async function gotoActions(page: Page): Promise<void> {
+  await page.goto("/app/actions");
+  await expect(page.getByTestId("actions-island")).toHaveAttribute("data-ready", "true");
+}
+
 async function shot(page: Page, state: string, viewport: string): Promise<void> {
   const width = page.viewportSize()?.width ?? 390;
   const height = await page.evaluate(() => Math.ceil(document.documentElement.scrollHeight));
@@ -246,7 +251,7 @@ for (const viewport of VIEWPORTS) {
     test("S-17 default: the open actions with owner, due date, status and source, completed with Undo", async ({ page }) => {
       await signedIn(page);
       const mock = await mockActions(page);
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       await expect(page.getByTestId("actions-island")).toHaveAttribute("data-state", "default");
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Actions");
@@ -288,7 +293,7 @@ for (const viewport of VIEWPORTS) {
     test("S-17 completion persists after a refresh", async ({ page }) => {
       await signedIn(page);
       await mockActions(page);
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       const list = page.getByRole("region", { name: "Actions" });
       await list.getByRole("checkbox", { name: 'Mark "Review the partial recording recovery flow" as done' }).check();
@@ -307,7 +312,7 @@ for (const viewport of VIEWPORTS) {
     test("S-17 empty: no open actions yet, with the way to meetings", async ({ page }) => {
       await signedIn(page);
       await mockActions(page, { rows: [] });
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       await expect(page.getByTestId("actions-island")).toHaveAttribute("data-state", "empty");
       await expect(page.getByRole("heading", { name: "No open actions" })).toBeVisible();
@@ -324,7 +329,7 @@ for (const viewport of VIEWPORTS) {
       await mockActions(page, {
         rows: ROWS.filter((row) => row.ownerId !== USER.id),
       });
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       const filters = page.getByRole("group", { name: "Filter actions" });
       await filters.getByRole("button", { name: "Mine" }).click();
@@ -346,7 +351,7 @@ for (const viewport of VIEWPORTS) {
     test("S-17 editing: the drawer edits the action, its owner and its due date", async ({ page }) => {
       await signedIn(page);
       await mockActions(page);
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       await page.getByRole("region", { name: "Actions" }).getByRole("button", { name: "Share the updated recording controls prototype" }).click();
       const drawer = page.getByRole("dialog", { name: "Edit action" });
@@ -387,7 +392,7 @@ for (const viewport of VIEWPORTS) {
         revision: 1,
       };
       const mock = await mockActions(page, { conflict: () => ({ current, yours }) });
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       const list = page.getByRole("region", { name: "Actions" });
       await list.getByRole("button", { name: "Test the source links with five participants" }).click();
@@ -434,7 +439,7 @@ for (const viewport of VIEWPORTS) {
         release = resolve;
       });
       await mockActions(page, { gate });
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       await expect(page.getByTestId("actions-island")).toHaveAttribute("data-state", "loading");
       await expect(page.getByRole("status")).toContainText("Loading actions");
@@ -451,7 +456,7 @@ for (const viewport of VIEWPORTS) {
     test("S-17 error: the cause, the way out and the request id", async ({ page }) => {
       await signedIn(page);
       await mockActions(page, { failGet: true });
-      await page.goto("/app/actions");
+      await gotoActions(page);
 
       await expect(page.getByTestId("actions-island")).toHaveAttribute("data-state", "error");
       await expect(page.getByRole("heading", { name: "Unable to load actions." })).toBeVisible();
