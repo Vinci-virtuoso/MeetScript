@@ -85,3 +85,6 @@
 - 019: the meeting detail reads GET /api/meetings/:id, /transcript and /recaps; the minutes body is JSON whose sources carry `seconds`, and the detail route resolves each to a `segmentId`, so ticket 020 should reuse src/schemas/meeting-detail.ts rather than invent a second shape.
 - 019: the guest state is the same page with `?guest=1`, reads GET /api/guest/meetings/:id through publicFetch (grant cookie, never a bearer token) and expects { meeting, minutes, transcript, viewerEmail, sharedBy, canReadTranscript } from ticket 025.
 - 019: tabs live in the URL (?tab= and ?segment=), and the S-14 evidence set is 12 states at 390 and 1280 px under evidence/019/.
+- 020: PATCH /api/actions/:id answers 409 conflict with `current` and `yours` DTOs; the drawer shows both and only Keep my version resends with current.revision, so nothing is overwritten silently.
+- 020: the actions list is ordered due_date IS NULL, due_date ASC and filtered by owner plus status through idx_actions_owner_due; the source seconds come from the meeting's latest minutes matched by title via actionSeconds.
+- 020: axe target-size flags a checkbox under the sticky phone dock, so scroll to the page bottom before analyzing; scroll back to the top before the fullPage screenshot or the sticky header covers the h1.
