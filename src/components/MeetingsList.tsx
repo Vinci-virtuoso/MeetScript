@@ -255,13 +255,15 @@ function MeetingsScreen() {
 
   const load = React.useCallback(async (next: Params) => {
     setView({ kind: "loading" });
-    const session = await loadSession();
-    if (session.status === "signed-out") {
-      location.replace(signInUrl("/app/meetings"));
-      return;
-    }
-    if (session.status !== "signed-in") return;
     try {
+      // Inside the try: a connection lost while the session loads must reach the offline or
+      // error state, not leave the list on loading.
+      const session = await loadSession();
+      if (session.status === "signed-out") {
+        location.replace(signInUrl("/app/meetings"));
+        return;
+      }
+      if (session.status !== "signed-in") return;
       const [response, agentResponse] = await Promise.all([
         apiFetch(`/api/meetings${queryString(next)}`),
         apiFetch("/api/agent").catch(() => null),
