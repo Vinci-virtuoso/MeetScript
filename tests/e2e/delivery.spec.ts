@@ -267,7 +267,7 @@ async function mockDelivery(page: Page, options: MockOptions = {}): Promise<Call
   // Retry send reuses the meeting recap resend route.
   await page.route("**/api/meetings/*/recaps", async (route) => {
     const request = route.request();
-    const meetingId = new URL(request.url()).pathname.split("/")[4] ?? "";
+    const meetingId = new URL(request.url()).pathname.split("/")[3] ?? "";
     if (request.method() === "POST") {
       calls.retries.push(meetingId);
       history = history.map((row) =>
