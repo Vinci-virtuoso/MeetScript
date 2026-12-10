@@ -1,7 +1,7 @@
 ---
 id: 013
 title: Marketing pages for MeetScript: landing, about, terms, privacy
-status: doing
+status: done
 deps: [012]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx playwright test tests/e2e/marketing.spec.ts"
 budget: 8
