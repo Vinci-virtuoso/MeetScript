@@ -1,7 +1,7 @@
 ---
 id: 018
 title: Join a meeting from a pasted link for MeetScript
-status: blocked
+status: ready
 deps: [016, 017]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/join.test.ts && npx playwright test tests/e2e/join.spec.ts"
 budget: 8
@@ -35,6 +35,3 @@ One screenshot per S-15 state and viewport under `evidence/018/`, named by the f
 ## Decisions (binding, 2026-12-10, resolves the earlier block)
 - Dependencies 016 and 017 are built first; extend their routes and modules.
 - Copy: the approved S-15 error artboard is binding. Use its error text exactly as drawn (with the comma and the Zoom and Teams sentence); the acceptance criterion's sentence is superseded.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T05:10:18+00:00)

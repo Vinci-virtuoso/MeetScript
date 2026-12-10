@@ -1,7 +1,7 @@
 ---
 id: 015
 title: Landing motion for MeetScript: poster first, GSAP and Lenis islands, lazy three.js scene, reduced motion
-status: blocked
+status: ready
 deps: [013]
 verify: "npm run verify"
 budget: 8
@@ -39,6 +39,3 @@ One screenshot of the landing per viewport in the default state and one with red
 - Lenis: install `lenis@1.3.27` exactly as the platform recipe says, but never start it on any page (architecture section 8b, the approved native-scroll design). The reduced-motion criterion "Lenis is not started" holds on every page. Do not add the Lenis island.
 - Evidence: `evidence/015/S-1-default-mobile.png`, `S-1-default-desktop.png`, `S-1-reduced-mobile.png`, `S-1-reduced-desktop.png` of the landing as it stands after this ticket. Poster-only is correct for 015.
 - TDD: add `tests/e2e/landing-motion.spec.ts` and `tests/unit/motion.test.ts` in the same change as the source.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T05:09:42+00:00)

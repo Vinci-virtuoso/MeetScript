@@ -1,7 +1,7 @@
 ---
 id: 023
 title: Scheduled attendance for MeetScript
-status: blocked
+status: ready
 deps: [016, 018]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/scheduled.test.ts && npx playwright test tests/e2e/scheduled.spec.ts"
 budget: 8
@@ -31,6 +31,3 @@ The Scheduled page: upcoming occurrences by day in the user's time zone, cancell
 
 ## Evidence
 One screenshot per S-20 state and viewport under `evidence/023/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T05:11:18+00:00)

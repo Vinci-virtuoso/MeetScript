@@ -1,7 +1,7 @@
 ---
 id: 021
 title: Cited chat for MeetScript: ask across meetings with sources
-status: blocked
+status: ready
 deps: [016]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/chat.test.ts && npx playwright test tests/e2e/chat.spec.ts"
 budget: 8
@@ -31,6 +31,3 @@ The Chat page: ask a question across authorized meetings, the answer streams wit
 
 ## Evidence
 One screenshot per S-16 state and viewport under `evidence/021/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
-
-## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T05:10:53+00:00)
