@@ -18,6 +18,7 @@ import {
   TranscriptResponseSchema,
 } from "../schemas/meeting-detail.js";
 import { ScheduledCancelSchema, ScheduledResponseSchema } from "../schemas/scheduled.js";
+import { DeliveryPatchSchema, DeliveryResponseSchema } from "../schemas/delivery.js";
 import { UsageResponseSchema } from "../schemas/usage.js";
 
 export const ErrorSchema = z
@@ -260,6 +261,23 @@ export const ROUTES: RouteDoc[] = [
     tag: "scheduled",
     auth: "bearer",
     responses: { 200: ScheduledResponseSchema, 400: ErrorSchema, 401: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/delivery",
+    summary: "The owner's recap delivery policy and history",
+    tag: "delivery",
+    auth: "bearer",
+    responses: { 200: DeliveryResponseSchema, 401: ErrorSchema },
+  },
+  {
+    method: "patch",
+    path: "/api/delivery",
+    summary: "Change the sender policy or guest link access, or suppress one recipient",
+    tag: "delivery",
+    auth: "bearer",
+    request: DeliveryPatchSchema,
+    responses: { 200: DeliveryResponseSchema, 400: ErrorSchema, 401: ErrorSchema },
   },
   {
     method: "post",

@@ -57,6 +57,20 @@ export async function countRecipientListEntries(db: D1Database, ownerId: string)
   return row?.n ?? 0;
 }
 
+/** The approved entries of one list revision, owner scoped. A revoked entry stays visible to the owner. */
+export async function listRecipientListEntriesForList(
+  db: D1Database,
+  ownerId: string,
+  listId: string,
+  limit = 200,
+): Promise<RecipientListEntry[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM recipient_list_entries WHERE owner_id = ? AND list_id = ? ORDER BY email ASC, id ASC LIMIT ?")
+    .bind(ownerId, listId, limit)
+    .all<RecipientListEntryRow>();
+  return results.map(toRecipientListEntry);
+}
+
 export async function findRecipientListEntry(db: D1Database, ownerId: string, id: string): Promise<RecipientListEntry | null> {
   const row = await db.prepare("SELECT * FROM recipient_list_entries WHERE id = ? AND owner_id = ?").bind(id, ownerId).first<RecipientListEntryRow>();
   return row ? toRecipientListEntry(row) : null;

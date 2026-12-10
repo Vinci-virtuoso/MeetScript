@@ -13,6 +13,7 @@ import { requestMiddleware, type RequestVariables } from "./middleware/request.j
 import { actionsRoutes } from "./routes/actions.js";
 import { agentRoutes } from "./routes/agent.js";
 import { chatRoutes } from "./routes/chat.js";
+import { deliveryRoutes } from "./routes/delivery.js";
 import { devRoutes } from "./routes/dev.js";
 import { healthRoutes } from "./routes/health.js";
 import { homeRoutes } from "./routes/home.js";
@@ -80,6 +81,7 @@ export function createApp(options: CreateAppOptions = {}): Hono<AppEnv> {
   app.route("/", inboxRoutes as unknown as Hono<AppEnv>);
   app.route("/", meetingsRoutes as unknown as Hono<AppEnv>);
   app.route("/", scheduledRoutes as unknown as Hono<AppEnv>);
+  app.route("/", deliveryRoutes as unknown as Hono<AppEnv>);
   app.route("/", usageRoutes as unknown as Hono<AppEnv>);
   app.route("/", meRoutes as unknown as Hono<AppEnv>);
   app.route("/", authWebRoutes as unknown as Hono<AppEnv>);
