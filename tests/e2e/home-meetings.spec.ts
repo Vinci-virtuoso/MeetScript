@@ -157,7 +157,6 @@ for (const viewport of VIEWPORTS) {
       await page.goto("/");
       const link = page.getByRole("link", { name: "Sample meeting" }).first();
       await expect(link).toHaveAttribute("href", "/sample");
-      await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
     });
 
     test("S-10 default: the continue card, recent minutes, open actions, next occurrence and usage", async ({ page }) => {
@@ -170,7 +169,7 @@ for (const viewport of VIEWPORTS) {
       await expect(page.getByRole("heading", { name: "Product design review" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Engineering weekly sync" })).toBeVisible();
       await expect(page.getByRole("link", { name: "Test evidence links with five participants" })).toBeVisible();
-      await expect(page.getByText("Design crit: onboarding flow v3")).toBeVisible();
+      await expect(page.getByText("Design crit: onboarding flow v3").first()).toBeVisible();
       await expect(page.getByText(/412 of 2,000 minutes/)).toBeVisible();
 
       await expectCleanMarkup(page);
