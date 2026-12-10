@@ -487,7 +487,9 @@ test.describe("live scene", () => {
     await expect.poll(async () => (await state(page)).playing, { timeout: 120000 }).toBe(false);
     await page.getByRole("heading", { level: 1 }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    await page.screenshot({ path: "evidence/030/S-1-default-desktop.png" });
+    await page
+      .locator('section[aria-labelledby="hero-title"]')
+      .screenshot({ path: "evidence/030/S-1-default-desktop.png" });
   });
 
   test("the hero at 390 px is captured as evidence in the default state", async ({ page }) => {
@@ -495,7 +497,9 @@ test.describe("live scene", () => {
     await expect.poll(async () => (await state(page)).playing, { timeout: 120000 }).toBe(false);
     await page.getByRole("heading", { level: 1 }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    await page.screenshot({ path: "evidence/030/S-1-default-mobile.png" });
+    await page
+      .locator('section[aria-labelledby="hero-title"]')
+      .screenshot({ path: "evidence/030/S-1-default-mobile.png" });
   });
 });
 
@@ -540,13 +544,17 @@ test.describe("reduced motion", () => {
   test("the hero at 1280 px is captured as evidence with reduced motion", async ({ page }) => {
     await open(page);
     await expect(page.getByRole("button", { name: "Start the typewriter" })).toBeVisible();
-    await page.screenshot({ path: "evidence/030/S-1-reduced-desktop.png" });
+    await page
+      .locator('section[aria-labelledby="hero-title"]')
+      .screenshot({ path: "evidence/030/S-1-reduced-desktop.png" });
   });
 
   test("the hero at 390 px is captured as evidence with reduced motion", async ({ page }) => {
     await open(page, 390);
     await expect(page.getByRole("button", { name: "Start the typewriter" })).toBeVisible();
-    await page.screenshot({ path: "evidence/030/S-1-reduced-mobile.png" });
+    await page
+      .locator('section[aria-labelledby="hero-title"]')
+      .screenshot({ path: "evidence/030/S-1-reduced-mobile.png" });
   });
 });
 
