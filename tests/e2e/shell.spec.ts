@@ -43,7 +43,7 @@ async function signedIn(page: import("@playwright/test").Page): Promise<void> {
 
 test("every page carries one title, a description, a canonical and the Open Graph tags", async ({ page }) => {
   await signedOut(page);
-  for (const path of ["/", "/about", "/privacy", "/terms", "/this-path-does-not-exist"]) {
+  for (const path of ["/", "/about", "/privacy", "/terms", "/sample", "/this-path-does-not-exist"]) {
     const response = await page.goto(path);
     if (path === "/this-path-does-not-exist") expect(response?.status()).toBe(404);
     const head = await page.evaluate(() => {

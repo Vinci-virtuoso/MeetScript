@@ -228,7 +228,7 @@ const faq: AccordionItem[] = [
               ></svg>
             </span>
           </a>
-          <a href="/app?sample=1" class={`${arrowLink} hover:underline`}>
+          <a href="/sample" class={`${arrowLink} hover:underline`}>
             Read a sample meeting
             <svg
               viewBox="0 0 24 24"
@@ -322,7 +322,7 @@ const faq: AccordionItem[] = [
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-2">
                   <span>{minute.line}</span>
                   <a
-                    href="/app?sample=1"
+                    href="/sample"
                     class={sourceStub}
                     aria-current={minute.cited ? "true" : undefined}
                     aria-label={`Source: ${minute.time} in the transcript of Product design review`}

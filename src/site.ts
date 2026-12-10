@@ -21,7 +21,7 @@ export interface SitePage {
   label?: string;
   /** The public top nav lists the row when true. */
   publicNav?: boolean;
-  /** A different label in the public nav, such as "Sample meeting" for the home route. */
+  /** A different label in the public nav, such as "Sample meeting" for the sample route. */
   publicNavLabel?: string;
   /** The primary app navigation shows the row when true. */
   appNav?: boolean;
@@ -60,9 +60,19 @@ export const PAGES: SitePage[] = [
     nav: "app",
     sitemap: false,
     label: "Home",
+    appNav: true,
+  },
+  {
+    path: "/sample",
+    title: "Sample meeting",
+    description:
+      "A sample meeting with cited minutes, so you can see how MeetScript works before you sign up.",
+    auth: "public",
+    nav: "marketing",
+    sitemap: true,
+    label: "Sample meeting",
     publicNav: true,
     publicNavLabel: "Sample meeting",
-    appNav: true,
     footer: ["product"],
     footerLabel: "Sample meeting",
   },
@@ -259,7 +269,7 @@ export const PAGES: SitePage[] = [
   },
 ];
 
-const PUBLIC_NAV_ORDER = ["/", "/privacy", "/about", "/app"];
+const PUBLIC_NAV_ORDER = ["/", "/privacy", "/about", "/sample"];
 export const PUBLIC_NAV: SitePage[] = PUBLIC_NAV_ORDER.map((path) =>
   PAGES.find((page) => page.path === path),
 ).filter((page): page is SitePage => Boolean(page?.publicNav));

@@ -4,6 +4,8 @@ import { z } from "zod";
 import { AgentPatchSchema, AgentResponseSchema, OnboardingResponseSchema, OnboardingSchema, OrganizersResponseSchema } from "../schemas/agent.js";
 import { ClientErrorSchema, PublicUserSchema } from "../schemas/index.js";
 import { SessionListSchema } from "../schemas/auth.js";
+import { HomeSchema } from "../schemas/home.js";
+import { MeetingDetailResponseSchema, MeetingsResponseSchema } from "../schemas/meetings.js";
 
 export const ErrorSchema = z
   .object({ error: z.string().describe("snake_case error code"), message: z.string().describe("one plain sentence") })
@@ -70,6 +72,30 @@ export const ROUTES: RouteDoc[] = [
     auth: "bearer",
     request: OnboardingSchema,
     responses: { 200: OnboardingResponseSchema, 201: OnboardingResponseSchema, 400: ErrorSchema, 401: ErrorSchema, 409: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/home",
+    summary: "The home overview: continue card, recent minutes, open actions, next occurrence and usage",
+    tag: "home",
+    auth: "bearer",
+    responses: { 200: HomeSchema, 401: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/meetings",
+    summary: "The caller's meetings newest first, 25 a page with a count",
+    tag: "meetings",
+    auth: "bearer",
+    responses: { 200: MeetingsResponseSchema, 400: ErrorSchema, 401: ErrorSchema },
+  },
+  {
+    method: "get",
+    path: "/api/meetings/{id}",
+    summary: "One meeting with its minutes and status",
+    tag: "meetings",
+    auth: "bearer",
+    responses: { 200: MeetingDetailResponseSchema, 401: ErrorSchema, 404: ErrorSchema },
   },
   {
     method: "get",

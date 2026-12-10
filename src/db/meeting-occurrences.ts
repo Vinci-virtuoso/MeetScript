@@ -143,3 +143,31 @@ export async function listDueOccurrences(
     .all<MeetingOccurrenceRow>();
   return results.map(toMeetingOccurrence);
 }
+
+export interface NextOccurrence {
+  id: string;
+  title: string;
+  startsAt: number;
+  endsAt: number;
+  timeZone: string;
+  state: string;
+}
+
+interface NextOccurrenceRow {
+  id: string;
+  title: string;
+  starts_at: number;
+  ends_at: number;
+  timezone: string;
+  state: string;
+}
+
+/** The next scheduled attendance with its event title, owner scoped. */
+export async function findNextOccurrence(db: D1Database, ownerId: string, from: number): Promise<NextOccurrence | null> {
+  const row = await db
+    .prepare("SELECT o.id AS id, e.title AS title, o.starts_at_utc AS starts_at, o.ends_at_utc AS ends_at, e.timezone AS timezone, o.state AS state FROM meeting_occurrences o JOIN meeting_events e ON e.id = o.event_id AND e.owner_id = o.owner_id WHERE o.owner_id = ? AND o.starts_at_utc >= ? AND o.state IN ('scheduled', 'approved') ORDER BY o.starts_at_utc ASC LIMIT 1")
+    .bind(ownerId, from)
+    .first<NextOccurrenceRow>();
+  if (!row) return null;
+  return { id: row.id, title: row.title, startsAt: row.starts_at, endsAt: row.ends_at, timeZone: row.timezone, state: row.state };
+}

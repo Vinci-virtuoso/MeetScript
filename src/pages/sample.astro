@@ -1,0 +1,96 @@
+---
+// S-10 sample: the public, labelled sample meeting. It mirrors the Home default with fixture data,
+// no API and no live capture, and its primary action is Sign up because nobody is signed in.
+import Base from "../layouts/Base.astro";
+import AppShell from "../components/shell/AppShell.astro";
+import { ReceiptStub } from "../components/ReceiptStub";
+const signUp = "/sign-in?intent=signup";
+---
+
+<Base
+  title="Sample meeting"
+  description="A sample meeting with cited minutes, so you can see how MeetScript works before you sign up."
+>
+  <AppShell current="/sample" title="Sample" sample>
+    <div class="grid gap-6">
+      <div role="note" class="flex flex-wrap items-start gap-3 text-sm text-text">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5 shrink-0" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M12 11v5M12 8h.01" />
+        </svg>
+        <span><b class="font-semibold">Sample meeting - not a live recording.</b> These notes show how MeetScript works. No bot joins, and nothing here is saved.</span>
+      </div>
+
+      <header class="grid gap-3">
+        <p class="inline-flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-caption uppercase tracking-eyebrow text-text-muted">
+          <span aria-hidden="true" class="size-2 rounded-full bg-brand" />
+          Sample workspace
+        </p>
+        <h1 class="font-heading text-title-sm font-normal leading-title tracking-title text-text md:text-title">A meeting, with receipts.</h1>
+        <p class="max-w-[62ch] text-base leading-relaxed text-text-muted">
+          Open the sample minutes and select any time stamp to see the line in the transcript it came from.
+        </p>
+      </header>
+
+      <div class="grid gap-6 min-[1200px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[1200px]:items-start">
+        <article aria-labelledby="sample-meeting-title" class="grid gap-4 rounded-[var(--radius-xl)] border border-border bg-surface-raised p-5 shadow-sm md:p-8">
+          <p class="font-mono text-caption uppercase tracking-eyebrow text-text-muted">Sample meeting</p>
+          <div class="grid gap-2">
+            <h2 id="sample-meeting-title" class="font-heading text-h2 font-normal leading-heading text-text">Product design review</h2>
+            <p class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex min-h-6 items-center gap-1 rounded-full bg-success-soft px-2 text-caption font-medium text-success">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="m8.5 12.2 2.4 2.4 4.6-4.8" />
+                </svg>
+                Minutes ready
+              </span>
+              <span class="inline-flex min-h-6 items-center gap-1 rounded-full bg-warning-soft px-2 text-caption font-medium text-warning">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-3.5" aria-hidden="true">
+                  <circle cx="12" cy="12" r="8.5" />
+                  <path d="M12 11v5M12 8h.01" />
+                </svg>
+                Sample
+              </span>
+              <span class="font-mono text-meta text-text-muted">5 Nov 2026 · 32 min</span>
+            </p>
+          </div>
+          <div class="grid gap-3 border-t border-border pt-4">
+            <div class="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 text-sm leading-snug">
+              <span>
+                <span class="font-mono text-caption uppercase tracking-label text-text-muted">Decision</span>
+                <br />
+                Keep recording controls at the top of the meeting, including on mobile.
+              </span>
+              <ReceiptStub client:load seconds={204} href={signUp} label="the sample" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <a href={signUp} class="inline-flex min-h-11 items-center gap-2 rounded-full bg-action px-5 text-sm font-semibold text-action-text no-underline">
+              Open the sample minutes
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <section class="grid gap-0 overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-xs">
+          <div class="grid gap-1 px-5 pt-5 md:px-6 md:pt-6">
+            <h2 class="text-base font-semibold leading-snug text-text">Want your own agent?</h2>
+          </div>
+          <div class="px-5 pb-5 pt-3 md:px-6">
+            <p class="text-sm leading-snug text-text-muted">
+              Sign up with an email code. Your agent&apos;s address is ready in under a minute. No paid plans.
+            </p>
+          </div>
+          <div class="border-t border-border px-5 py-2 md:px-6">
+            <a href={signUp} class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-control px-4 text-sm font-semibold text-text no-underline">
+              Sign up
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </AppShell>
+</Base>

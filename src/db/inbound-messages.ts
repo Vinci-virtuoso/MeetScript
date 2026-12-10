@@ -148,3 +148,12 @@ export async function findInboundByFingerprint(
     .first<InboundMessageRow>();
   return row ? toInboundMessage(row) : null;
 }
+
+/** The invitations waiting for approval, newest first. */
+export async function listPendingInvitations(db: D1Database, ownerId: string, limit = 4): Promise<InboundMessage[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM inbound_messages WHERE owner_id = ? AND parse_state IN ('pending', 'needs_review') ORDER BY received_at DESC, id DESC LIMIT ?")
+    .bind(ownerId, limit)
+    .all<InboundMessageRow>();
+  return results.map(toInboundMessage);
+}

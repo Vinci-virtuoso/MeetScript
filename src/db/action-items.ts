@@ -123,3 +123,12 @@ export async function deleteActionItem(db: D1Database, ownerId: string, id: stri
   const result = await db.prepare("DELETE FROM action_items WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** The open actions the home overview lists, newest first. */
+export async function listOpenActions(db: D1Database, ownerId: string, limit = 4): Promise<ActionItem[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM action_items WHERE owner_id = ? AND status = 'open' ORDER BY created_at DESC, id DESC LIMIT ?")
+    .bind(ownerId, limit)
+    .all<ActionItemRow>();
+  return results.map(toActionItem);
+}

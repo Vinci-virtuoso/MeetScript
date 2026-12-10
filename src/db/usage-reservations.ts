@@ -111,3 +111,12 @@ export async function deleteUsageReservation(db: D1Database, ownerId: string, id
   const result = await db.prepare("DELETE FROM usage_reservations WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
 }
+
+/** The captured seconds this owner has spent, the home usage line's numerator. */
+export async function sumCapturedSeconds(db: D1Database, ownerId: string): Promise<number> {
+  const row = await db
+    .prepare("SELECT COALESCE(SUM(reserved_seconds), 0) AS n FROM usage_reservations WHERE owner_id = ? AND state = 'captured'")
+    .bind(ownerId)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}

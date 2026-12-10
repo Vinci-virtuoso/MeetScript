@@ -222,7 +222,9 @@ function ActionsCard({ actions }: { actions: HomeAction[] }) {
                     {action.ownerName ?? "Unassigned"} · {action.dueAt ? shortDay(action.dueAt) : "No due date"}
                   </span>
                 </div>
-                <ReceiptStub seconds={action.seconds} href={`/app/meetings/${action.meetingId}?tab=transcript&t=${action.seconds}`} label="the meeting" />
+                {action.seconds > 0 && (
+                  <ReceiptStub seconds={action.seconds} href={`/app/meetings/${action.meetingId}?tab=transcript&t=${action.seconds}`} label="the meeting" />
+                )}
               </li>
             ))}
           </ul>

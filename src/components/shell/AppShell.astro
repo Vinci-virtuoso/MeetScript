@@ -12,9 +12,13 @@ interface Props {
   current: string;
   /** The crumb and document section name, e.g. "Home" or "Account". */
   title: string;
+  /** The public sample: the primary action is Sign up instead of Join, because nobody is signed in. */
+  sample?: boolean;
   children?: unknown;
 }
-const { current, title } = Astro.props;
+const { current, title, sample = false } = Astro.props;
+const primaryHref = sample ? "/sign-in?intent=signup" : "/app?join=1";
+const primaryLabel = sample ? "Sign up" : "Join";
 
 interface NavItem {
   path: string;
@@ -83,11 +87,11 @@ const next = Astro.url.pathname + Astro.url.search;
         </span>
         <span aria-hidden="true" class="font-heading text-[1.375rem] leading-none tracking-title">MeetScript</span>
       </a>
-      <a href="/app?join=1" class="inline-flex min-h-11 items-center gap-1 rounded-full border border-border-control px-3 text-sm font-semibold text-text no-underline">
+      <a href={primaryHref} class="inline-flex min-h-11 items-center gap-1 rounded-full border border-border-control px-3 text-sm font-semibold text-text no-underline">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true" set:html={ICONS.join} />
-        Join
+        {primaryLabel}
       </a>
-      <AccountControl client:load next={next} />
+      {!sample && <AccountControl client:load next={next} />}
     </header>
 
     <aside class="sticky top-0 hidden h-screen flex-col gap-4 self-start px-2 py-3 md:flex min-[1200px]:px-4" aria-label="Notebook">
@@ -118,9 +122,11 @@ const next = Astro.url.pathname + Astro.url.search;
         }
       </nav>
 
-      <div class="mt-auto hidden min-[1200px]:block">
-        <AgentChip client:load />
-      </div>
+      {!sample && (
+        <div class="mt-auto hidden min-[1200px]:block">
+          <AgentChip client:load />
+        </div>
+      )}
     </aside>
 
     <div class="flex min-w-0 flex-col md:min-h-[calc(100vh-var(--space-6))] md:overflow-clip md:rounded-[var(--radius-xl)] md:border md:border-border md:bg-surface-sunken md:shadow-[var(--shadow-sheet)]">
@@ -128,11 +134,11 @@ const next = Astro.url.pathname + Astro.url.search;
         <nav aria-label="Breadcrumb" class="mr-auto flex min-w-0 items-center gap-2 text-sm text-text-muted">
           <b aria-current="page" class="overflow-hidden text-ellipsis whitespace-nowrap font-medium text-text">{title}</b>
         </nav>
-        <a href="/app?join=1" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-control px-4 text-sm font-semibold text-text no-underline">
+        <a href={primaryHref} class="inline-flex min-h-11 items-center gap-2 rounded-full border border-border-control px-4 text-sm font-semibold text-text no-underline">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="size-5" aria-hidden="true" set:html={ICONS.join} />
-          Join meeting
+          {sample ? "Sign up" : "Join meeting"}
         </a>
-        <AccountControl client:load next={next} />
+        {!sample && <AccountControl client:load next={next} />}
       </div>
 
       <main
@@ -201,9 +207,11 @@ const next = Astro.url.pathname + Astro.url.search;
         ))
       }
     </nav>
-    <div class="mt-auto">
-      <AgentChip client:load />
-    </div>
+    {!sample && (
+      <div class="mt-auto">
+        <AgentChip client:load />
+      </div>
+    )}
   </div>
 </dialog>
 

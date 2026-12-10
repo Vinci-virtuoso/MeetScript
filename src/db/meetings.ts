@@ -176,3 +176,68 @@ export async function listMeetingsByWorkspace(
     .all<MeetingRow>();
   return results.map(toMeeting);
 }
+
+/** The filter set of the meetings library. Empty values mean "no filter". */
+export interface MeetingFilters {
+  q?: string;
+  status?: string;
+  access?: string;
+}
+
+export interface MeetingPageQuery extends MeetingFilters {
+  offset: number;
+  limit: number;
+}
+
+/**
+ * The shared WHERE tail. owner_id always comes first, so every statement on this table is owner
+ * scoped; a transcript word match keeps the library honest about the search placeholder.
+ */
+function meetingWhere(ownerId: string, filters: MeetingFilters): { clause: string; binds: (string | number)[] } {
+  const binds: (string | number)[] = [ownerId];
+  let clause = "";
+  if (filters.status) {
+    clause += " AND status = ?";
+    binds.push(filters.status);
+  }
+  if (filters.access) {
+    clause += " AND access = ?";
+    binds.push(filters.access);
+  }
+  if (filters.q) {
+    clause += " AND (title LIKE ? OR EXISTS (SELECT 1 FROM transcript_segments ts WHERE ts.meeting_id = meetings.id AND ts.owner_id = ? AND ts.text LIKE ?))";
+    binds.push(`%${filters.q}%`, ownerId, `%${filters.q}%`);
+  }
+  return { clause, binds };
+}
+
+/** Newest first, filtered, one page: the cursor index order (created_at DESC, id DESC). */
+export async function listMeetingPage(db: D1Database, ownerId: string, query: MeetingPageQuery): Promise<Meeting[]> {
+  const { clause, binds } = meetingWhere(ownerId, query);
+  const sql = `SELECT * FROM meetings WHERE owner_id = ?${clause} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?`;
+  const { results } = await db
+    .prepare(sql)
+    .bind(...binds, query.limit, query.offset)
+    .all<MeetingRow>();
+  return results.map(toMeeting);
+}
+
+/** The number of rows the same filters match, for the pager's total. */
+export async function countMeetingPage(db: D1Database, ownerId: string, filters: MeetingFilters): Promise<number> {
+  const { clause, binds } = meetingWhere(ownerId, filters);
+  const sql = `SELECT COUNT(*) AS n FROM meetings WHERE owner_id = ?${clause}`;
+  const row = await db
+    .prepare(sql)
+    .bind(...binds)
+    .first<{ n: number }>();
+  return row?.n ?? 0;
+}
+
+/** The newest meetings by creation, the home overview's recent minutes and continue card. */
+export async function listRecentMeetings(db: D1Database, ownerId: string, limit = 4): Promise<Meeting[]> {
+  const { results } = await db
+    .prepare("SELECT * FROM meetings WHERE owner_id = ? ORDER BY created_at DESC, id DESC LIMIT ?")
+    .bind(ownerId, limit)
+    .all<MeetingRow>();
+  return results.map(toMeeting);
+}
