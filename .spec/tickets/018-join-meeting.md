@@ -33,4 +33,5 @@ The Join meeting dialog and the capture lifecycle state machine. The user pastes
 One screenshot per S-15 state and viewport under `evidence/018/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
 
 ## Blocked
-no changes since the checkpoint (attempt 2, 2026-12-10T03:12:19+00:00)
+- Required dependencies 016 and 017 are both blocked. This checkout has no onboarding completion flow, no `GET /api/home` implementation for the populated S-15 backdrop, and no `src/server/routes/meetings.ts` module to extend with POST. Complete those dependencies before building 018 rather than rebuilding them in this ticket.
+- The URL error acceptance criterion requires the exact sentence `Use a Google Meet link such as https://meet.google.com/abc-defg-hij.` The approved S-15 error artboard adds a comma after `link` and a second sentence about Zoom and Teams. The architecture requires the artboard copy verbatim. Decide which copy is binding before building the dialog.
