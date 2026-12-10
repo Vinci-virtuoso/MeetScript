@@ -1,7 +1,7 @@
 ---
 id: 024
 title: Recap delivery and delivery settings for MeetScript
-status: doing
+status: blocked
 deps: [019, 010]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/delivery.test.ts && npx playwright test tests/e2e/delivery.spec.ts"
 budget: 8
@@ -31,3 +31,6 @@ The delivery outbox and settings: after processing, each organizer-approved reci
 
 ## Evidence
 One screenshot per S-25 state and viewport under `evidence/024/`, named by the factory rule. The vitest and Playwright output in the ticket log is the proof for axe.
+
+## Blocked
+no changes since the checkpoint (attempt 2, 2026-12-10T03:12:52+00:00)
