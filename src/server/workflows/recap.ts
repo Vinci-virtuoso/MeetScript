@@ -8,6 +8,7 @@ import { createEmailProvider, type EmailEnv, type EmailProvider } from "../../em
 import {
   createRecapDelivery,
   createRecapVersion,
+  findDeliverySettings,
   findLatestMinutes,
   findLatestRecapVersion,
   findLatestTranscript,
@@ -122,13 +123,17 @@ export async function sendDelivery(input: {
   ownerId: string;
   delivery: RecapDelivery;
   provider?: EmailProvider;
+  /** The owner's guest link switch; the settings row decides it when a caller does not pass one. */
+  guestLinkAccess?: boolean;
 }): Promise<RecapDelivery | null> {
   const { delivery } = input;
   if (delivery.status === "accepted" || delivery.status === "delivered" || delivery.status === "suppressed") return delivery;
 
   const meeting = await findMeeting(input.db, input.ownerId, delivery.meetingId);
   const provider = input.provider ?? createEmailProvider(input.env);
-  const mail = recapMail(meeting?.title ?? "Meeting", true, delivery.meetingId);
+  const settings = input.guestLinkAccess === undefined ? await findDeliverySettings(input.db, input.ownerId) : null;
+  const guestLinkAccess = input.guestLinkAccess ?? settings?.guestLinkAccess ?? true;
+  const mail = recapMail(meeting?.title ?? "Meeting", guestLinkAccess, delivery.meetingId);
   const now = Date.now();
 
   try {

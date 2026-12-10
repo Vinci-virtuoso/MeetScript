@@ -32,6 +32,7 @@ import {
   updateRecapDelivery,
 } from "../../db/index.js";
 import { RecapResendSchema, StopRequestSchema, TranscriptQuerySchema } from "../../schemas/meeting-detail.js";
+import type { DeliveryQueueMessage } from "../workflows/recap.js";
 import {
   buildCapture,
   parseMinutesBody,
@@ -353,8 +354,24 @@ meetingsRoutes.post("/api/meetings/:id/recaps", requireUser(), async (c) => {
     throw new ApiError(409, "nothing_to_retry", "Every recipient send is already queued or delivered.");
   }
   const now = Date.now();
+  const queue = (c.env as Env & { DELIVERY_QUEUE?: { send(message: DeliveryQueueMessage): Promise<void> } }).DELIVERY_QUEUE;
   for (const delivery of failed) {
-    await updateRecapDelivery(c.env.DB, user.id, delivery.id, { status: "queued", availableAt: now });
+    const queued = await updateRecapDelivery(c.env.DB, user.id, delivery.id, { status: "queued", availableAt: now });
+    if (queue && queued) {
+      // The consumer sends with the row's unchanged send_intent_id, so the provider delivers once.
+      try {
+        await queue.send({
+          deliveryId: queued.id,
+          ownerId: user.id,
+          meetingId: queued.meetingId,
+          recapVersion: queued.recapVersion,
+          recipientEmail: queued.recipientEmail,
+          sendIntentId: queued.sendIntentId,
+        });
+      } catch (error) {
+        log("error", "delivery_enqueue_failed", { reason: error instanceof Error ? error.message.slice(0, 200) : "unknown" });
+      }
+    }
   }
   log("info", "recap_retried", { meetingId: meeting.id, count: failed.length });
   return jsonResponse(await recapPayload(c.env.DB, user.id, meeting.id));
