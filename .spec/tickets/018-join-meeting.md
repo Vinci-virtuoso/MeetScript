@@ -1,7 +1,7 @@
 ---
 id: 018
 title: Join a meeting from a pasted link for MeetScript
-status: doing
+status: done
 deps: [016, 017]
 verify: "npm run dev:vars && npm run build && npm run db:migrate && npx vitest run --project worker tests/worker/join.test.ts && npx playwright test tests/e2e/join.spec.ts"
 budget: 8
