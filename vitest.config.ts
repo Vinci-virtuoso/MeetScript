@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 
@@ -17,7 +20,17 @@ export default defineConfig(async () => {
         },
         {
           plugins: [
+            {
+              name: "test-built-worker",
+              resolveId(id) {
+                if (id !== "virtual:test-built-worker") return;
+                execFileSync("npm", ["run", "build"], { stdio: "inherit" });
+                const { main } = JSON.parse(readFileSync("dist/server/wrangler.json", "utf8"));
+                return resolve("dist/server", main);
+              },
+            },
             cloudflareTest({
+              main: "./src/server/app.ts",
               wrangler: { configPath: "./wrangler.jsonc" },
               miniflare: {
                 bindings: {
