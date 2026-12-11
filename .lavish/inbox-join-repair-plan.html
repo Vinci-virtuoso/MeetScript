@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MeetScript · Agent inbox and Join preview plan (vetted)</title><style>*{box-sizing:border-box}body{background:#f7f3eb;color:#1d1a16;font:17px/1.5 system-ui;margin:auto;padding:clamp(18px,5vw,60px);max-width:980px}h1,h2{font-family:Georgia,serif;line-height:1.1}h1{font-size:clamp(32px,6vw,58px);margin:.25em 0}header,section{border-bottom:1px solid #a89b87;padding:1em 0}small{letter-spacing:.09em}li{margin:.45em 0}code{overflow-wrap:anywhere}table{border-collapse:collapse;width:100%}td,th{border-top:1px solid #cfc3b0;padding:.45em;text-align:left;vertical-align:top}</style>
+<header><small>MEETSCRIPT / OWNER-VETTED PLAN / 11 DEC 2026</small><h1>Every agent gets a working address. Join shows an honest preview.</h1><p>Vetted before the factory run: both pilots passed, decisions are made, and the known gaps are listed below. Free tier only: no AgentMail plan.</p></header>
+<section><h2>Evidence</h2><table><tr><th>Check</th><th>Result</th></tr>
+<tr><td>Google Calendar → Cloudflare Email Routing (<code>agent.divineweb.co</code>) → Worker → MeetScript parser</td><td>Passed. Real invite parsed as 20:40–21:40 Africa/Lagos (owner confirmed), Meet link present, pending approval.</td></tr>
+<tr><td>Received invite → saved in the right owner’s inbox</td><td>Passed in the AgentMail pilot: stored once, correct owner only, pending approval, nothing scheduled.</td></tr>
+<tr><td>TZID time conversion</td><td>Fixed and tested (local commit c5948c1).</td></tr>
+<tr><td>Reschedule / cancel</td><td><b>Broken today:</b> each version becomes a separate pending entry; outdated time stays approvable.</td></tr>
+<tr><td>DNS</td><td><code>agent.divineweb.co</code> MX + SPF live on Cloudflare; apex <code>divineweb.co</code> mail unchanged.</td></tr></table></section>
+<section><h2>Decisions</h2><ul>
+<li><b>Delivery:</b> Cloudflare Email Routing + an <code>email()</code> handler in MeetScript. No AgentMail. Data stays on Cloudflare (privacy policy unchanged).</li>
+<li><b>Addresses:</b> <code>&lt;random&gt;@agent.divineweb.co</code> for every agent; replace existing <code>@agent.meetscript.app</code> addresses.</li>
+<li><b>Routing:</b> one literal routing rule per agent, created via the Cloudflare API with a token limited to <code>divineweb.co</code> Email Routing Rules. The zone catch-all is whole-domain only; leave it off.</li>
+<li><b>Reschedule/cancel:</b> update the existing invitation by calendar UID and sequence; if approved, move or cancel the scheduled meeting; never auto-approve a change.</li>
+<li><b>Join (D):</b> URL field editable as a labelled preview while capture is off — “Preview only: this link isn’t saved and your agent won’t join yet.” Submit stays disabled; server gate unchanged.</li></ul></section>
+<section><h2>Build scope</h2><ol>
+<li><b>Email handler:</b> receive raw MIME, map recipient → active agent, reuse <code>ingestInvitation</code>; reject unknown/disabled addresses; 25 MiB limit; logs without addresses or content.</li>
+<li><b>Provisioning:</b> new agent → address + routing rule; idempotent retries; if rule creation fails, the agent shows “address being set up” and a job retries. Backfill existing agents.</li>
+<li><b>Lifecycle:</b> account deletion and agent replacement delete the routing rule; deleted addresses never route to a new owner.</li>
+<li><b>Reschedule/cancel</b> as decided, including already-approved meetings.</li>
+<li><b>Join preview</b> as decided; tests for typing, paste, mobile, no request sent.</li>
+<li><b>Retire the AgentMail pilot webhook</b> (local commit 0b2e034) or keep it inert; do not deploy it configured.</li></ol></section>
+<section><h2>Limits and risks</h2><ul>
+<li><b>200 routing rules per domain</b> (Cloudflare limit) ≈ 200 agents. Beyond that: a dedicated domain with a catch-all. Fine for the first users.</li>
+<li>Workers Free plan CPU limits apply to email handlers; keep parsing lean, verify with a large real invite.</li>
+<li>Agent attendance stays off (<code>CAPTURE_ENABLED=false</code>): invites arrive for approval, but no agent joins until capture is separately enabled and tested.</li>
+<li>Production acceptance: one fresh invite per new address arrives once, correct time, correct owner; one reschedule and one cancel update the same entry.</li></ul></section></html>
