@@ -1,1 +1,1 @@
-audit: 6 confirmed (4 low, 2 medium), 4 need validation, 2 fix tickets, run incomplete
+audit: 4 confirmed (4 low), 5 need validation, 0 fix tickets, run complete

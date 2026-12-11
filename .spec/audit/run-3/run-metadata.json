@@ -1,0 +1,85 @@
+{
+  "run_id": "MeetScript-run-3",
+  "repo": "MeetScript",
+  "target": "/home/ubuntu/Tropos/MeetScript",
+  "source_ref": {
+    "commit": "45cbd6a008b9700d63f65ddaa5b120b3989d6c7e",
+    "dirty": false,
+    "note": "clean worktree; post-fix review of tickets 035 and 036 on top of run-1 commit d8c4c7e. Gitignored local state (.dev.vars, dist, .wrangler, node_modules) not reviewed as source; node_modules/loginbase reviewed as a dependency on the auth path."
+  },
+  "profile": "standard",
+  "scope_paths": [
+    "src/server/auth/code-kv.ts",
+    "src/server/auth/login.ts",
+    "src/db/users.ts",
+    "tests/worker/sec-otp-attempt-ttl.test.ts",
+    "tests/worker/sec-account-delete-fk.test.ts",
+    "src/server/auth/web.ts",
+    "src/server/auth/google.ts",
+    "src/components/SignIn.tsx",
+    "src/pages",
+    "src/db/meetings.ts",
+    "src/server/routes/meetings.ts",
+    "src/server/routes/guest.ts",
+    "src/policy/can.ts",
+    "src/server/routes/chat.ts",
+    "src/server/routes/workspaces.ts",
+    "src/server/routes/dev.ts",
+    "wrangler.jsonc",
+    "package.json",
+    "legacy/backend/script.py",
+    "legacy/backend/realtime_stream.py",
+    "node_modules/loginbase/dist/code.js",
+    "node_modules/loginbase/dist/account.js",
+    "node_modules/loginbase/dist/plugins/github.js"
+  ],
+  "scope_note": "Defensive source review only (post-fix re-audit). Review tickets 035 and 036 against their mitigations, inspect their existing tests and recorded build results, and reassess the prior run-1 findings (6 confirmed, 4 needs_validation, 1 unvalidated candidate, 3 rejected). No exploit development, no attack-probe replay, no target-code execution, no live service contact. Anything not establishable by source inspection is needs_validation.",
+  "budget": null,
+  "execution_policy": "sandboxed-source-and-local-only",
+  "execution_note": "This run performed defensive source review only and did not execute target code, build, or tests. Build/test results were inspected from the recorded factory build logs (.spec/afk-runs/035-*.jsonl, 036-*.jsonl, .spec/summary-build.txt, .spec/factory-build.status) and the regression test source. No sandbox was required because no target-controlled process ran.",
+  "delegation": "fresh pi process per task: env -i HOME PATH TERM; pi --no-session --no-extensions --no-skills --no-prompt-templates --no-context-files --no-mcp --print --provider opencode-go --model deepseek-v4-pro '@<absolute-task-path>'",
+  "selected_companions": [
+    "WEB-PROTOCOL-AND-AUTH.md",
+    "CLIENT-SIDE.md",
+    "DATA-ISOLATION-AND-LIFECYCLE.md",
+    "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+    "CLOUD-AND-DEPLOYMENT.md",
+    "SUPPLY-CHAIN-AND-RELEASE.md"
+  ],
+  "excluded_companions": {
+    "MEMORY-SAFETY-AND-BINARY.md": "no native/unsafe code",
+    "DESKTOP-MOBILE-AND-LOCAL-IPC.md": "no desktop/mobile/IPC surface",
+    "AI-AND-LLM.md": "not in post-fix scope; no AI/LLM surface changed by tickets 035/036",
+    "PROTOCOLS-RPC-AND-MESSAGING.md": "not in post-fix scope; no messaging/invitation surface changed by tickets 035/036"
+  },
+  "prior_runs": [
+    "/home/ubuntu/security-audit-skill/MeetScript/run-1",
+    "/home/ubuntu/security-audit-skill/MeetScript/run-2"
+  ],
+  "prior_runs_note": "run-1 is the only completed prior audit (commit d8c4c7e): 6 confirmed, 4 needs_validation, 3 rejected, 1 unvalidated candidate (loginbase/kv-read-modify-write-otp-counters). run-2 is an empty sibling directory (spawned then superseded before writing artifacts).",
+  "shared_file_owners": {
+    "run-metadata.json": "parent",
+    "architecture.md": "parent",
+    "coverage-ledger.json": "parent",
+    "findings.json": "parent",
+    "REPORT.md": "parent",
+    "FINDINGS-DETAIL.md": "parent",
+    "NEEDS-VALIDATION.md": "parent"
+  },
+  "run_status": "complete",
+  "agent_invocations": {
+    "total": 28,
+    "reconnaissance": 2,
+    "hunters": 3,
+    "critics": 2,
+    "phase3_verifiers": 11,
+    "phase5_verifiers": 10,
+    "note": "hunt-fk was prose-wrapped and discarded without repair; re-run as hunt-fk-2. p5-safenext was prose-wrapped and re-run as p5-safenext-2 (clean verified)."
+  },
+  "final_counts": {
+    "confirmed": 4,
+    "needs_validation": 5,
+    "rejected": 2,
+    "prior_rejected_unchanged": 3
+  }
+}

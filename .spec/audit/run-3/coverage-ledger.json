@@ -1,0 +1,881 @@
+[
+ {
+  "coverage_id": "legacy%23historical%20backend%20and%20frontend::legacy%23not%20built%20or%20deployed::legacy::ATTACK-CLASSES.md%23Obvious%20things",
+  "canonical_refs": {
+   "surface": "legacy#historical backend and frontend",
+   "boundary": "legacy#not built or deployed",
+   "subsystem": "legacy",
+   "attack_class": "ATTACK-CLASSES.md#Obvious things"
+  },
+  "surface": "Deepgram API key in git history (carried needs_validation)",
+  "boundary": "legacy code not built or deployed",
+  "subsystem": "legacy",
+  "attack_class": "Obvious things",
+  "starting_paths": [
+   "legacy/backend/script.py",
+   "legacy/backend/realtime_stream.py"
+  ],
+  "ordinary_attack_class_block": "ATTACK-CLASSES.md#Obvious things",
+  "selected_companion_blocks": [],
+  "excluded_blocks": [],
+  "prior_status": "prior_needs_validation",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-deepgram",
+  "reviewed_paths": [
+   "legacy/backend/script.py",
+   "legacy/backend/realtime_stream.py"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-deepgram",
+    "reviewed_paths": [
+     "legacy/backend/script.py",
+     "legacy/backend/realtime_stream.py"
+    ],
+    "invariant": "Phase 3 independent verification of candidate legacy/script.py:hardcoded-deepgram-api-key-in-git-history",
+    "method": "source",
+    "result": "decision=needs_validation",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "legacy/script.py:hardcoded-deepgram-api-key-in-git-history"
+  ],
+  "unresolved": []
+ },
+ {
+  "coverage_id": "node_modules%2Floginbase%2Fdist%2Faccount.js%23POST%20%2Fauth%2Faccount%2Fdelete%2Fcode%20and%20%2Fauth%2Faccount%2Fdelete::src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20TTL%20clamp%20and%20issuedAt%20expiry::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+  "canonical_refs": {
+   "surface": "node_modules/loginbase/dist/account.js#POST /auth/account/delete/code and /auth/account/delete",
+   "boundary": "src/server/auth/code-kv.ts#createCodeKv TTL clamp and issuedAt expiry",
+   "subsystem": "src/server/auth",
+   "attack_class": "ATTACK-CLASSES.md#Business logic"
+  },
+  "surface": "Account-delete code attempt limit (final 60 s TTL gap)",
+  "boundary": "code TTL clamp and issuedAt expiry in createCodeKv",
+  "subsystem": "src/server/auth",
+  "attack_class": "Business logic",
+  "starting_paths": [
+   "src/server/auth/code-kv.ts",
+   "src/server/auth/login.ts",
+   "node_modules/loginbase/dist/account.js",
+   "node_modules/loginbase/dist/code.js",
+   "tests/worker/sec-otp-attempt-ttl.test.ts"
+  ],
+  "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+  "selected_companion_blocks": [],
+  "excluded_blocks": [],
+  "prior_status": "prior_confirmed_changed_source",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "hunt-otp",
+  "reviewed_paths": [
+   "node_modules/loginbase/dist/account.js",
+   "src/server/auth/code-kv.ts",
+   "node_modules/loginbase/dist/code.js",
+   "src/server/auth/login.ts",
+   "tests/worker/sec-otp-attempt-ttl.test.ts",
+   "src/server/auth/web.ts",
+   "node_modules/loginbase/dist/handler.js"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "node_modules/loginbase/dist/account.js",
+     "src/server/auth/code-kv.ts",
+     "node_modules/loginbase/dist/code.js"
+    ],
+    "invariant": "A wrong delete_account code in the final minute must count attempts, burn at 5, and must never delete the account on a wrong code.",
+    "method": "source",
+    "result": "account.js:104 reads via readCode(kv, email, 'delete_account'); codeKey maps that purpose to delete_code:<email> (code.js), which matches code-kv.ts:9 CODE_KEY. The same TTL clamp and fail-closed delete apply, so account.js:110-112 counts and burns instead of throwing a 500 from a below-60 TTL put. onDelete runs only after the correct code matches and the code is burned first (account.js:119).",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "node_modules/loginbase/dist/account.js",
+     "src/server/auth/login.ts",
+     "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "invariant": "The account-delete path must keep the users row when the wrong code is burned, and the fix must reach the onDelete cascade only on a correct code.",
+    "method": "source",
+    "result": "login.ts:73 wires onDelete -> deleteUserCascade. account.js:110-112 burn on the 5th wrong code without calling onDelete. The test 'counts five wrong delete codes with 50 s left, keeps the user row and rejects the real code' asserts the users row survives and the real code then returns non-204.",
+    "artifact": null
+   },
+   {
+    "agent_id": "verify-otp-ttl-remediated",
+    "reviewed_paths": [
+     "src/server/auth/web.ts",
+     "src/server/auth/login.ts",
+     "src/server/auth/code-kv.ts",
+     "node_modules/loginbase/dist/handler.js",
+     "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate loginbase/code.js:incrementAttempts-ttl-below-kv-minimum",
+    "method": "source",
+    "result": "decision=rejected",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "loginbase/code.js:incrementAttempts-ttl-below-kv-minimum"
+  ],
+  "unresolved": [],
+  "hardening": []
+ },
+ {
+  "coverage_id": "src%2Fpages%23sign-in%2C%20sign-in%2Fcode%2C%20onboarding%2C%20app%20pages::src%2Fcomponents%2FSignIn.tsx%23safeNext%20and%20src%2Fserver%2Fauth%2Fgoogle.ts%23safeNext::src%2Fcomponents::CLIENT-SIDE.md%23Client-side%20navigation%20confusion",
+  "canonical_refs": {
+   "surface": "src/pages#sign-in, sign-in/code, onboarding, app pages",
+   "boundary": "src/components/SignIn.tsx#safeNext and src/server/auth/google.ts#safeNext",
+   "subsystem": "src/components",
+   "attack_class": "CLIENT-SIDE.md#Client-side navigation confusion"
+  },
+  "surface": "safeNext open redirect (carried same-source)",
+  "boundary": "safeNext prefix check vs control characters/protocol-relative",
+  "subsystem": "src/components",
+  "attack_class": "Client-side navigation confusion",
+  "starting_paths": [
+   "src/pages/sign-in.astro",
+   "src/components/SignIn.tsx",
+   "src/server/auth/google.ts"
+  ],
+  "ordinary_attack_class_block": null,
+  "selected_companion_blocks": [
+   "CLIENT-SIDE.md#Client-side navigation confusion"
+  ],
+  "excluded_blocks": [],
+  "prior_status": "prior_confirmed_same_source",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-safeext-ascii-tab-newline-protocol-relat",
+  "reviewed_paths": [
+   "src/pages/sign-in.astro",
+   "src/components/SignIn.tsx",
+   "src/server/auth/google.ts",
+   "tests/worker/google.test.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-safeext-ascii-tab-newline-protocol-relat",
+    "reviewed_paths": [
+     "src/pages/sign-in.astro",
+     "src/components/SignIn.tsx",
+     "src/server/auth/google.ts",
+     "tests/worker/google.test.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate safeNext-ascii-tab-newline-protocol-relative-open-redirect",
+    "method": "source",
+    "result": "decision=confirmed",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "safeNext-ascii-tab-newline-protocol-relative-open-redirect"
+  ],
+  "unresolved": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20KV%20proxy::src%2Fserver%2Fauth%2Fcode-kv.ts%23code%20and%20delete_code%20key%20wrapping::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+  "canonical_refs": {
+   "surface": "src/server/auth/code-kv.ts#createCodeKv KV proxy",
+   "boundary": "src/server/auth/code-kv.ts#code and delete_code key wrapping",
+   "subsystem": "src/server/auth",
+   "attack_class": "ATTACK-CLASSES.md#Business logic"
+  },
+  "surface": "New AUTH_KV proxy wrapper introduced by ticket 035",
+  "boundary": "key-specific get/put wrapping and pass-through",
+  "subsystem": "src/server/auth",
+  "attack_class": "Business logic",
+  "starting_paths": [
+   "src/server/auth/code-kv.ts",
+   "src/server/auth/login.ts"
+  ],
+  "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+  "selected_companion_blocks": [],
+  "excluded_blocks": [],
+  "prior_status": "new",
+  "attempts": [],
+  "wave": 1,
+  "status": "covered",
+  "agent_id": "hunt-otp",
+  "reviewed_paths": [
+   "src/server/auth/code-kv.ts",
+   "node_modules/loginbase/dist/code.js"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "src/server/auth/code-kv.ts"
+    ],
+    "invariant": "createCodeKv must affect only code:/delete_code: keys and must not corrupt other KV keys or method bindings.",
+    "method": "source",
+    "result": "CODE_KEY is anchored ^(?:code|delete_code): (code-kv.ts:9). Non-code keys return target.get/target.put unchanged (lines 40, 59); all other methods use Reflect.get(target, property, target) then bind(target) (lines 73-74). loginbase rate-limit keys (cooldown:, rl:email:, rl:ip:), GitHub oauth:state:/oauth:otc: keys, and DB data do not match the regex and pass through unchanged.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "src/server/auth/code-kv.ts",
+     "node_modules/loginbase/dist/code.js"
+    ],
+    "invariant": "The issuedAt expiry check must not be bypassable via malformed records (NaN/non-number issuedAt, non-string values) and must not drop valid codes.",
+    "method": "source",
+    "result": "readRecord returns null for non-string and unparseable values (code-kv.ts:21-29); expiry fires only when typeof record.issuedAt === 'number' (line 44). Server-written records use issuedAt: Date.now() (code.js:14), and JSON cannot round-trip NaN/Infinity (serialized to null), so no NaN-issuedAt bypass exists. A future-dated issuedAt could extend the window, but only the server writes these records and no attacker KV-write path reaches AUTH_KV.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "src/server/auth/code-kv.ts",
+     "node_modules/loginbase/dist/code.js"
+    ],
+    "invariant": "get/put/delete pass-through must preserve loginbase's single-use burn semantics.",
+    "method": "source",
+    "result": "delete passes through unchanged (lines 73-74 default); get drops only logically-expired records and otherwise returns the raw string that readCode JSON.parses; put clamps TTL only upward. The readCode/deleteCode/incrementAttempts flow (code.js:19-31) is preserved, so single-use burn and the 5-attempt limit behave as before except for the intended TTL/expiry fixes.",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [],
+  "unresolved": [],
+  "hardening": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20non-atomic%20counter%20passthrough::node_modules%2Floginbase%2Fdist%2Fcode.js%23incrementAttempts%20read-modify-write::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+  "canonical_refs": {
+   "surface": "src/server/auth/code-kv.ts#createCodeKv non-atomic counter passthrough",
+   "boundary": "node_modules/loginbase/dist/code.js#incrementAttempts read-modify-write",
+   "subsystem": "src/server/auth",
+   "attack_class": "ATTACK-CLASSES.md#Business logic"
+  },
+  "surface": "Email-code attempt counter read-modify-write race (carried unvalidated candidate)",
+  "boundary": "loginbase incrementAttempts non-atomic get/put",
+  "subsystem": "src/server/auth",
+  "attack_class": "Business logic",
+  "starting_paths": [
+   "src/server/auth/code-kv.ts",
+   "node_modules/loginbase/dist/code.js",
+   "node_modules/loginbase/dist/handler.js",
+   "node_modules/loginbase/dist/account.js"
+  ],
+  "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+  "selected_companion_blocks": [],
+  "excluded_blocks": [],
+  "prior_status": "prior_needs_validation",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "hunt-otp",
+  "reviewed_paths": [
+   "node_modules/loginbase/dist/handler.js",
+   "node_modules/loginbase/dist/code.js",
+   "src/server/auth/code-kv.ts",
+   "src/server/auth/web.ts",
+   ".spec/tickets/035-sec-otp-attempt-ttl.md"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "node_modules/loginbase/dist/handler.js",
+     "node_modules/loginbase/dist/code.js",
+     "src/server/auth/code-kv.ts"
+    ],
+    "invariant": "The attempt counter must be updated atomically so concurrent wrong guesses cannot lose updates and bypass the 5-attempt burn.",
+    "method": "source",
+    "result": "The counter is still a non-atomic read-modify-write after the 035 wrapper: handler.js:93 readCode -> kv.get, then handler.js:100 incrementAttempts mutates the in-memory copy (code.js:27 stored.attempts += 1) and writes it back with a plain kv.put (code.js:29). createCodeKv only clamps TTL, drops expired records, and deletes on failed put (code-kv.ts:61-68); it adds no compare-and-set, version, or transaction. Whether concurrent requests actually interleave and lose attempts is outside source and this run forbids reproduction, so the carried candidate stays needs_validation rather than confirmed.",
+    "artifact": null
+   },
+   {
+    "agent_id": "verify-otp-race",
+    "reviewed_paths": [
+     "src/server/auth/web.ts",
+     "node_modules/loginbase/dist/handler.js",
+     "node_modules/loginbase/dist/code.js",
+     "src/server/auth/code-kv.ts",
+     ".spec/tickets/035-sec-otp-attempt-ttl.md"
+    ],
+    "invariant": "Phase 3 independent verification of candidate loginbase/kv-read-modify-write-otp-counters",
+    "method": "source",
+    "result": "decision=needs_validation",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "loginbase/kv-read-modify-write-otp-counters"
+  ],
+  "unresolved": [],
+  "hardening": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Fauth%2Fweb.ts%23%2Fauth%2Fweb%2F%2A%20and%20loginbase%20%2Fauth%2F%2A::src%2Fserver%2Fauth%2Frequire-user.ts%23requireUser::src%2Fserver%2Fauth::WEB-PROTOCOL-AND-AUTH.md%23Session%20fixation%20and%20invalidation",
+  "canonical_refs": {
+   "surface": "src/server/auth/web.ts#/auth/web/* and loginbase /auth/*",
+   "boundary": "src/server/auth/require-user.ts#requireUser",
+   "subsystem": "src/server/auth",
+   "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Session fixation and invalidation"
+  },
+  "surface": "Web logout session mismatch (carried same-source)",
+  "boundary": "bearer session vs cookie refresh session revocation",
+  "subsystem": "src/server/auth",
+  "attack_class": "Session fixation and invalidation",
+  "starting_paths": [
+   "src/server/auth/web.ts",
+   "node_modules/loginbase/dist/middleware.js",
+   "node_modules/loginbase/dist/handler.js",
+   "node_modules/loginbase/dist/session.js"
+  ],
+  "ordinary_attack_class_block": null,
+  "selected_companion_blocks": [
+   "WEB-PROTOCOL-AND-AUTH.md#Session fixation and invalidation"
+  ],
+  "excluded_blocks": [],
+  "prior_status": "prior_confirmed_same_source",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-srcserverauthwebts",
+  "reviewed_paths": [
+   "src/server/auth/web.ts",
+   "node_modules/loginbase/dist/middleware.js",
+   "node_modules/loginbase/dist/handler.js",
+   "node_modules/loginbase/dist/session.js",
+   "src/lib/auth-client.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-srcserverauthwebts",
+    "reviewed_paths": [
+     "src/server/auth/web.ts",
+     "node_modules/loginbase/dist/middleware.js",
+     "node_modules/loginbase/dist/handler.js",
+     "node_modules/loginbase/dist/session.js",
+     "src/lib/auth-client.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session",
+    "method": "source",
+    "result": "decision=confirmed",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session"
+  ],
+  "unresolved": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Fauth%2Fweb.ts%23GET%20%2Fauth%2Fweb%2Fgithub%2Fstart%20and%20%2Fdone::node_modules%2Floginbase%2Fdist%2Fplugins%2Fgithub.js%23state%20and%20one-time-code%20exchange::src%2Fserver%2Fauth::WEB-PROTOCOL-AND-AUTH.md%23OAuth%2FOIDC%20request%20and%20callback%20binding",
+  "canonical_refs": {
+   "surface": "src/server/auth/web.ts#GET /auth/web/github/start and /done",
+   "boundary": "node_modules/loginbase/dist/plugins/github.js#state and one-time-code exchange",
+   "subsystem": "src/server/auth",
+   "attack_class": "WEB-PROTOCOL-AND-AUTH.md#OAuth/OIDC request and callback binding"
+  },
+  "surface": "GitHub OAuth login CSRF (carried same-source)",
+  "boundary": "OAuth state/one-time-code not browser-bound",
+  "subsystem": "src/server/auth",
+  "attack_class": "OAuth/OIDC request and callback binding",
+  "starting_paths": [
+   "src/server/auth/web.ts",
+   "src/server/auth/login.ts",
+   "node_modules/loginbase/dist/plugins/github.js"
+  ],
+  "ordinary_attack_class_block": null,
+  "selected_companion_blocks": [
+   "WEB-PROTOCOL-AND-AUTH.md#OAuth/OIDC request and callback binding"
+  ],
+  "excluded_blocks": [],
+  "prior_status": "prior_confirmed_same_source",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-github-oauth-state-otc-not-browser-bound",
+  "reviewed_paths": [
+   "src/server/auth/web.ts",
+   "node_modules/loginbase/dist/plugins/github.js",
+   "src/server/middleware/origin.ts",
+   "src/server/auth/login.ts",
+   "src/server/auth/google.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-github-oauth-state-otc-not-browser-bound",
+    "reviewed_paths": [
+     "src/server/auth/web.ts",
+     "node_modules/loginbase/dist/plugins/github.js",
+     "src/server/middleware/origin.ts",
+     "src/server/auth/login.ts",
+     "src/server/auth/google.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate github-oauth-state-otc-not-browser-bound:login-csrf",
+    "method": "source",
+    "result": "decision=confirmed",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "github-oauth-state-otc-not-browser-bound:login-csrf"
+  ],
+  "unresolved": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Fauth%2Fweb.ts%23POST%20%2Fauth%2Fweb%2Fcode%2F%2A%20and%20loginbase%20%2Fauth%2Fcode%2F%2A::src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20TTL%20clamp%20and%20issuedAt%20expiry::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+  "canonical_refs": {
+   "surface": "src/server/auth/web.ts#POST /auth/web/code/* and loginbase /auth/code/*",
+   "boundary": "src/server/auth/code-kv.ts#createCodeKv TTL clamp and issuedAt expiry",
+   "subsystem": "src/server/auth",
+   "attack_class": "ATTACK-CLASSES.md#Business logic"
+  },
+  "surface": "Email-code sign-in attempt limit (final 60 s TTL gap)",
+  "boundary": "code TTL clamp and issuedAt expiry in createCodeKv",
+  "subsystem": "src/server/auth",
+  "attack_class": "Business logic",
+  "starting_paths": [
+   "src/server/auth/code-kv.ts",
+   "src/server/auth/login.ts",
+   "src/server/auth/web.ts",
+   "node_modules/loginbase/dist/code.js",
+   "node_modules/loginbase/dist/handler.js",
+   "tests/worker/sec-otp-attempt-ttl.test.ts"
+  ],
+  "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+  "selected_companion_blocks": [],
+  "excluded_blocks": [],
+  "prior_status": "prior_confirmed_changed_source",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "hunt-otp",
+  "reviewed_paths": [
+   "src/server/auth/code-kv.ts",
+   "src/server/auth/login.ts",
+   "node_modules/loginbase/dist/code.js",
+   "node_modules/loginbase/dist/handler.js",
+   "tests/worker/sec-otp-attempt-ttl.test.ts",
+   "src/server/auth/web.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "src/server/auth/code-kv.ts",
+     "src/server/auth/login.ts",
+     "node_modules/loginbase/dist/code.js",
+     "node_modules/loginbase/dist/handler.js"
+    ],
+    "invariant": "A wrong sign-in code in the final minute of its 600s lifetime must still increment the attempt counter (no KV TTL rejection), and the fifth wrong code must burn the code.",
+    "method": "source",
+    "result": "login.ts:53 passes createCodeKv(env.AUTH_KV) as the loginbase kv. code-kv.ts:61-66 clamps every code:/delete_code: put to expirationTtl >= 60, so incrementAttempts (code.js:28-31) no longer throws in the last minute; on a failed counter put the wrapper deletes the code before rethrowing (code-kv.ts:67-68). handler.js:100-102 still burns at attempts >= MAX_ATTEMPTS. The prior 500-and-code-still-usable behavior is closed.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "src/server/auth/code-kv.ts",
+     "node_modules/loginbase/dist/handler.js"
+    ],
+    "invariant": "A sign-in code whose issuedAt is 600s or older must not authenticate, even if KV has not yet expired it.",
+    "method": "source",
+    "result": "code-kv.ts:44-48 drops a code record whose issuedAt is CODE_TTL_SECONDS or older, deletes the key, and returns null; handler.js:93-94 then returns code_expired (400) and no access token is issued.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-otp",
+    "reviewed_paths": [
+     "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "invariant": "Regression coverage must prove the last-minute counting, burn, TTL clamp, expiry, fail-closed delete, and the unaffected normal path for the sign-in route.",
+    "method": "source",
+    "result": "The suite exercises 5 wrong codes with 50s left (400x4 then 429, code burned, real code rejected), the 600s expiry case, expirationTtl >= 60 via recordingKv, deletion on failed counter write, and the 300s control that still signs in. Recorded build logs: 035 suite 6/6 plus affected auth suites 37 passed, tsc clean.",
+    "artifact": null
+   },
+   {
+    "agent_id": "verify-otp-ttl-remediated",
+    "reviewed_paths": [
+     "src/server/auth/web.ts",
+     "src/server/auth/login.ts",
+     "src/server/auth/code-kv.ts",
+     "node_modules/loginbase/dist/handler.js",
+     "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate loginbase/code.js:incrementAttempts-ttl-below-kv-minimum",
+    "method": "source",
+    "result": "decision=rejected",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "loginbase/code.js:incrementAttempts-ttl-below-kv-minimum"
+  ],
+  "unresolved": [],
+  "hardening": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Fdeletion.ts%23workspace%20deletion%2C%20src%2Fdb%2Fusers.ts%23deleteUserCascade%2C%20src%2Fdb%2Fretention.ts::src%2Fserver%2Fdeletion.ts%23tombstone%20and%20deletion%20steps::src%2Fserver%2Fdeletion::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+  "canonical_refs": {
+   "surface": "src/server/deletion.ts#workspace deletion, src/db/users.ts#deleteUserCascade, src/db/retention.ts",
+   "boundary": "src/server/deletion.ts#tombstone and deletion steps",
+   "subsystem": "src/server/deletion",
+   "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+  },
+  "surface": "Account deletion cascade completeness (OWNED_TABLES FK gap)",
+  "boundary": "deleteUserCascade OWNED_TABLES vs owner_id FK tables",
+  "subsystem": "src/server/deletion",
+  "attack_class": "Soft-delete and tombstone bypass",
+  "starting_paths": [
+   "src/db/users.ts",
+   "src/server/deletion.ts",
+   "tests/worker/sec-account-delete-fk.test.ts",
+   "migrations"
+  ],
+  "ordinary_attack_class_block": null,
+  "selected_companion_blocks": [
+   "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+  ],
+  "excluded_blocks": [],
+  "prior_status": "prior_confirmed_changed_source",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "hunt-fk-2",
+  "reviewed_paths": [
+   "src/db/users.ts",
+   "migrations",
+   "tests/worker/sec-account-delete-fk.test.ts",
+   ".spec/afk-runs/036-a1-20261211-083943.jsonl",
+   ".spec/summary-build.txt",
+   "node_modules/loginbase/dist/account.js",
+   "src/server/auth/login.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "hunt-fk-2",
+    "reviewed_paths": [
+     "src/db/users.ts"
+    ],
+    "invariant": "OWNED_TABLES contains all five previously-missing tables and orders deletion_job_steps before deletion_jobs.",
+    "method": "source",
+    "result": "OWNED_TABLES now begins [deletion_job_steps, deletion_jobs, invitation_approvals, delivery_suppressions, delivery_settings, agent_prefs, audit_events, ...]; deletion_job_steps precedes deletion_jobs and all five fix-ticket tables are present before the prior entries.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-fk-2",
+    "reviewed_paths": [
+     "migrations",
+     "src/db/users.ts"
+    ],
+    "invariant": "Every table with owner_id REFERENCES users(id) is in OWNED_TABLES, and no non-owner_id column references users(id) is left unhandled.",
+    "method": "source",
+    "result": "Grep across migrations/ shows all REFERENCES users(id) clauses use the owner_id column. 32 distinct tables carry owner_id -> users(id): agents, organizer_policies, workspaces, workspace_members, meeting_events, meeting_occurrences, meetings, meeting_grants, recipient_lists, recipient_list_entries, meeting_guest_grants, recap_versions, recap_deliveries, inbound_messages, transcripts, transcript_segments, minutes, action_items, conversations, messages, chat_citations, usage_reservations, capture_sessions, recording_chunks, delivery_events, audit_events, deletion_jobs, invitation_approvals, delivery_settings, delivery_suppressions, deletion_job_steps, agent_prefs. OWNED_TABLES has exactly these 32 entries (no more, no fewer). No non-owner_id column referencing users(id) exists in migrations or src; sessions.user_id has no FK constraint and is handled by deleteUserCascade plus loginbase deleteAllForUser.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-fk-2",
+    "reviewed_paths": [
+     "src/db/users.ts",
+     "migrations"
+    ],
+    "invariant": "The DELETE batch is a valid child-before-parent topological order with no FK from a later-deleted table into an earlier-deleted owned table.",
+    "method": "source",
+    "result": "deleteUserCascade issues one DELETE per OWNED_TABLES entry (owner_id scoped), then DELETE FROM sessions WHERE user_id, then DELETE FROM users. Every FK in migrations is owner_id -> users(id) only (grep for REFERENCES excluding users(id) and for FOREIGN KEY returns nothing), so there are no inter-owned-table FKs that could break the batch; users is deleted last so no owner_id FK is violated. deletion_job_steps is emitted before deletion_jobs as required.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-fk-2",
+    "reviewed_paths": [
+     "tests/worker/sec-account-delete-fk.test.ts"
+    ],
+    "invariant": "The regression test derives the required table list from the migrated D1 and exercises prefs, delivery, workspace-delete, and invitation_approvals rows.",
+    "method": "source",
+    "result": "The first test reads sqlite_master excluding sqlite_% and _cf_%, runs SELECT * FROM pragma_foreign_key_list('<table>') per table, collects tables with table='users' AND from='owner_id', and asserts referenced minus OWNED_TABLES equals []. This fails on any future owner_id table omitted from OWNED_TABLES. The route tests PATCH /api/agent/prefs, PATCH /api/delivery (settings + suppression), and POST /api/workspaces/delete (deletion_jobs + deletion_job_steps) then POST /auth/account/delete expecting 204 and zero remaining rows; a final test creates an invitation_approvals row and calls deleteUserCascade directly.",
+    "artifact": null
+   },
+   {
+    "agent_id": "hunt-fk-2",
+    "reviewed_paths": [
+     ".spec/afk-runs/036-a1-20261211-083943.jsonl",
+     ".spec/summary-build.txt",
+     "node_modules/loginbase/dist/account.js",
+     "src/server/auth/login.ts"
+    ],
+    "invariant": "The recorded ticket-036 verify passed (test-first failure, then green) and the deletion path reaches deleteUserCascade.",
+    "method": "source",
+    "result": "The 036 log records the test-first run failing on exactly [agent_prefs, deletion_job_steps, delivery_settings, delivery_suppressions, invitation_approvals] and 500s with SQLITE_CONSTRAINT_FOREIGNKEY, then the fix and a green run of sec-account-delete-fk.test.ts (5/5) plus the affected suites (76/76). summary-build.txt records 'build: all tickets done'. Trace confirmed: node_modules/loginbase/dist/account.js POST /account/delete -> deletion.onDelete({userId}) at account.js:121 -> src/server/auth/login.ts onDelete -> deleteUserCascade(env.DB, userId) -> src/db/users.ts batch.",
+    "artifact": null
+   },
+   {
+    "agent_id": "verify-account-fk-remediated",
+    "reviewed_paths": [
+     "node_modules/loginbase/dist/account.js",
+     "src/server/auth/login.ts",
+     "src/db/users.ts",
+     "tests/worker/sec-account-delete-fk.test.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate src/db/users.ts:deleteUserCascade:OWNED_TABLES-missing-fk-tables",
+    "method": "source",
+    "result": "decision=rejected",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "src/db/users.ts:deleteUserCascade:OWNED_TABLES-missing-fk-tables"
+  ],
+  "unresolved": [],
+  "hardening": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Froutes%23POST%20%2Fapi%2Fchat%2C%20%2Fapi%2Fchat%2Fconversations%2C%20%2Fapi%2Fworkspaces%2Fmembers%2C%20%2Fapi%2Fonboarding::wrangler.jsonc%23RATE_LIMITER%20usage%20and%20per-owner%20row%20caps::src%2Fserver%2Froutes::RESOURCE-EXHAUSTION-AND-AVAILABILITY.md%23Unbounded%20buffering%20and%20cardinality",
+  "canonical_refs": {
+   "surface": "src/server/routes#POST /api/chat, /api/chat/conversations, /api/workspaces/members, /api/onboarding",
+   "boundary": "wrangler.jsonc#RATE_LIMITER usage and per-owner row caps",
+   "subsystem": "src/server/routes",
+   "attack_class": "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Unbounded buffering and cardinality"
+  },
+  "surface": "Authenticated create routes lack per-owner row cap/rate limit (carried needs_validation)",
+  "boundary": "no per-owner row cap or route rate limit",
+  "subsystem": "src/server/routes",
+  "attack_class": "Unbounded buffering and cardinality",
+  "starting_paths": [
+   "src/server/routes/chat.ts",
+   "src/server/routes/workspaces.ts",
+   "src/server/app.ts",
+   "wrangler.jsonc"
+  ],
+  "ordinary_attack_class_block": null,
+  "selected_companion_blocks": [
+   "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Unbounded buffering and cardinality"
+  ],
+  "excluded_blocks": [],
+  "prior_status": "prior_needs_validation",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-rowcap",
+  "reviewed_paths": [
+   "src/server/routes/chat.ts",
+   "src/server/routes/workspaces.ts",
+   "src/db/messages.ts",
+   "src/server/routes/system.ts",
+   "src/server/app.ts",
+   "wrangler.jsonc",
+   "src/db/conversations.ts",
+   "src/server/routes/agent.ts",
+   "src/db/retention.ts",
+   "src/schemas/chat.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-rowcap",
+    "reviewed_paths": [
+     "src/server/routes/chat.ts",
+     "src/server/routes/workspaces.ts",
+     "src/db/messages.ts",
+     "src/server/routes/system.ts",
+     "src/server/app.ts",
+     "wrangler.jsonc",
+     "src/db/conversations.ts",
+     "src/server/routes/agent.ts",
+     "src/db/retention.ts",
+     "src/schemas/chat.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate src/server/routes:authenticated-create-routes-no-per-owner-row-cap-or-rate-limit",
+    "method": "source",
+    "result": "decision=needs_validation",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "src/server/routes:authenticated-create-routes-no-per-owner-row-cap-or-rate-limit"
+  ],
+  "unresolved": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Froutes%2Fguest.ts%23GET%20%2Fapi%2Fguest%2Fmeetings%2F%3Aid::src%2Fpolicy%2Fcan.ts%23guest.read::src%2Fserver%2Froutes::ATTACK-CLASSES.md%23Access%20control",
+  "canonical_refs": {
+   "surface": "src/server/routes/guest.ts#GET /api/guest/meetings/:id",
+   "boundary": "src/policy/can.ts#guest.read",
+   "subsystem": "src/server/routes",
+   "attack_class": "ATTACK-CLASSES.md#Access control"
+  },
+  "surface": "Guest recap read ignores workspace deletion tombstone (carried needs_validation)",
+  "boundary": "guest.read vs workspace tombstone",
+  "subsystem": "src/server/routes",
+  "attack_class": "Access control",
+  "starting_paths": [
+   "src/server/routes/guest.ts",
+   "src/policy/can.ts",
+   "src/db/meeting-guest-grants.ts"
+  ],
+  "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+  "selected_companion_blocks": [],
+  "excluded_blocks": [],
+  "prior_status": "prior_needs_validation",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-guesttombstone",
+  "reviewed_paths": [
+   "src/server/routes/guest.ts",
+   "src/server/routes/meetings.ts",
+   "src/server/workflows/recap.ts",
+   "src/server/deletion.ts",
+   "src/db/guest-grants.ts",
+   "src/db/workspaces.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-guesttombstone",
+    "reviewed_paths": [
+     "src/server/routes/guest.ts",
+     "src/server/routes/meetings.ts",
+     "src/server/workflows/recap.ts",
+     "src/server/deletion.ts",
+     "src/db/guest-grants.ts",
+     "src/db/workspaces.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate guest-read-ignores-workspace-tombstone:src/server/routes/guest.ts:resolveGuestLink",
+    "method": "source",
+    "result": "decision=needs_validation",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "guest-read-ignores-workspace-tombstone:src/server/routes/guest.ts:resolveGuestLink"
+  ],
+  "unresolved": []
+ },
+ {
+  "coverage_id": "src%2Fserver%2Froutes%2Fmeetings.ts%23DELETE%20%2Fapi%2Fmeetings%2F%3Aid::src%2Fdb%2Fmeetings.ts%23deleteMeeting%20child-row%20cleanup::src%2Fdb::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+  "canonical_refs": {
+   "surface": "src/server/routes/meetings.ts#DELETE /api/meetings/:id",
+   "boundary": "src/db/meetings.ts#deleteMeeting child-row cleanup",
+   "subsystem": "src/db",
+   "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+  },
+  "surface": "Meeting deletion leaves child rows (carried same-source)",
+  "boundary": "deleteMeeting only removes meetings row",
+  "subsystem": "src/db",
+  "attack_class": "Soft-delete and tombstone bypass",
+  "starting_paths": [
+   "src/server/routes/meetings.ts",
+   "src/db/meetings.ts"
+  ],
+  "ordinary_attack_class_block": null,
+  "selected_companion_blocks": [
+   "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+  ],
+  "excluded_blocks": [],
+  "prior_status": "prior_confirmed_same_source",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-srcdbmeetingsts",
+  "reviewed_paths": [
+   "src/server/routes/meetings.ts",
+   "src/db/meetings.ts",
+   "migrations/0025_minutes.sql",
+   "src/db/actions.ts",
+   "src/pages/privacy.astro",
+   "src/components/MeetingDetail.tsx",
+   "src/server/deletion.ts",
+   "src/db/retention.ts",
+   "src/server/workflows/recap.ts",
+   "src/server/routes/guest.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-srcdbmeetingsts",
+    "reviewed_paths": [
+     "src/server/routes/meetings.ts",
+     "src/db/meetings.ts",
+     "migrations/0025_minutes.sql",
+     "src/db/actions.ts",
+     "src/pages/privacy.astro",
+     "src/components/MeetingDetail.tsx",
+     "src/server/deletion.ts",
+     "src/db/retention.ts",
+     "src/server/workflows/recap.ts",
+     "src/server/routes/guest.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate src/db/meetings.ts:deleteMeeting:child-rows-not-deleted",
+    "method": "source",
+    "result": "decision=confirmed",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "src/db/meetings.ts:deleteMeeting:child-rows-not-deleted"
+  ],
+  "unresolved": []
+ },
+ {
+  "coverage_id": "wrangler.jsonc%23env%20top-level%2C%20preview%2C%20production::src%2Fserver%2Froutes%2Fdev.ts%23DEV_MAIL_PEEK%20and%20src%2Fserver%2Fclient-ip.ts::wrangler.jsonc::CLOUD-AND-DEPLOYMENT.md%23Security-control%20precedence%20drift",
+  "canonical_refs": {
+   "surface": "wrangler.jsonc#env top-level, preview, production",
+   "boundary": "src/server/routes/dev.ts#DEV_MAIL_PEEK and src/server/client-ip.ts",
+   "subsystem": "wrangler.jsonc",
+   "attack_class": "CLOUD-AND-DEPLOYMENT.md#Security-control precedence drift"
+  },
+  "surface": "Default build ships DEV_MAIL_PEEK=1 dev mail reader (carried needs_validation)",
+  "boundary": "env precedence drift vs dev-only route",
+  "subsystem": "wrangler.jsonc",
+  "attack_class": "Security-control precedence drift",
+  "starting_paths": [
+   "wrangler.jsonc",
+   "src/server/routes/dev.ts",
+   "src/email/index.ts",
+   "package.json"
+  ],
+  "ordinary_attack_class_block": null,
+  "selected_companion_blocks": [
+   "CLOUD-AND-DEPLOYMENT.md#Security-control precedence drift"
+  ],
+  "excluded_blocks": [],
+  "prior_status": "prior_needs_validation",
+  "attempts": [],
+  "wave": 1,
+  "status": "candidate",
+  "agent_id": "verify-devmailpeek",
+  "reviewed_paths": [
+   "package.json",
+   "wrangler.jsonc",
+   "src/email/index.ts",
+   "src/server/auth/login.ts",
+   "src/server/routes/dev.ts",
+   "scripts/deploy.sh",
+   "src/server/middleware/origin.ts",
+   "src/server/client-ip.ts",
+   "src/email/dev.ts"
+  ],
+  "local_checks": [
+   {
+    "agent_id": "verify-devmailpeek",
+    "reviewed_paths": [
+     "package.json",
+     "wrangler.jsonc",
+     "src/email/index.ts",
+     "src/server/auth/login.ts",
+     "src/server/routes/dev.ts",
+     "scripts/deploy.sh",
+     "src/server/middleware/origin.ts",
+     "src/server/client-ip.ts",
+     "src/email/dev.ts"
+    ],
+    "invariant": "Phase 3 independent verification of candidate wrangler.jsonc:default-local-config-targets-production-worker-with-DEV_MAIL_PEEK",
+    "method": "source",
+    "result": "decision=needs_validation",
+    "artifact": null
+   }
+  ],
+  "result_fingerprints": [
+   "wrangler.jsonc:default-local-config-targets-production-worker-with-DEV_MAIL_PEEK"
+  ],
+  "unresolved": []
+ }
+]
