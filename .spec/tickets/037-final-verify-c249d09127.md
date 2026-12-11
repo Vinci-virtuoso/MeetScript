@@ -1,7 +1,7 @@
 ---
 id: 037
 title: Make the full verification suite green
-status: doing
+status: done
 deps: []
 verify: "npm run verify"
 scope_out: []
