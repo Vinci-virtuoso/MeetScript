@@ -1,7 +1,7 @@
 ---
 id: 042
 title: Join dialog lets the owner type the Meet link as a labelled preview while capture is off
-status: ready
+status: doing
 deps: []
 verify: "npx playwright test tests/e2e/join.spec.ts --project chromium"
 budget: 6
