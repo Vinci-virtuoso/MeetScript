@@ -1,7 +1,7 @@
 ---
 id: 041
 title: Reschedules and cancellations update the original invitation and its scheduled meeting
-status: ready
+status: doing
 deps: []
 verify: "npx vitest run --project worker tests/worker/inbox-updates.test.ts tests/worker/inbox.test.ts"
 budget: 8
