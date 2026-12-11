@@ -130,3 +130,5 @@
 - 037: the hero sample must start after the canvas cross-fade and type at most a handful of keys per frame, or a software renderer below 2 fps swallows the sample before the test can read it.
 - 037: a retargeted scene tween must commit its elapsed progress before the next tween starts; retargeting every frame from the old value freezes the carriage while the keys still advance.
 - 037: the typewriter hover test must re-read partPoint and move again after the eased tilt, because one mouse move can miss a part that shifted under the pointer on a starved renderer.
+- 038: inbound delivery checks address_status after matching up to two agents. Ticket 039 must set the address active before expecting mail; ambiguous addresses bounce regardless of status.
+- 038: the built entry test resolves main from dist/server/wrangler.json after building. An unmatched API path probes ASSETS before reaching Hono, so the local fetch test supplies a 404 asset binding.
