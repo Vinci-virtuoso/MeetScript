@@ -1113,9 +1113,9 @@ export async function mount(options: MountOptions): Promise<SceneApi> {
     const now = performance.now();
     // Sample typing: real time, so a slow frame catches up instead of typing one character per
     // frame. A software renderer can drop below 2 fps, where a real-time catch-up would type dozens
-    // of keys in one frame and skip whole lines; one key per frame keeps every key and every
-    // carriage return visible, so the sample stretches under load instead of being swallowed.
-    const maxCatchUp = 1;
+    // of keys in one frame and skip whole lines; a handful of keys per frame keeps every line and
+    // the carriage return visible, so the sample stretches under load instead of being swallowed.
+    const maxCatchUp = 8;
     let catchUp = 0;
     while (S.playing && now >= S.nextAt && catchUp++ < maxCatchUp) {
       const c = S.sample[S.sampleAt++]!;
