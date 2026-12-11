@@ -1,7 +1,7 @@
 ---
 type: factory-state
-stage: building
-updated: 2026-12-11T08:33:57+00:00
+stage: built
+updated: 2026-12-11T12:49:03+00:00
 mode: web-handoff
 kind: web
 ---
@@ -21,3 +21,4 @@ kind: web
 - 2026-12-11T02:40:32+00:00 built
 - 2026-12-11T08:33:56+00:00 gated
 - 2026-12-11T08:33:57+00:00 building
+- 2026-12-11T12:49:03+00:00 built

@@ -1,1 +1,1 @@
-build: all tickets done; 32 tickets done in 106 attempts, $72.16
+build: all tickets done; 35 tickets done in 109 attempts, $72.86
