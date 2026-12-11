@@ -77,7 +77,12 @@ export async function findOrCreateUser(
 
 /** The product tables that carry owner_id, children first. */
 export const OWNED_TABLES = [
+  "deletion_job_steps",
   "deletion_jobs",
+  "invitation_approvals",
+  "delivery_suppressions",
+  "delivery_settings",
+  "agent_prefs",
   "audit_events",
   "delivery_events",
   "recording_chunks",
