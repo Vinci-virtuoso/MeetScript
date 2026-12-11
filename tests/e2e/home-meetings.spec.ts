@@ -411,7 +411,11 @@ for (const viewport of VIEWPORTS) {
         await gate;
         await route.abort("internetdisconnected");
       });
+      // Go offline only once the island has hydrated and asked for the meetings: offline any
+      // earlier and its own JavaScript cannot load (a slow machine under the full suite).
+      const asked = page.waitForRequest("**/api/meetings**");
       await page.goto("/app/meetings");
+      await asked;
       await expect(page.getByTestId("meetings-island")).toHaveAttribute("data-state", "loading");
       await page.context().setOffline(true);
       release();
