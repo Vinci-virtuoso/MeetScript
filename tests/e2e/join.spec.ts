@@ -7,7 +7,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { UsageResponseSchema } from "../../src/schemas/usage";
 import { expect, test } from "./fixtures";
 
-mkdirSync("evidence/018", { recursive: true });
+mkdirSync("evidence/042", { recursive: true });
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"];
 const VIEWPORTS = [
@@ -172,12 +172,12 @@ async function shot(page: Page, state: string, viewport: string): Promise<void> 
     }
   }
   await page.waitForTimeout(80);
-  await page.screenshot({ path: `evidence/018/S-15-${state}-${viewport}.png` });
+  await page.screenshot({ path: `evidence/042/S-15-${state}-${viewport}.png` });
 }
 
 for (const viewport of VIEWPORTS) {
   test.describe(`${viewport.name} ${viewport.width} px`, () => {
-    test.use({ viewport: { width: viewport.width, height: viewport.height } });
+    test.use({ hasTouch: viewport.width === 390, viewport: { width: viewport.width, height: viewport.height } });
 
     test("S-15 default: link, Now or Scheduled, access, duration, recipients and consent", async ({ page }) => {
       const dialog = await openJoin(page);
@@ -279,19 +279,46 @@ for (const viewport of VIEWPORTS) {
       await shot(page, "duplicate", viewport.name);
     });
 
-    test("S-15 unavailable: capture is off before any input and nothing can be written", async ({ page }) => {
+    test("S-15 unavailable: the link preview is editable but cannot join", async ({ page }) => {
+      const requests: string[] = [];
+      page.on("request", (request) => {
+        if (new URL(request.url()).pathname === "/api/meetings") requests.push(request.method());
+      });
       const dialog = await openJoin(page, USAGE_OFF);
 
       await expect(dialog).toHaveAttribute("data-state", "unavailable");
       await expect(dialog.getByText("Live capture is not open yet.")).toBeVisible();
       await expect(dialog.getByText("Your agent cannot join meetings until the private pilot ends. The sample meeting shows what you will get.")).toBeVisible();
-      await expect(dialog.getByLabel("Google Meet link")).toBeDisabled();
+      const link = dialog.getByLabel("Google Meet link");
+      await expect(link).toBeEditable();
+      const description = "Preview only: this link isn't saved and your agent won't join yet.";
+      await expect(dialog.getByText(description, { exact: true })).toBeVisible();
+      await expect(link).toHaveAttribute("aria-describedby", /\S+/);
+      await expect(link).toHaveAccessibleDescription(description);
+      if (viewport.width === 390) await link.tap();
+      else await dialog.getByRole("button", { name: "Close the dialog" }).press("Tab");
+      await expect(link).toBeFocused();
+      await link.pressSequentially(URL_VALUE);
+      await link.press("ControlOrMeta+a");
+      await link.press("ControlOrMeta+x");
+      await expect(link).toHaveValue("");
+      await link.press("ControlOrMeta+v");
+      await expect(link).toHaveValue(URL_VALUE);
+      await link.press("Backspace");
+      await link.press("a");
+      await link.press("Enter");
+      await expect(link).toHaveValue(URL_VALUE.slice(0, -1) + "a");
       await expect(dialog.getByRole("link", { name: "Read the sample meeting" })).toHaveAttribute("href", "/sample");
       await expect(dialog.getByRole("button", { name: "Join meeting" })).toHaveCount(0);
 
       await expectCleanMarkup(page);
       await expectNoSeriousViolations(page);
       await shot(page, "unavailable", viewport.name);
+      await page.keyboard.press("Escape");
+      await expect(dialog).not.toBeVisible();
+      await page.locator("[data-join-open]:visible").first().click();
+      await expect(link).toHaveValue("");
+      expect(requests).toEqual([]);
     });
 
     test("S-15 loading: the submit keeps its width and reports the wait", async ({ page }) => {
