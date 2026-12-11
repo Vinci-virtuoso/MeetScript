@@ -208,7 +208,7 @@ test.describe("live scene", () => {
     await live(page);
     // Software WebGL can drop under 1 fps on a loaded 2-core suite, so the sample needs enough
     // wall time to reach a line end; the assertions below stay the same.
-    const frames = await record(page, 40000);
+    const frames = await record(page, 60000);
     const first = frames[0]!;
     const last = frames[frames.length - 1]!;
 
@@ -417,13 +417,23 @@ test.describe("live scene", () => {
     await expect(label).toHaveText("Paper · select, then type");
     await expect.poll(async () => (await state(page)).halo).toBe("focus");
 
-    const point = await partPoint(page, "return");
-    await page.mouse.move(point!.x, point!.y);
+    // The machine eases toward the pointer, so a part can shift under a single move; re-read its
+    // projected point and move again until the hover lands, as a visitor's hand would.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const point = await partPoint(page, "return");
+      await page.mouse.move(point!.x, point!.y);
+      if ((await page.locator(STAGE).getAttribute("data-tw-hover")) === "return") break;
+      await page.waitForTimeout(200);
+    }
     await expect(label).toHaveText("Carriage return \u21b5");
     await expect(page.locator(STAGE)).toHaveAttribute("data-tw-hover", "return");
 
-    const knob = await partPoint(page, "feed");
-    await page.mouse.move(knob!.x, knob!.y);
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const knob = await partPoint(page, "feed");
+      await page.mouse.move(knob!.x, knob!.y);
+      if ((await page.locator(STAGE).getAttribute("data-tw-hover")) === "feed") break;
+      await page.waitForTimeout(200);
+    }
     await expect(label).toHaveText("Platen knob · feed one line");
   });
 
