@@ -236,8 +236,13 @@ test.describe("live scene", () => {
     // The sheet counter follows the sheet and the column.
     expect(last.counter).not.toBe(first.counter);
     expect(last.counter).toMatch(/Sheet 001/);
+    // Stop the sample before reading the live counter, or it advances past the recorded line while
+    // a slow renderer is still typing.
+    await page.locator(CONTROLS).getByRole("button", { name: "Stop the sample and type" }).click();
+    const stopped = await state(page);
+    expect(stopped.playing).toBe(false);
     await expect(page.locator('[data-tw="counter"]')).toContainText("Sheet 001");
-    await expect(page.locator('[data-tw="counter"]')).toContainText(`Ln ${String(last.line).padStart(2, "0")}`);
+    await expect(page.locator('[data-tw="counter"]')).toContainText(`Ln ${String(stopped.line).padStart(2, "0")}`);
   });
 
   test("Type stops the sample at once and focuses the sheet", async ({ page }) => {
