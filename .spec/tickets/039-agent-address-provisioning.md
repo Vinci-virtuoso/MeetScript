@@ -1,7 +1,7 @@
 ---
 id: 039
 title: Agent addresses on agent.divineweb.co with one Cloudflare routing rule each
-status: ready
+status: doing
 deps: [038]
 verify: "npx vitest run --project worker tests/worker/agent-address.test.ts"
 budget: 8
