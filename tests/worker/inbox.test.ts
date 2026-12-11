@@ -299,6 +299,37 @@ describe("invitation parsing", () => {
     expect(parsed.state).toBe("needs_approval");
   });
 
+  it("reads a Google Calendar TZID local time as its UTC instant", () => {
+    // Sanitized from a real Google Calendar invitation received by an AgentMail test inbox.
+    const lagos = ics()
+      .replace("DTSTART:20261209T140000Z", "DTSTART;TZID=Africa/Lagos:20261211T183000")
+      .replace("DTEND:20261209T144500Z", "DTEND;TZID=Africa/Lagos:20261211T193000")
+      .replace("BEGIN:VEVENT", [
+        "BEGIN:VTIMEZONE", "TZID:Africa/Lagos", "BEGIN:STANDARD", "TZOFFSETFROM:+0100", "TZOFFSETTO:+0100",
+        "TZNAME:GMT+1", "DTSTART:19700101T000000", "END:STANDARD", "END:VTIMEZONE", "BEGIN:VEVENT",
+      ].join("\r\n"));
+    const parsed = parseInvitation({ raw: mail({ icsBody: lagos }) });
+    expect(parsed.state).toBe("needs_approval");
+    expect(parsed.startsAtUtc).toBe(Date.parse("2026-12-11T17:30:00Z"));
+    expect(parsed.endsAtUtc).toBe(Date.parse("2026-12-11T18:30:00Z"));
+    expect(parsed.timezone).toBe("Africa/Lagos");
+  });
+
+  it("settles a TZID time on a daylight-saving boundary", () => {
+    const summer = ics()
+      .replace("DTSTART:20261209T140000Z", "DTSTART;TZID=America/New_York:20260310T090000")
+      .replace("DTEND:20261209T144500Z", "DTEND;TZID=America/New_York:20260310T094500");
+    const parsed = parseInvitation({ raw: mail({ icsBody: summer }) });
+    expect(parsed.startsAtUtc).toBe(Date.parse("2026-03-10T13:00:00Z"));
+  });
+
+  it("holds an invitation whose TZID cannot be resolved instead of guessing", () => {
+    const unknown = ics().replace("DTSTART:20261209T140000Z", "DTSTART;TZID=Mars/Olympus_Mons:20261211T183000");
+    const parsed = parseInvitation({ raw: mail({ icsBody: unknown }) });
+    expect(parsed.state).toBe("invalid");
+    expect(parsed.startsAtUtc).toBeNull();
+  });
+
   it("fingerprints the calendar UID and the sequence deterministically", () => {
     const first = parseInvitation({ raw: mail() });
     const repeat = parseInvitation({ raw: mail() });

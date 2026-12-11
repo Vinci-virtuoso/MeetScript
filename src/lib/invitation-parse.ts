@@ -192,7 +192,39 @@ function domainOf(address: string | null): string | null {
   return at === -1 ? null : address.slice(at + 1).toLowerCase();
 }
 
-/** Parse one iCalendar timestamp, with the UTC form understood and a floating time read as UTC. */
+/** The UTC offset of an IANA zone at an instant, or null for a zone this runtime does not know. */
+function zoneOffsetMs(timeZone: string, instant: number): number | null {
+  try {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+    }).formatToParts(new Date(instant));
+    const get = (type: string): number => Number(parts.find((part) => part.type === type)?.value ?? 0);
+    return Date.UTC(get("year"), get("month") - 1, get("day"), get("hour"), get("minute"), get("second")) - instant;
+  } catch {
+    return null;
+  }
+}
+
+/** A wall-clock time in an IANA zone as its UTC instant (two passes settle a DST boundary). */
+function zonedWallClockToUtc(wallClockAsUtc: number, timeZone: string): number | null {
+  const first = zoneOffsetMs(timeZone, wallClockAsUtc);
+  if (first === null) return null;
+  const second = zoneOffsetMs(timeZone, wallClockAsUtc - first);
+  return second === null ? null : wallClockAsUtc - second;
+}
+
+/**
+ * Parse one iCalendar timestamp. The UTC form and a TZID-qualified local time become UTC; a floating
+ * time is read as UTC. A TZID this runtime cannot resolve gives null, so the invitation is held for
+ * review instead of being scheduled at a wrong instant.
+ */
 function parseIcsDate(value: string, params: string): { ms: number; timezone: string } | null {
   const raw = value.trim();
   const utc = raw.endsWith("Z");
@@ -208,8 +240,10 @@ function parseIcsDate(value: string, params: string): { ms: number; timezone: st
     Number(minute ?? 0),
     Number(second ?? 0),
   );
-  const tzid = paramValue(params, "TZID");
-  return { ms, timezone: tzid ? tzid.replace(/^"|"$/g, "") : "UTC" };
+  const tzid = paramValue(params, "TZID")?.replace(/^"|"$/g, "");
+  if (utc || !tzid) return { ms, timezone: tzid || "UTC" };
+  const zoned = zonedWallClockToUtc(ms, tzid);
+  return zoned === null ? null : { ms: zoned, timezone: tzid };
 }
 
 function parseDuration(value: string): number | null {
