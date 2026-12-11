@@ -1,7 +1,7 @@
 ---
 id: 036
 title: Delete every owner_id table in the account deletion cascade
-status: draft
+status: ready
 finding: src/db/users.ts:deleteUserCascade:OWNED_TABLES-missing-fk-tables
 deps: []
 verify: "npx vitest run --project worker tests/worker/sec-account-delete-fk.test.ts"

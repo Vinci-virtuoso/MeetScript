@@ -1,7 +1,7 @@
 ---
 id: 035
 title: Count every wrong email code in the last minute of the code lifetime
-status: draft
+status: ready
 finding: loginbase/code.js:incrementAttempts-ttl-below-kv-minimum
 deps: []
 verify: "npx vitest run --project worker tests/worker/sec-otp-attempt-ttl.test.ts"
@@ -38,6 +38,9 @@ This breaks FR-AUTH-2 ("the fifth wrong code" gives the too-many-attempts state)
 - **Given** a code with 50 s of life left **when** the auth layer writes the attempt counter **then** the `expirationTtl` passed to `AUTH_KV.put` is 60 or more.
 - **Given** the attempt-counter write fails **when** a client posts a wrong code **then** the code is deleted, so the real code no longer signs in.
 - **Given** a code with 300 s of life left **when** a client posts 4 wrong codes and then the real code **then** the answer is 200 with an access token (the normal path still works).
+
+## Build scope
+Use the confirmed audit result; no further vulnerability reproduction is requested. Implement the defensive fix and test the intended expiry, storage and lockout invariants with disposable local fixtures. Do not replay the audit demonstration, generate exploit scripts, or contact deployed services.
 
 ## Implementation notes
 - Do not edit `node_modules/loginbase` in place: it is not in git and the next install drops the change.
