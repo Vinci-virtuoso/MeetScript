@@ -5,6 +5,7 @@ import { createLogin, type LoginConfig } from "loginbase";
 import { deleteUserCascade, findOrCreateUser, findUserById, recordAuthEvent } from "../../db/index.js";
 import { createEmailProvider } from "../../email/index.js";
 import { currentRequest, deferred } from "../context.js";
+import { createCodeKv } from "./code-kv.js";
 import { log } from "../log.js";
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
@@ -49,7 +50,7 @@ function resolveConfig(env: Env): LoginConfig {
   const email = createEmailProvider(env);
   const config: LoginConfig = {
     db: env.DB,
-    kv: env.AUTH_KV,
+    kv: createCodeKv(env.AUTH_KV),
     jwt: { secret: env.JWT_SECRET, accessTtlSeconds: ACCESS_TTL_SECONDS },
     session: { refreshTtlMs: REFRESH_TTL_MS },
     stats: { db: env.DB },
