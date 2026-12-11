@@ -1,7 +1,7 @@
 ---
 id: 035
 title: Count every wrong email code in the last minute of the code lifetime
-status: ready
+status: doing
 finding: loginbase/code.js:incrementAttempts-ttl-below-kv-minimum
 deps: []
 verify: "npx vitest run --project worker tests/worker/sec-otp-attempt-ttl.test.ts"
