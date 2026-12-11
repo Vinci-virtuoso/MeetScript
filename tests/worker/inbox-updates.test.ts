@@ -7,8 +7,8 @@ import worker from '../../src/server/app.js';
 async function inbox() {
   const { user } = await findOrCreateUser(env.DB, `${crypto.randomUUID()}@example.org`);
   const ownerId = user.id;
-  const workspace = await createWorkspace(env.DB, { ownerId, name: 'Calendar' });
-  const agent = await createAgent(env.DB, { ownerId, userId: ownerId, address: user.email, displayName: 'Agent', defaultWorkspaceId: workspace.id });
+  const workspace = await createWorkspace(env.DB, { ownerId, name: 'Calendar', consentVersion: '1', disclosureVersion: '1', privacyAudioDays: 30, privacyContentDays: 90 });
+  const agent = await createAgent(env.DB, { ownerId, userId: ownerId, address: user.email, displayName: 'Agent', status: 'ready', revision: 1, defaultWorkspaceId: workspace.id });
   return {
     deliver: async (sequence: number, hour = '14', method = 'REQUEST', address = 'host@example.org') => {
       const raw = [`From: ${address}`, 'Subject: Calendar update', 'Content-Type: text/calendar', '', 'BEGIN:VCALENDAR', `METHOD:${method}`, 'BEGIN:VEVENT', 'UID:shared', `SEQUENCE:${sequence}`, `SUMMARY:Review at ${hour}`, `DTSTART:20261212T${hour}0000Z`, `DTEND:20261212T${hour}4500Z`, `ORGANIZER:mailto:${address}`, 'LOCATION:https://meet.google.com/abc-defg-hij', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
