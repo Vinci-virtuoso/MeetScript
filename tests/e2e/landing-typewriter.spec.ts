@@ -194,6 +194,14 @@ test.describe("live scene", () => {
     await expect(bar.getByRole("button", { name: "Sound" })).toHaveAttribute("aria-pressed", "false");
   });
 
+  test("the sample is still running once the scene reports live, even after a slow first render", async ({ page }) => {
+    await live(page);
+    const now = await state(page);
+    // The sample starts on the first rendered frame; a slow shader warm-up must stretch it, not skip it.
+    expect(now.playing).toBe(true);
+    expect(now.sampleAt).toBeLessThan(now.sampleLength);
+  });
+
   test("the sample presses its keys, prints on the sheet, moves and returns the carriage, feeds the paper and counts", async ({
     page,
   }) => {

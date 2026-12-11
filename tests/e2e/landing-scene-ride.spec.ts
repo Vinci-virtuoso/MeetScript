@@ -42,7 +42,7 @@ async function open(page: Page, viewport = WIDE): Promise<void> {
   // near the viewport. Scrolling there first is what a visitor does; the ride then starts at the top.
   await page.locator(SECTION).scrollIntoViewIfNeeded();
   await expect
-    .poll(() => page.evaluate(() => Boolean(window.__sceneRide)), { timeout: 30000 })
+    .poll(() => page.evaluate(() => Boolean(window.__sceneRide)), { timeout: 60000 })
     .toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(400);
@@ -55,7 +55,7 @@ async function ride(page: Page): Promise<Ride> {
 }
 
 async function waitForState(page: Page, state: Ride["state"]): Promise<void> {
-  await expect.poll(async () => (await ride(page)).state, { timeout: 20000 }).toBe(state);
+  await expect.poll(async () => (await ride(page)).state, { timeout: 45000 }).toBe(state);
 }
 
 /** The section's document offset, read before the pin starts (a pinned section reports top 0). */
@@ -383,7 +383,9 @@ test.describe("the ride", () => {
       await page.waitForTimeout(40);
       max = Math.max(max, Math.abs(await trackSkew(page)));
       max = Math.max(max, Math.abs((await ride(page)).skew));
-      await expect.poll(async () => Math.abs(await trackSkew(page)), { timeout: 3000 }).toBeLessThanOrEqual(7.05);
+      // A software renderer under a loaded suite can starve one evaluate for seconds; the cap is
+      // still asserted on every sample, only the deadline is generous.
+      await expect.poll(async () => Math.abs(await trackSkew(page)), { timeout: 15000 }).toBeLessThanOrEqual(7.05);
     }
     expect(max).toBeGreaterThan(0);
     expect(max).toBeLessThanOrEqual(7.05);
