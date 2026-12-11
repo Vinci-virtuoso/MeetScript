@@ -1,0 +1,44 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+stdout | tests/worker/agent-address-cleanup.test.ts > deletes the account independently of routing status 200
+{"ts":"2026-12-11T20:24:25.165Z","level":"info","msg":"auth_event","rid":"cca4a4e0-7071-4bee-b28a-3b33974ab817","event":"account_delete","outcome":"ok","userId":"01M9KCEH7EJNM2GZS4Q586MT71"}
+
+stdout | tests/worker/agent-address-cleanup.test.ts > deletes the account independently of routing status 200
+{"ts":"2026-12-11T20:24:25.168Z","level":"info","msg":"request","rid":"cca4a4e0-7071-4bee-b28a-3b33974ab817","method":"POST","path":"/auth/account/delete","status":204,"ms":46}
+
+stdout | tests/worker/agent-address-cleanup.test.ts > deletes the account independently of routing status 503
+{"ts":"2026-12-11T20:24:25.244Z","level":"info","msg":"auth_event","rid":"ea74be29-7866-46a0-8bb9-93478b68adaf","event":"account_delete","outcome":"ok","userId":"01M9KCEHBEHAVPEAB2ND4N0FTG"}
+
+stdout | tests/worker/agent-address-cleanup.test.ts > deletes the account independently of routing status 503
+{"ts":"2026-12-11T20:24:25.245Z","level":"info","msg":"request","rid":"ea74be29-7866-46a0-8bb9-93478b68adaf","method":"POST","path":"/auth/account/delete","status":204,"ms":26}
+
+ ❯ |worker| tests/worker/agent-address-cleanup.test.ts (2 tests | 2 failed) 200ms
+   × deletes the account independently of routing status 200 132ms
+   × deletes the account independently of routing status 503 66ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |worker| tests/worker/agent-address-cleanup.test.ts > deletes the account independently of routing status 200
+ FAIL  |worker| tests/worker/agent-address-cleanup.test.ts > deletes the account independently of routing status 503
+AssertionError: expected "vi.fn()" to be called with arguments: [ …(2) ]
+
+Number of calls: 0
+
+ ❯ tests/worker/agent-address-cleanup.test.ts:31:21
+     29|   expect(await env.DB.prepare("SELECT address FROM retired_agent_addre…
+     30|   expect(await env.DB.prepare("SELECT id FROM users WHERE id = ?").bin…
+     31|   expect(transport).toHaveBeenCalledWith(expect.stringContaining(`/rul…
+       |                     ^
+     32|   const record = env.DB.prepare("SELECT attempts FROM routing_rule_cle…
+     33|   if (status === 503) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  20:24:19
+   Duration  6.18s (transform 1.93s, setup 4.67s, import 65ms, tests 200ms, environment 0ms)
+

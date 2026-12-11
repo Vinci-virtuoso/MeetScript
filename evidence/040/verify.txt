@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+Using secrets defined in .dev.vars
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  20:27:23
+   Duration  11.13s (transform 1.95s, setup 7.46s, import 97ms, tests 1.15s, environment 0ms)
+

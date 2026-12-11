@@ -4,6 +4,7 @@
 import { createLogin, type LoginConfig } from "loginbase";
 import { deleteUserCascade, findOrCreateUser, findUserById, recordAuthEvent } from "../../db/index.js";
 import { createEmailProvider } from "../../email/index.js";
+import { removeRetiredRule } from "../email-routing.js";
 import { currentRequest, deferred } from "../context.js";
 import { createCodeKv } from "./code-kv.js";
 import { log } from "../log.js";
@@ -70,7 +71,10 @@ function resolveConfig(env: Env): LoginConfig {
     },
     accountDeletion: {
       emailOf: async (userId) => (await findUserById(env.DB, userId))?.email ?? null,
-      onDelete: async ({ userId }) => deleteUserCascade(env.DB, userId),
+      onDelete: async ({ userId }) => {
+        const ruleId = await deleteUserCascade(env.DB, userId);
+        if (ruleId) deferred(removeRetiredRule(env, ruleId));
+      },
     },
   };
   if (githubConfigured(env)) {

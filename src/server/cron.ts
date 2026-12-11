@@ -3,7 +3,7 @@
 // has to wake. The schedule is the wrangler trigger; nothing here reads a user request or a body.
 import { purgeExpiredContent, type RetentionPurge } from "../db/retention.js";
 import { reconcileMissedAlarms, type ReconcileResult } from "./coordinator/scheduler.js";
-import { reconcileAddresses } from "./email-routing.js";
+import { reconcileAddresses, reconcileRetiredRules } from "./email-routing.js";
 import { log } from "./log.js";
 
 interface AudioBucket {
@@ -20,6 +20,7 @@ export async function runCron(env: Env, at: number = Date.now()): Promise<CronRe
   const bucket = (env as Env & { RECORDINGS?: AudioBucket }).RECORDINGS;
   const removeAudio = bucket ? async (key: string) => { await bucket.delete(key); } : undefined;
   const retention = await purgeExpiredContent(env.DB, at, removeAudio);
+  await reconcileRetiredRules(env, at);
   await reconcileAddresses(env);
   const reconcile = await reconcileMissedAlarms(env.DB, at);
   log("info", "cron_reconcile", {

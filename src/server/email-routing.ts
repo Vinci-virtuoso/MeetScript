@@ -1,4 +1,5 @@
 import { addressCandidates, recordRoutingAttempt, rotateAddress, type Agent } from "../db/agents.js";
+import { deferRule, dueRules, forgetRule } from "../db/routingRuleCleanup.js";
 import { can } from "../policy/can.js";
 import { log } from "./log.js";
 
@@ -51,6 +52,24 @@ export function routingClient(env: Config, transport: typeof fetch = fetch): Cli
     },
     async deleteRule(id) { await request(`/${encodeURIComponent(id)}`, "DELETE"); },
   };
+}
+
+export async function removeRetiredRule(env: Config, id: string, at = Date.now(), client = routingClient(env)) {
+  try {
+    if (!client) throw new Error("Routing unavailable");
+    await client.deleteRule(id);
+  } catch {
+    await deferRule(env.DB, id, at);
+    return;
+  }
+  await forgetRule(env.DB, id);
+}
+
+export async function reconcileRetiredRules(env: Config, at: number) {
+  const client = routingClient(env);
+  for (const row of await dueRules(env.DB, at)) {
+    await removeRetiredRule(env, row.rule_id, at, client);
+  }
 }
 
 export async function provisionAddress(env: Config, agent: Agent, client = routingClient(env)) {

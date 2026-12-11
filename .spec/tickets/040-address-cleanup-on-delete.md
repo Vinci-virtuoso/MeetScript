@@ -36,3 +36,7 @@ mail for a deleted user, and a deleted address must never route to someone else.
   batch as the cascade, then attempt deletion best-effort via `waitUntil` where available.
 - Cron step: bounded batch; back off by `attempts`.
 - No address or token in logs.
+
+## Evidence
+- `evidence/040/first-failure.txt`
+- `evidence/040/verify.txt`

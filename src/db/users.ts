@@ -1,4 +1,5 @@
 // users repository. The only module that writes SQL for the users table.
+import { enqueueOwnerRule } from "./routingRuleCleanup.js";
 import { newId, nowMs } from "./ids.js";
 
 export interface UserRow {
@@ -112,9 +113,11 @@ export const OWNED_TABLES = [
 ] as const;
 
 /** Delete the user and every row that references it (account deletion). */
-export async function deleteUserCascade(db: D1Database, id: string): Promise<void> {
+export async function deleteUserCascade(db: D1Database, id: string): Promise<string | undefined> {
   const statements = OWNED_TABLES.map((table) => db.prepare(`DELETE FROM ${table} WHERE owner_id = ?`).bind(id));
   statements.push(db.prepare("DELETE FROM sessions WHERE user_id = ?").bind(id));
   statements.push(db.prepare("DELETE FROM users WHERE id = ?").bind(id));
-  await db.batch(statements);
+  // The agents_address_delete trigger retires the address in this same transaction.
+  const [queued] = await db.batch<{ rule_id: string }>([enqueueOwnerRule(db, id, nowMs()), ...statements]);
+  return queued?.results[0]?.rule_id;
 }

@@ -9,7 +9,7 @@ import { handleInboundEmail } from "../../src/server/inbound-email.js";
 afterEach(() => vi.unstubAllGlobals());
 
 it.each([200, 503])("deletes the account independently of routing status %i", async status => {
-  const bindings = { ...env, EMAIL_ROUTING_API_TOKEN: crypto.randomUUID(), EMAIL_ROUTING_ZONE_ID: "local" };
+  const bindings = { ...env, EMAIL_ROUTING_API_TOKEN: crypto.randomUUID(), EMAIL_ROUTING_ZONE_ID: "local" } as unknown as Env;
   const { user } = await findOrCreateUser(env.DB, `cleanup${status}@example.test`);
   const address = `agent${status}@example.test`;
   const rule = `rule-${status}`;
