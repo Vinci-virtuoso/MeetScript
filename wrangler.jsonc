@@ -22,11 +22,11 @@
     {
       "binding": "DB",
       "database_name": "meetscript",
-      "database_id": "76d6ea15-6b99-4f8d-9c6c-b925b7de770a",
+      "database_id": "05b57fa5-8767-4ecd-a4d5-307ef44d8adb",
       "migrations_dir": "migrations"
     }
   ],
-  "kv_namespaces": [{ "binding": "AUTH_KV", "id": "cf5843fa4a38b8e3fb15600bbf86f264" }],
+  "kv_namespaces": [{ "binding": "AUTH_KV", "id": "0185afacb7d34cc28d64946cbe13e5a8" }],
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "meetscript_events" }],
   "ratelimits": [
     { "name": "RATE_LIMITER", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } },
@@ -89,11 +89,11 @@
         {
           "binding": "DB",
           "database_name": "meetscript",
-          "database_id": "76d6ea15-6b99-4f8d-9c6c-b925b7de770a",
+          "database_id": "05b57fa5-8767-4ecd-a4d5-307ef44d8adb",
           "migrations_dir": "migrations"
         }
       ],
-      "kv_namespaces": [{ "binding": "AUTH_KV", "id": "cf5843fa4a38b8e3fb15600bbf86f264" }],
+      "kv_namespaces": [{ "binding": "AUTH_KV", "id": "0185afacb7d34cc28d64946cbe13e5a8" }],
       "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "meetscript_events" }],
       "ratelimits": [
         { "name": "RATE_LIMITER", "namespace_id": "3101", "simple": { "limit": 60, "period": 60 } },

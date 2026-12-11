@@ -1,0 +1,1 @@
+deploy: https://meetscript.divineweb.co - HTTP 200; google redirect: https://meetscript.divineweb.co/auth/web/google/done

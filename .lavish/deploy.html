@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+  Drawing-sheet template for factory review pages (style of the ASD-STE100 overview sheet).
+  Workers: copy this file, replace every {{...}}, add or remove panels (keep the letters in order),
+  and keep the frame, the grid labels and the title block. Text outside <code>/.ste-skip is
+  checked by ste-lint. Put instructions in <ol>. Use <pre class="mermaid"> for diagrams.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeetScript - Deploy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d2733; --muted: #5b6673; --line: #1d2733; --hair: #c9d1da;
+    --paper: #ffffff; --tint: #f3f6f9; --accent: #1f5fa8; --ok: #1f5fa8; --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #e4e9ee; --muted: #9aa6b2; --line: #c9d1da; --hair: #3a4450;
+      --paper: #12171d; --tint: #1a2129; --accent: #7fb0ea; --ok: #7fb0ea; --bad: #f08a80;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e4e9ee; --muted: #9aa6b2; --line: #c9d1da; --hair: #3a4450;
+    --paper: #12171d; --tint: #1a2129; --accent: #7fb0ea; --ok: #7fb0ea; --bad: #f08a80;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+  .fx-sheet { margin: 16px; border: 1px solid var(--line); padding: 22px; position: relative; min-width: 0; }
+  .fx-cols, .fx-cols-b { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); position: absolute; left: 22px; right: 22px; font: 11px "IBM Plex Mono", monospace; color: var(--muted); }
+  .fx-cols { top: 4px; } .fx-cols-b { bottom: 4px; }
+  .fx-cols span, .fx-cols-b span { text-align: center; border-left: 1px solid var(--hair); }
+  .fx-rows { position: absolute; top: 22px; bottom: 22px; left: 4px; display: grid; grid-template-rows: repeat(4, 1fr); font: 11px "IBM Plex Mono", monospace; color: var(--muted); }
+  .fx-rows span { display: flex; align-items: center; }
+  .fx-inner { border: 1px solid var(--line); padding: 18px; display: grid; gap: 18px; grid-template-columns: repeat(12, minmax(0, 1fr)); min-width: 0; }
+  .fx-panel { border: 1px solid var(--line); grid-column: span 6; min-width: 0; display: flex; flex-direction: column; }
+  .fx-panel.fx-wide { grid-column: span 12; } .fx-panel.fx-third { grid-column: span 4; } .fx-panel.fx-two { grid-column: span 8; }
+  .fx-head { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); min-width: 0; }
+  .fx-letter { background: var(--ink); color: var(--paper); font-weight: 600; width: 34px; display: grid; place-items: center; flex: none; }
+  .fx-title { font-weight: 600; font-size: 16px; padding: 7px 12px; flex: 1; min-width: 0; }
+  .fx-tag { font: 11px "IBM Plex Mono", monospace; color: var(--muted); padding: 10px 12px; white-space: nowrap; }
+  .fx-body { padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; }
+  .fx-body h3:not(ds-screens *) { font-size: 14px; margin: 14px 0 6px; } .fx-body h3:first-child:not(ds-screens *) { margin-top: 0; }
+  .fx-body p:not(ds-screens *) { margin: 0 0 8px; } .fx-body :is(ol, ul):not(ds-screens *) { margin: 0 0 8px; padding-left: 20px; }
+  .fx-note { font-size: 12px; color: var(--muted); border-top: 1px solid var(--hair); margin-top: 10px; padding-top: 8px; }
+  table:not(ds-screens *) { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th:not(ds-screens *) { text-align: left; font: 11px "IBM Plex Mono", monospace; color: var(--muted); font-weight: 400; padding: 6px 8px; border-bottom: 1px solid var(--hair); }
+  td:not(ds-screens *) { padding: 7px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  tr:nth-child(even) td:not(ds-screens *) { background: var(--tint); }
+  :is(code, .fx-mono):not(ds-screens *) { font: 12.5px "IBM Plex Mono", monospace; }
+  .fx-scroll { overflow-x: auto; } .fx-scroll table[data-fx="lean-canvas"] { min-width: 1400px; } .fx-scroll table[data-fx="lean-canvas"] td { min-width: 120px; } .fx-scroll table[data-fx="lean-canvas"] td:last-child { min-width: 260px; }
+  .fx-ok { color: var(--ok); } .fx-bad { color: var(--bad); } .fx-accent { color: var(--accent); }
+  .fx-titleblock { grid-column: 8 / span 5; border: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; }
+  .fx-titleblock div { padding: 6px 10px; border-top: 1px solid var(--line); min-width: 0; }
+  .fx-titleblock div:nth-child(odd) { border-right: 1px solid var(--line); }
+  .fx-titleblock .fx-tb-title { grid-column: span 2; border-top: 0; border-right: 0; }
+  .fx-titleblock small { display: block; font: 11px "IBM Plex Mono", monospace; color: var(--muted); }
+  .fx-titleblock strong { font-weight: 500; }
+  .fx-titleblock .fx-tb-title strong { font-size: 18px; font-weight: 600; }
+  .fx-actions { grid-column: 1 / span 7; align-self: end; display: flex; gap: 10px; flex-wrap: wrap; }
+  .fx-actions button { font: 500 14px "IBM Plex Sans", sans-serif; padding: 9px 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .fx-actions .fx-approve { background: var(--ink); color: var(--paper); }
+  #ste-exceptions { grid-column: span 12; border: 1px dashed var(--bad); padding: 10px 14px; font-size: 12.5px; }
+  @media (max-width: 900px) {
+    .fx-panel, .fx-panel.fx-third, .fx-panel.fx-two, .fx-titleblock, .fx-actions { grid-column: span 12; }
+    .fx-cols, .fx-cols-b, .fx-rows { display: none; }
+    .fx-sheet { margin: 8px; padding: 10px; } .fx-inner { padding: 10px; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="fx-sheet">
+  <div class="fx-cols ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+  <div class="fx-rows ste-skip"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="fx-inner">
+    <section class="fx-panel ">
+      <header class="fx-head"><div class="fx-letter">A</div><div class="fx-title">Deployed URL</div><div class="fx-tag ste-skip">production</div></header>
+      <div class="fx-body"><p><code>https://meetscript.divineweb.co</code></p><p>The Worker <code>meetscript</code> answers on this address. The address is a custom domain of the Tropos zone, set in the repo config.</p><p class="fx-note">The agent bought no domain. The factory did not change DNS by hand.</p></div>
+    </section>
+
+    <section class="fx-panel ">
+      <header class="fx-head"><div class="fx-letter">B</div><div class="fx-title">What the deploy made</div><div class="fx-tag ste-skip">Cloudflare</div></header>
+      <div class="fx-body"><table><thead><tr><th>Item</th><th>Value</th><th>Status</th></tr></thead><tbody>
+<tr><td>Worker version</td><td><code>a3baea75-4877-4bc2-8e6a-f79813961e15</code></td><td class="fx-ok">&#10003; Deployed</td></tr>
+<tr><td>D1 database</td><td><code>meetscript</code></td><td class="fx-ok">&#10003; Created</td></tr>
+<tr><td>KV namespace</td><td><code>AUTH_KV</code></td><td class="fx-ok">&#10003; Created</td></tr>
+<tr><td>Queue</td><td><code>meetscript-delivery</code></td><td class="fx-ok">&#10003; Created</td></tr>
+<tr><td>Migrations</td><td>36 files, <code>0001</code> to the last one</td><td class="fx-ok">&#10003; Applied</td></tr>
+</tbody></table><p class="fx-note">The old IDs in <code>wrangler.jsonc</code> pointed to missing resources. The file now holds the new IDs.</p></div>
+    </section>
+
+    <section class="fx-panel ">
+      <header class="fx-head"><div class="fx-letter">C</div><div class="fx-title">Secrets</div><div class="fx-tag ste-skip">names only</div></header>
+      <div class="fx-body"><table><thead><tr><th>Name</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>JWT_SECRET</code></td><td class="fx-ok">&#10003; Set</td></tr>
+<tr><td><code>GITHUB_OAUTH_CLIENT_ID</code></td><td class="fx-ok">&#10003; Set</td></tr>
+<tr><td><code>GITHUB_OAUTH_CLIENT_SECRET</code></td><td class="fx-ok">&#10003; Set</td></tr>
+<tr><td><code>GOOGLE_OAUTH_CLIENT_ID</code></td><td class="fx-ok">&#10003; Set</td></tr>
+<tr><td><code>GOOGLE_OAUTH_CLIENT_SECRET</code></td><td class="fx-ok">&#10003; Set</td></tr>
+<tr><td><code>MAILYSEND_API_KEY</code></td><td class="fx-ok">&#10003; Set</td></tr>
+</tbody></table><p class="fx-note">The Worker sends mail through Mailysend. The key is present.</p></div>
+    </section>
+
+    <section class="fx-panel ">
+      <header class="fx-head"><div class="fx-letter">D</div><div class="fx-title">Verify result</div><div class="fx-tag ste-skip">before deploy</div></header>
+      <div class="fx-body"><ul><li>The unit and worker tests pass: 361 of 361.</li><li>The typecheck and the build pass.</li><li>The end-to-end tests pass: 62 of 62 in the last run, and 322 in the earlier run.</li><li>One motion test failed two times and passed on the third try. The cause is scroll timing.</li><li>The dependency audit finds 0 vulnerabilities.</li></ul></div>
+    </section>
+
+    <section class="fx-panel ">
+      <header class="fx-head"><div class="fx-letter">E</div><div class="fx-title">HTTP check</div><div class="fx-tag ste-skip">curl</div></header>
+      <div class="fx-body"><table><thead><tr><th>Path</th><th>Code</th></tr></thead><tbody>
+<tr><td><code>/healthz</code></td><td class="fx-ok">200</td></tr>
+<tr><td><code>/</code></td><td class="fx-ok">200</td></tr>
+<tr><td><code>/api/openapi.json</code></td><td class="fx-ok">200</td></tr></tbody></table>
+<p class="fx-note">The local resolver of the factory host could not find the new name. The check used the Cloudflare address with the host name. The name resolves on 1.1.1.1.</p></div>
+    </section>
+
+    <section class="fx-panel ">
+      <header class="fx-head"><div class="fx-letter">F</div><div class="fx-title">Live capture state</div><div class="fx-tag ste-skip">safety</div></header>
+      <div class="fx-body"><p>The variable <code>CAPTURE_ENABLED</code> is <code>false</code>. The Worker does not join any meeting.</p><p>Real audio feasibility is still blocked. A mocked test does not prove it.</p></div>
+    </section>
+
+    <section class="fx-panel fx-wide">
+      <header class="fx-head"><div class="fx-letter">G</div><div class="fx-title">Vinci must do</div><div class="fx-tag ste-skip">outside Cloudflare</div></header>
+      <div class="fx-body"><ol>
+<li>Open the Google OAuth client of this env. Add the redirect URI <code>https://meetscript.divineweb.co/auth/web/google/done</code>.</li>
+<li>Add the authorized JavaScript origin <code>https://meetscript.divineweb.co</code> to the same Google client.</li>
+<li>Open the GitHub OAuth app of this env. Set the callback URL to <code>https://meetscript.divineweb.co/auth/oauth/github/callback</code>.</li>
+</ol></div>
+    </section>
+
+    <div class="fx-titleblock">
+      <div class="fx-tb-title"><small>Title</small><strong>MeetScript: Deploy</strong></div>
+      <div><small>Product</small><strong>MeetScript</strong></div>
+      <div><small>Stage</small><strong>Deploy</strong></div>
+      <div><small>Source</small><strong class="ste-skip">.spec/architecture.md</strong></div>
+      <div><small>Date</small><strong class="ste-skip">2026-12-11</strong></div>
+    </div>
+  </div>
+  <div class="fx-cols-b ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  // Factory decision: one prompt with a fixed marker the factory reads (FACTORY-DECISION: APPROVE|CHANGES).
+  function fxDecide(decision, el) {
+    if (!window.lavish) { el.textContent = 'Open this page in Lavish to send'; return; }
+    window.lavish.queuePrompt('FACTORY-DECISION: ' + decision, {
+      tag: 'decision', text: decision === 'APPROVE' ? 'Approve' : 'Request changes',
+      queueKey: 'factory-decision', element: el, data: { question: 'factory-decision', answer: decision }
+    });
+    window.lavish.sendQueuedPrompts();
+  }
+  if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral' });
+</script>
+</body>
+</html>
