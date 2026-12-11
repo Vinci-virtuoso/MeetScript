@@ -74,6 +74,19 @@ export async function findAgent(db: D1Database, ownerId: string, id: string): Pr
   return row ? toAgent(row) : null;
 }
 
+/**
+ * The single agent that owns an inbound address, for a signed inbound-mail webhook that has no user
+ * session. This is the one lookup not scoped by owner: the caller is authenticated by its webhook
+ * signature, and an address held by more than one agent resolves to nothing rather than a guess.
+ */
+export async function findAgentByInboundAddress(db: D1Database, address: string): Promise<Agent | null> {
+  const { results } = await db
+    .prepare("SELECT * FROM agents WHERE lower(address) = lower(?) LIMIT 2")
+    .bind(address)
+    .all<AgentRow>();
+  return results.length === 1 ? toAgent(results[0]!) : null;
+}
+
 export async function createAgent(db: D1Database, input: NewAgent): Promise<Agent> {
   const now = nowMs();
   const agent: Agent = {
