@@ -1,7 +1,7 @@
 ---
 id: 038
 title: Custom Worker entry with scheduled and email handlers; inbound invitations reach the owner's inbox
-status: ready
+status: doing
 deps: []
 verify: "npx vitest run --project worker tests/worker/inbound-email.test.ts tests/worker/worker-entry.test.ts"
 budget: 8
