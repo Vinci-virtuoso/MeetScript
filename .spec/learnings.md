@@ -133,3 +133,4 @@
 - 038: inbound delivery checks address_status after matching up to two agents. Ticket 039 must set the address active before expecting mail; ambiguous addresses bounce regardless of status.
 - 038: the built entry test resolves main from dist/server/wrangler.json after building. An unmatched API path probes ASSETS before reaching Hono, so the local fetch test supplies a 404 asset binding.
 - 039: migration 0037 retires agent addresses on update and delete. Ticket 040 can record the cleanup rule id before the cascade and use routingClient(env).deleteRule(id); a missing configuration returns no client, not a confirmed deletion.
+- 040: routing_rule_cleanup is independent of OWNED_TABLES. The cascade returns the queued rule id for immediate cleanup; cron uses next_attempt_at to retry without delaying the 204.
