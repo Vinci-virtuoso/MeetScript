@@ -1,7 +1,7 @@
 ---
 id: 040
 title: Account deletion removes the agent's routing rule and retires its address
-status: doing
+status: done
 deps: [039]
 verify: "npx vitest run --project worker tests/worker/agent-address-cleanup.test.ts tests/worker/sec-account-delete-fk.test.ts"
 budget: 6
