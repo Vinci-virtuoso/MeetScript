@@ -51,7 +51,7 @@ type Modules = {
   AgentCarousel: ComponentType<AgentCarouselProps>;
 };
 
-const wrap = "mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 min-[1200px]:px-12";
+const wrap = "mx-auto w-full max-w-[var(--layout-site)] px-4 md:px-8 wide:px-12";
 /** The scrub's smoothing: how much of the remaining distance one frame closes (about 0.5 s). */
 const SCRUB = 0.14;
 /** How long the scroll has to rest before the carousel snaps to the nearest journey. */

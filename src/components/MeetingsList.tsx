@@ -254,6 +254,10 @@ function MeetingsScreen() {
   const cache = React.useRef<{ rows: MeetingRow[]; lastLoadedAt: number } | null>(null);
 
   const load = React.useCallback(async (next: Params) => {
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setView({ kind: "offline", rows: cache.current?.rows ?? null, lastLoadedAt: cache.current?.lastLoadedAt ?? null });
+      return;
+    }
     setView({ kind: "loading" });
     try {
       // Inside the try: a connection lost while the session loads must reach the offline or
@@ -307,6 +311,19 @@ function MeetingsScreen() {
   React.useEffect(() => {
     setDraft(params.q);
   }, [params.q]);
+
+  React.useEffect(() => {
+    const onOffline = () => {
+      setView((current) =>
+        current.kind === "offline"
+          ? current
+          : { kind: "offline", rows: cache.current?.rows ?? null, lastLoadedAt: cache.current?.lastLoadedAt ?? null },
+      );
+    };
+    if (typeof navigator !== "undefined" && navigator.onLine === false) onOffline();
+    window.addEventListener("offline", onOffline);
+    return () => window.removeEventListener("offline", onOffline);
+  }, []);
 
   React.useEffect(() => {
     const onPop = () => setParams(readParams());
