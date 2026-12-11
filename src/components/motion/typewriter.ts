@@ -576,14 +576,24 @@ export async function mount(options: MountOptions): Promise<SceneApi> {
   };
   const tweens: { obj: any; prop: string; from: number; to: number; start: number; dur: number; ease: (t: number) => number }[] = [];
   const tween = (obj: any, prop: string, to: number, dur: number, ease = easeOut) => {
-    for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i]!.obj === obj && tweens[i]!.prop === prop) tweens.splice(i, 1);
+    const now = performance.now();
+    for (let i = tweens.length - 1; i >= 0; i--) {
+      const t = tweens[i]!;
+      if (t.obj !== obj || t.prop !== prop) continue;
+      // A retarget must start from where the running tween has reached, not from its first key.
+      // Under a slow renderer several keys land in one frame; without this the carriage tween is
+      // recreated from the old position every frame and never travels.
+      const k = Math.min(1, Math.max(0, (now - t.start) / t.dur));
+      obj[prop] = t.from + (t.to - t.from) * t.ease(k);
+      tweens.splice(i, 1);
+    }
     if (!dur) {
       obj[prop] = to;
       S.dirty = true;
       requestFrame();
       return;
     }
-    tweens.push({ obj, prop, from: obj[prop], to, start: performance.now(), dur, ease });
+    tweens.push({ obj, prop, from: obj[prop], to, start: now, dur, ease });
     requestFrame();
   };
   const colX = (col: number) => -PW / 2 + (MARGIN + col * CHAR + CHAR / 2) / PX;
@@ -1101,9 +1111,13 @@ export async function mount(options: MountOptions): Promise<SceneApi> {
   function tick() {
     if (S.destroyed) return;
     const now = performance.now();
-    // sample typing: real time, so a slow frame catches up instead of typing one character per frame
+    // Sample typing: real time, so a slow frame catches up instead of typing one character per
+    // frame. A software renderer can drop below 2 fps, where a real-time catch-up would type dozens
+    // of keys in one frame and skip whole lines; one key per frame keeps every key and every
+    // carriage return visible, so the sample stretches under load instead of being swallowed.
+    const maxCatchUp = 1;
     let catchUp = 0;
-    while (S.playing && now >= S.nextAt && catchUp++ < 48) {
+    while (S.playing && now >= S.nextAt && catchUp++ < maxCatchUp) {
       const c = S.sample[S.sampleAt++]!;
       typeChar(c.ch, c.ink);
       const base = timings.interval;
@@ -1180,9 +1194,15 @@ export async function mount(options: MountOptions): Promise<SceneApi> {
       placeLabel();
       if (!S.firstFrame) {
         S.firstFrame = true;
-        // The sample starts once the scene is on screen, so its run is never eaten by shader warm-up.
+        // The sample starts once the scene is on screen and the canvas has faded in, so its run is
+        // never eaten by shader warm-up or by the poster cross-fade.
         if (reduced) stage.querySelector<HTMLElement>('[data-tw-action="type"]')?.focus();
-        else playSample(true);
+        else {
+          const fade = ms(stage, '--duration-slow', 300);
+          window.setTimeout(() => {
+            if (!S.destroyed) playSample(true);
+          }, fade);
+        }
         S.ready = true;
         canvas.dataset.ready = 'true';
         host.dataset.sceneState = 'ready';
