@@ -156,6 +156,7 @@ function AgentResult({
       <p className="text-sm text-text-muted">Recording disclosure approved. Your first workspace is ready.</p>
       <div className="grid gap-3 border-t border-border pt-4">
         <h2 className="font-heading text-h2 font-normal leading-heading text-text">Meet your agent</h2>
+        {agent.addressStatus === "pending" ? <p>Your agent's address is being set up</p> : <>
         <p className="text-sm text-text-muted">Add this address to a calendar invitation, or give it to the organizers you work with.</p>
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono text-lead font-medium text-text [overflow-wrap:anywhere]">{agent.address}</span>
@@ -164,6 +165,7 @@ function AgentResult({
             Copy address
           </Button>
         </div>
+        </>}
         {copied && (
           <p role="status" className="text-sm text-text-muted">
             {copied}

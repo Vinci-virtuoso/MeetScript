@@ -60,3 +60,10 @@ through the Cloudflare API. Cloudflare allows 200 routing rules per domain (abou
   use existing components and tokens. Existing tests that hard-code `@agent.meetscript.app` fixture
   addresses may keep them (fixtures insert addresses directly); update only assertions about newly
   issued addresses.
+
+## Evidence
+- `evidence/039/first-failure.txt`
+- `evidence/039/agent-mobile.png`
+- `evidence/039/agent-desktop.png`
+- `evidence/039/onboarding-mobile.png`
+- `evidence/039/onboarding-desktop.png`

@@ -1,6 +1,8 @@
 // /api/agent, /api/agent/organizers and /api/onboarding: the user's agent identity. The repository
 // filters every read by owner_id and can() decides the action at this boundary, so another user's
 // agent is never addressable and answers 404 without leaking its address. SQL stays in src/db/.
+import { deferred } from "../context.js";
+import { newAgentAddress, provisionAddress } from "../email-routing.js";
 import { Hono } from "hono";
 import {
   createAgent,
@@ -37,23 +39,13 @@ export const agentRoutes = new Hono<{ Bindings: Env; Variables: AuthVariables }>
 
 /** The participant name the agent joins with; the design's suffix is part of the identity. */
 const DEFAULT_DISPLAY_NAME = "MeetScript - recording";
-/** Every agent address lives on the product's agent domain, never on a user's own domain. */
-const AGENT_DOMAIN = "agent.meetscript.app";
-const ADDRESS_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
-
-/** A short, unambiguous local part, e.g. 7k2q9f@agent.meetscript.app. */
-function newAgentAddress(): string {
-  const bytes = new Uint8Array(6);
-  crypto.getRandomValues(bytes);
-  const local = Array.from(bytes, (byte) => ADDRESS_ALPHABET[byte % ADDRESS_ALPHABET.length] ?? "2").join("");
-  return `${local}@${AGENT_DOMAIN}`;
-}
 
 export function toAgentDto(agent: Agent, defaultWorkspaceName: string | null = null, recapFailureEmail = false): AgentDto {
   return {
     id: agent.id,
     displayName: agent.displayName,
     address: agent.address,
+    addressStatus: agent.addressStatus,
     status: agent.status,
     defaultWorkspaceId: agent.defaultWorkspaceId,
     defaultWorkspaceName,
@@ -163,6 +155,7 @@ agentRoutes.patch("/api/agent/prefs", requireUser(), async (c) => {
 
 agentRoutes.post("/api/onboarding", requireUser(), async (c) => {
   const user = c.get("user");
+  requireCan(user, "agent.write", { ownerId: user.id });
   const body = await parseBody(c.req.raw, OnboardingSchema);
   const currentVersion = (c.env as unknown as { CONSENT_VERSION?: string }).CONSENT_VERSION;
   if (currentVersion && body.consentVersion !== currentVersion) {
@@ -205,7 +198,8 @@ agentRoutes.post("/api/onboarding", requireUser(), async (c) => {
       ownerId: user.id,
       userId: user.id,
       displayName: DEFAULT_DISPLAY_NAME,
-      address: newAgentAddress(),
+      address: newAgentAddress(c.env.AGENT_EMAIL_DOMAIN),
+      addressStatus: "pending",
       status: "ready",
       defaultWorkspaceId: workspace.id,
       revision: 1,
@@ -218,6 +212,7 @@ agentRoutes.post("/api/onboarding", requireUser(), async (c) => {
     return jsonResponse({ agent: await presentAgent(c.env.DB, user.id, raced), workspace: toWorkspaceDto(workspace) });
   }
 
+  deferred(provisionAddress(c.env, agent));
   return jsonResponse({ agent: await presentAgent(c.env.DB, user.id, agent), workspace: toWorkspaceDto(workspace) }, 201);
 });
 

@@ -69,7 +69,7 @@ export function AgentChip() {
           {label}
         </span>
       </span>
-      <span className="font-mono text-caption text-text-muted [overflow-wrap:anywhere]">{agent.address}</span>
+      <span className="font-mono text-caption text-text-muted [overflow-wrap:anywhere]">{agent.addressStatus === "pending" ? "Your agent's address is being set up" : agent.address}</span>
     </a>
   );
 }

@@ -161,7 +161,8 @@ describe("POST /api/onboarding", () => {
     expect(body.workspace.consentVersion).toBe(CONSENT_VERSION);
     expect(body.workspace.createdAt).toBeGreaterThan(0);
     expect(body.agent.status).toBe("ready");
-    expect(body.agent.address).toMatch(/^[a-z0-9]{6}@agent\.meetscript\.app$/);
+    expect(body.agent.address).toMatch(/^[23456789abcdefghjkmnpqrstuvwxyz]{6}@agent\.meetscript\.test$/);
+    expect(body.agent).toHaveProperty("addressStatus", "pending");
     expect(body.agent.defaultWorkspaceId).toBe(body.workspace.id);
     expect(body.agent.defaultWorkspaceName).toBe("Product team");
 

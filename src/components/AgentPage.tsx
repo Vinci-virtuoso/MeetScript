@@ -161,6 +161,7 @@ function AgentHero({
         {agent.displayName}
       </h1>
       <div className="flex flex-wrap items-center gap-3">
+        {agent.addressStatus === "pending" ? <p>Your agent's address is being set up</p> : <>
         <span className="font-mono text-lead font-medium text-band-text [overflow-wrap:anywhere]">{agent.address}</span>
         <Button
           type="button"
@@ -171,6 +172,7 @@ function AgentHero({
           <Icon shape={ICONS.copy} className="size-4" />
           Copy address
         </Button>
+        </>}
       </div>
       {copied && (
         <p role="status" className="text-sm text-band-muted">

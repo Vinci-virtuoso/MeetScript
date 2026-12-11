@@ -8,6 +8,7 @@ export const AgentDtoSchema = z.object({
   id: z.string(),
   displayName: z.string(),
   address: z.string(),
+  addressStatus: z.enum(["pending", "active"]).default("active"),
   status: z.string(),
   defaultWorkspaceId: z.string().nullable(),
   /** The default workspace name, so the Agent page can show it without a second read. */

@@ -1,7 +1,19 @@
 import { env } from "cloudflare:test";
 import { expect, it, vi } from "vitest";
 import { createAgent, deleteAgent, findAgent, findAgentByInboundAddress, findOrCreateUser } from "../../src/db/index.js";
-import { reconcileAddresses } from "../../src/server/email-routing.js";
+import { provisionAddress, reconcileAddresses } from "../../src/server/email-routing.js";
+
+it("activates a new address only after rule creation and prevents a second owner claiming a case variant", async () => {
+  const first = await findOrCreateUser(env.DB, "first@example.test");
+  const second = await findOrCreateUser(env.DB, "second@example.test");
+  const input = { address: "abc234@agent.meetscript.test", displayName: "Agent", status: "ready", revision: 1 };
+  const agent = await createAgent(env.DB, { ...input, ownerId: first.user.id, userId: first.user.id, addressStatus: "pending" });
+  await expect(createAgent(env.DB, { ...input, ownerId: second.user.id, userId: second.user.id, address: input.address.toUpperCase() })).rejects.toThrow();
+  const client = { findRuleByName: vi.fn().mockResolvedValue(null), createRule: vi.fn().mockResolvedValue("new-rule"), deleteRule: vi.fn() };
+  await provisionAddress(env, agent, client);
+  expect(await findAgentByInboundAddress(env.DB, input.address)).toMatchObject({ id: agent.id, addressStatus: "active", routingRuleId: "new-rule" });
+  await deleteAgent(env.DB, first.user.id, agent.id);
+});
 
 it("rotates a legacy address in place, recovers a timed out create and permanently reserves both addresses", async () => {
   const { user } = await findOrCreateUser(env.DB, "owner@example.test");

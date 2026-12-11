@@ -109,6 +109,19 @@ for (const viewport of VIEWPORTS) {
   test.describe(`${viewport.name} ${viewport.width} px`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
+    test("pending address is not advertised or copyable", async ({ page }) => {
+      await signedIn(page);
+      await json(page, "**/api/agent", { agent: { ...AGENT, addressStatus: "pending" } });
+      await json(page, "**/api/agent/organizers", ORGANIZERS);
+      for (const [screen, path] of [["agent", "/app/agent"], ["onboarding", "/onboarding"]] as const) {
+        await page.goto(path);
+        await expect(page.getByRole("main").getByText("Your agent's address is being set up")).toBeVisible();
+        await expect(page.getByText(ADDRESS)).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Copy address" })).toHaveCount(0);
+        await page.screenshot({ path: `evidence/039/${screen}-${viewport.name}.png` });
+      }
+    });
+
     test("S-12 signed out: the onboarding page sends the visitor to sign in and back", async ({ page }) => {
       await page.route("**/auth/web/refresh", (route) => route.fulfill({ status: 204, body: "" }));
       await page.goto("/onboarding");

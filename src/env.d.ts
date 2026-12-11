@@ -3,6 +3,7 @@
 // the bindings and vars into worker-configuration.d.ts; the secrets are declared here because they
 // never appear in wrangler.jsonc.
 interface Env {
+  EMAIL_ROUTING_API_TOKEN?: string;
   JWT_SECRET?: string;
   GITHUB_OAUTH_CLIENT_ID?: string;
   GITHUB_OAUTH_CLIENT_SECRET?: string;

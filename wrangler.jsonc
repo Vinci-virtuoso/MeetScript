@@ -13,6 +13,9 @@
   "vars": {
     "APP_VERSION": "0.2.0",
     "APP_ORIGIN": "http://127.0.0.1:8787",
+    "AGENT_EMAIL_DOMAIN": "agent.meetscript.test",
+    "EMAIL_WORKER_NAME": "meetscript",
+    "EMAIL_ROUTING_ZONE_ID": "",
     "EMAIL_FROM": "MeetScript <login@meetscript.local>",
     "MAILYSEND_API_URL": "",
     "CAPTURE_ENABLED": "false",
@@ -46,6 +49,9 @@
       "vars": {
         "APP_VERSION": "0.2.0",
         "APP_ORIGIN": "https://meetscript-preview.divineweb.co",
+        "AGENT_EMAIL_DOMAIN": "agent.meetscript.test",
+        "EMAIL_WORKER_NAME": "meetscript-preview",
+        "EMAIL_ROUTING_ZONE_ID": "",
         "EMAIL_FROM": "MeetScript <noreply@mail.divineweb.co>",
         "MAILYSEND_API_URL": "https://sei-mailysend.tropos.workers.dev",
         "CAPTURE_ENABLED": "false",
@@ -81,6 +87,9 @@
       "vars": {
         "APP_VERSION": "0.2.0",
         "APP_ORIGIN": "https://meetscript.divineweb.co",
+        "AGENT_EMAIL_DOMAIN": "agent.divineweb.co",
+        "EMAIL_WORKER_NAME": "meetscript",
+        "EMAIL_ROUTING_ZONE_ID": "",
         "EMAIL_FROM": "MeetScript <noreply@mail.divineweb.co>",
         "MAILYSEND_API_URL": "https://sei-mailysend.tropos.workers.dev",
         "CAPTURE_ENABLED": "false",

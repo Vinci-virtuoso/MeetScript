@@ -1,7 +1,11 @@
 // agents repository. Every query filters by owner_id: a agents row never leaves its owner's scope here.
 import { newId, nowMs } from "./ids.js";
 
+type AddressStatus = "pending" | "active";
+
 export interface AgentRow {
+  address_status: AddressStatus;
+  routing_rule_id: string | null;
   id: string;
   owner_id: string;
   user_id: string;
@@ -16,6 +20,8 @@ export interface AgentRow {
 }
 
 export interface Agent {
+  addressStatus: AddressStatus;
+  routingRuleId: string | null;
   id: string;
   ownerId: string;
   userId: string;
@@ -30,6 +36,7 @@ export interface Agent {
 }
 
 export interface NewAgent {
+  addressStatus?: AddressStatus;
   ownerId: string;
   userId: string;
   displayName: string;
@@ -43,6 +50,8 @@ export interface NewAgent {
 export function toAgent(row: AgentRow): Agent {
   return {
     id: row.id,
+    addressStatus: row.address_status,
+    routingRuleId: row.routing_rule_id,
     ownerId: row.owner_id,
     userId: row.user_id,
     displayName: row.display_name,
@@ -82,10 +91,9 @@ export async function findAgentByInboundAddress(db: D1Database, address: string)
   const { results } = await db
     .prepare("SELECT * FROM agents WHERE lower(address) = lower(?) LIMIT 2")
     .bind(address)
-    .all<AgentRow & { address_status?: string | null }>();
+    .all<AgentRow>();
   const [row] = results;
-  // Pre-provisioning schemas have no address_status column.
-  if (results.length !== 1 || !row || (row.address_status !== undefined && row.address_status !== "active")) return null;
+  if (results.length !== 1 || row?.address_status !== "active") return null;
   return toAgent(row);
 }
 
@@ -93,6 +101,8 @@ export async function createAgent(db: D1Database, input: NewAgent): Promise<Agen
   const now = nowMs();
   const agent: Agent = {
     id: newId(),
+    addressStatus: input.addressStatus ?? "active",
+    routingRuleId: null,
     ownerId: input.ownerId,
     userId: input.userId,
     displayName: input.displayName,
@@ -105,8 +115,8 @@ export async function createAgent(db: D1Database, input: NewAgent): Promise<Agen
     updatedAt: now,
   };
   await db
-    .prepare("INSERT INTO agents (id, owner_id, user_id, display_name, address, status, default_workspace_id, organizer_policy_id, revision, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(agent.id, agent.ownerId, agent.userId, agent.displayName, agent.address, agent.status, agent.defaultWorkspaceId, agent.organizerPolicyId, agent.revision, now, now)
+    .prepare("INSERT INTO agents (id, owner_id, user_id, display_name, address, status, default_workspace_id, organizer_policy_id, revision, created_at, updated_at, address_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(agent.id, agent.ownerId, agent.userId, agent.displayName, agent.address, agent.status, agent.defaultWorkspaceId, agent.organizerPolicyId, agent.revision, now, now, agent.addressStatus)
     .run();
   return agent;
 }
@@ -137,6 +147,26 @@ export async function updateAgent(
 export async function deleteAgent(db: D1Database, ownerId: string, id: string): Promise<boolean> {
   const result = await db.prepare("DELETE FROM agents WHERE id = ? AND owner_id = ?").bind(id, ownerId).run();
   return (result.meta.changes ?? 0) > 0;
+}
+
+// Only the cron discovers candidates across owners. All subsequent writes fence on owner and address.
+export async function addressCandidates(db: D1Database, domain: string): Promise<Agent[]> {
+  const rows = await db.prepare(`SELECT * FROM agents WHERE address_status = 'pending'
+    OR lower(substr(address, instr(address, '@') + 1)) != lower(?) ORDER BY updated_at, id LIMIT 10`)
+    .bind(domain).all<AgentRow>();
+  return rows.results.map(toAgent);
+}
+
+export async function rotateAddress(db: D1Database, agent: Agent, address: string) {
+  const result = await db.prepare(`UPDATE agents SET address = ?, address_status = 'pending',
+    updated_at = ? WHERE owner_id = ? AND id = ? AND address = ?`).bind(address, nowMs(), agent.ownerId, agent.id, agent.address).run();
+  return result.meta.changes > 0;
+}
+
+export async function recordRoutingAttempt(db: D1Database, agent: Agent, ruleId: string | null) {
+  await db.prepare(`UPDATE agents SET routing_rule_id = coalesce(?, routing_rule_id), address_status = ?, updated_at = ?
+    WHERE owner_id = ? AND id = ? AND address = ? AND address_status = 'pending'`)
+    .bind(ruleId, ruleId ? 'active' : 'pending', nowMs(), agent.ownerId, agent.id, agent.address).run();
 }
 
 /** One agent per user (the unique index is the authority; this is the read path). */

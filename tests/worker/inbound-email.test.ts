@@ -1,6 +1,6 @@
 import { createExecutionContext, env } from "cloudflare:test";
 import { expect, it, vi } from "vitest";
-import { createAgent, findOrCreateUser, listInboxInvitations } from "../../src/db/index.js";
+import { createAgent, deleteAgent, findOrCreateUser, listInboxInvitations } from "../../src/db/index.js";
 import { handleInboundEmail } from "../../src/server/inbound-email.js";
 
 const address = "x@agent.divineweb.co";
@@ -43,13 +43,19 @@ it("deduplicates the invite in only its owner's inbox without scheduling it", as
 
 it.each([0, 2])("rejects an envelope matching %i agents", async (count) => {
   const to = `${count}-${address}`;
+  // Simulate a legacy ambiguous database; migrated databases prevent this fixture.
+  if (count === 2) await env.DB.exec("DROP INDEX idx_agents_address");
   const owners = [];
   for (let i = 0; i < count; i++) owners.push(await agent(to));
   const msg = message(to);
   await deliver(msg);
   expect(msg.setReject).toHaveBeenCalledWith("Address does not exist");
   expect(msg.raw.locked).toBe(false);
-  for (const owner of owners) expect(await listInboxInvitations(env.DB, owner.ownerId)).toEqual([]);
+  for (const owner of owners) {
+    expect(await listInboxInvitations(env.DB, owner.ownerId)).toEqual([]);
+    await deleteAgent(env.DB, owner.ownerId, owner.id);
+  }
+  if (count === 2) await env.DB.exec("CREATE UNIQUE INDEX idx_agents_address ON agents(lower(address))");
 });
 
 it("does not route mail to an inactive address", async () => {
