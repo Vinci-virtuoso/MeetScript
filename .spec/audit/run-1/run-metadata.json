@@ -1,0 +1,63 @@
+{
+ "run_id": "MeetScript-run-1",
+ "repo": "MeetScript",
+ "target": "/home/ubuntu/Tropos/MeetScript",
+ "source_ref": {
+  "commit": "d8c4c7e9bdc86cc2781f50d1fa8022206aeae7f0",
+  "dirty": false,
+  "note": "clean worktree; untracked ignored local files (.dev.vars, dist, .wrangler, node_modules) not reviewed as source"
+ },
+ "profile": "standard",
+ "scope_paths": [
+  "."
+ ],
+ "budget": null,
+ "execution_policy": "sandboxed-source-and-local-only",
+ "sandbox": "tools/sandbox-run.sh: bwrap --unshare-all (no external network, isolated loopback), --clearenv allowlist, read-only target+toolchain, .dev.vars masked, host home unmounted, scratch-only writes (scratch bound as /tmp), systemd scope MemoryMax=3G TasksMax=256 CPUQuota=150%, prlimit fsize=200MiB nofile=4096 core=0, timeout <=900s, parent disk watchdog 3GiB",
+ "promotion": "tools/promote.py: parent-side no-follow dir_fd traversal, root identity recorded at creation in tools/roots.json, regular single-link files, 1MiB per file / 4MiB cumulative, exclusive no-follow destination create",
+ "delegation": "fresh pi process per task: env -i HOME PATH TERM; pi --no-session --no-extensions --no-skills --no-prompt-templates --no-context-files --no-mcp --print --provider anthropic --model claude-opus-5-5",
+ "selected_companions": [
+  "WEB-PROTOCOL-AND-AUTH.md",
+  "CLIENT-SIDE.md",
+  "DATA-ISOLATION-AND-LIFECYCLE.md",
+  "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+  "CLOUD-AND-DEPLOYMENT.md",
+  "AI-AND-LLM.md",
+  "PROTOCOLS-RPC-AND-MESSAGING.md",
+  "SUPPLY-CHAIN-AND-RELEASE.md"
+ ],
+ "prior_runs": [],
+ "prior_runs_note": "No sibling run-* directories exist beside run-1; no prior ledger or findings available.",
+ "shared_file_owners": {
+  "run-metadata.json": "parent",
+  "architecture.md": "parent",
+  "coverage-ledger.json": "parent",
+  "findings.json": "parent",
+  "REPORT.md": "parent",
+  "FINDINGS-DETAIL.md": "parent",
+  "NEEDS-VALIDATION.md": "parent",
+  "tools/": "parent"
+ },
+ "run_status": "incomplete",
+ "excluded_companions": {
+  "MEMORY-SAFETY-AND-BINARY.md": "no native/unsafe code",
+  "DESKTOP-MOBILE-AND-LOCAL-IPC.md": "no desktop/mobile/IPC surface"
+ },
+ "agent_invocations": {
+  "total": 59,
+  "reconnaissance": 4,
+  "hunters": 22,
+  "critics": 5,
+  "phase3_verifiers": 18,
+  "phase5_verifiers": 10,
+  "log": "tools/invocations.log"
+ },
+ "incomplete_reason": "candidate_validation_delegation_refused",
+ "incomplete_detail": "Candidate loginbase/kv-read-modify-write-otp-counters (units otp-ratelimit, account-delete-otp) has no independent Phase 3 disposition: four fresh verifiers were refused by the model provider. It is kept as an unresolved ledger candidate and excluded from findings.json.",
+ "final_counts": {
+  "confirmed": 6,
+  "needs_validation": 4,
+  "rejected": 3,
+  "unvalidated_candidates": 1
+ }
+}

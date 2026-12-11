@@ -1,0 +1,1319 @@
+[
+ {
+  "verdict": "confirmed",
+  "fingerprint": "github-oauth-state-otc-not-browser-bound:login-csrf",
+  "title": "Login CSRF: a GitHub OAuth callback URL or one-time code minted by an attacker signs the victim's browser into the attacker's MeetScript account",
+  "description": "Nothing in the GitHub sign-in chain ties a step to the browser that started it. The chain is /auth/web/github/start, then loginbase /auth/oauth/github/start, then GitHub, then /auth/oauth/github/callback, then /auth/web/github/done?otc=. loginbase 3.1.0 keeps the OAuth state only in KV under oauth:state:<state> and sets no browser cookie. The 60-second one-time code (otc) is a bearer value stored in KV under oauth:otc:<otc>. The MeetScript web wrapper's GET done route exchanges any otc in-process and sets the HttpOnly MeetScript_session refresh cookie. originCheck does not apply to GET, and SameSite=Lax does not matter here because the victim needs no cookie at all.\n\nThe attack works like this. The attacker completes a flow with their own GitHub account but does not follow the final redirect, which leaves them with /auth/web/github/done?otc=X. Alternatively, they start a flow and keep the GitHub callback URL with a live code and state. They then get the victim's browser to make a top-level navigation to that URL. The victim's browser receives a MeetScript_session cookie for the attacker's account and is redirected to /app. Any existing victim session cookie is overwritten. From then on, data the victim enters (meetings, agent preferences, invitations, workspace data) is stored under the attacker's owner_id. The Google flow in the same app blocks this with a __Host- flow cookie that is checked against the query state.",
+  "root_cause": "OAuth state (node_modules/loginbase/dist/plugins/github.js:232, 300-313) and the otc (github.js:411, 436-446) are checked only as KV-held bearer values. Neither is bound to the user agent that started the flow. src/server/auth/web.ts:166-186 adds no browser-bound value of its own. GET /auth/web/github/start sets no cookie, and GET /auth/web/github/done exchanges whatever otc it receives and calls setSessionCookie.",
+  "intended_behavior": "The GitHub callback and otc exchange should create a session cookie only in the browser that started the flow, the way google.ts binds its flow with the __Host- flow cookie (google.ts:136-143, 160-164). A done request without the matching browser-bound value should be rejected before the otc is exchanged, and no session should be set.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/auth/web.ts",
+    "line": 166,
+    "scope": "GET /auth/web/github/start",
+    "description": "Unauthenticated GET. It redirects to loginbase /auth/oauth/github/start with redirect=<APP_ORIGIN>/auth/web/github/done and sets no cookie (start returned Set-Cookie: null in the local run)."
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/plugins/github.js",
+    "line": 232,
+    "scope": "GET /auth/oauth/github/start",
+    "description": "A random state is stored only in KV (oauth:state:<state>, 600 s TTL) and placed in the GitHub authorize URL. No browser cookie or other binding is created."
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/plugins/github.js",
+    "line": 300,
+    "scope": "GET /auth/oauth/github/callback",
+    "description": "Any request carrying a live state is accepted (KV lookup, then delete at 313). The identity comes from whatever GitHub code is presented."
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/plugins/github.js",
+    "line": 411,
+    "scope": "callback login branch",
+    "description": "A session and token pair are created for the code's GitHub user and stored under a bearer otc for 60 s. The otc is appended to the done redirect at line 425."
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/plugins/github.js",
+    "line": 436,
+    "scope": "POST /auth/oauth/exchange",
+    "description": "The otc is looked up and redeemed with no caller binding, and the token pair is returned."
+   },
+   {
+    "kind": "sink",
+    "file": "src/server/auth/web.ts",
+    "line": 185,
+    "scope": "GET /auth/web/github/done",
+    "description": "setSessionCookie writes the attacker account's refresh token into the requesting (victim) browser, then the route redirects to /app."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/server/auth/web.ts",
+    "line": 174,
+    "description": "The done route is a GET that reads only ?otc= / ?error=. It checks no cookie or initiator value."
+   },
+   {
+    "file": "src/server/auth/web.ts",
+    "line": 179,
+    "description": "The otc is exchanged in-process through loginbase /auth/oauth/exchange on behalf of whoever sends the request."
+   },
+   {
+    "file": "node_modules/loginbase/dist/plugins/github.js",
+    "line": 313,
+    "description": "State is consumed from KV only. There is no cookie or session comparison."
+   },
+   {
+    "file": "src/server/middleware/origin.ts",
+    "line": 25,
+    "description": "originCheck returns early for non-mutating methods, so the requireOrigin guard on /auth/web/* (app.ts:70) does not cover GET done or GET callback."
+   },
+   {
+    "file": "src/server/auth/login.ts",
+    "line": 80,
+    "description": "allowedRedirects is the app's own done path, so the attacker's flow legitimately ends at a URL on the real app origin."
+   },
+   {
+    "file": "src/server/auth/google.ts",
+    "line": 164,
+    "description": "The sibling Google done route requires the query state to equal the __Host- flow cookie (constant-time sameValue). GitHub has no equivalent."
+   }
+  ],
+  "conditions": [
+   {
+    "kind": "user_interaction",
+    "description": "The victim's browser must make a top-level navigation to the attacker-supplied done?otc= URL within 60 s of minting, or to the callback URL within the 600 s state TTL (and within GitHub's code lifetime). A link or an auto-navigating attacker page is enough."
+   },
+   {
+    "kind": "system_configuration",
+    "description": "GitHub sign-in must be configured (GITHUB_OAUTH_CLIENT_ID and GITHUB_OAUTH_CLIENT_SECRET set)."
+   },
+   {
+    "kind": "authentication_level",
+    "description": "The attacker needs only their own GitHub account with a verified email. The victim needs no prior state, and an existing victim MeetScript_session cookie is replaced."
+   }
+  ],
+  "execution": {
+   "attacker_perspective": "Unauthenticated attacker with their own GitHub account who can get a victim's browser to navigate to a URL on the MeetScript origin.",
+   "payloads": [
+    "GET /auth/web/github/done?otc=<otc minted by the attacker's own completed callback> (victim request: different IP, no Cookie, Sec-Fetch-Site: cross-site, Sec-Fetch-Mode: navigate)",
+    "GET /auth/oauth/github/callback?code=attacker-code&state=<state from a flow the attacker started> (victim request)"
+   ],
+   "instructions": [
+    "Create a work copy with tools/make-workcopy.sh and add tests/worker/audit-gh-login-csrf.test.ts. The test stubs fetch so that the GitHub access_token, check-token (/applications/...), /user/<id> and /user/emails calls return dummy attacker id 4242 with verified email attacker@example.test. Other external fetches are blocked.",
+    "Attacker context (IP 198.51.100.10): GET /auth/web/github/start, follow it to /auth/oauth/github/start, and read state from the GitHub authorize Location. Then GET /auth/oauth/github/callback?code=attacker-code&state=<state> and read the otc from Location.",
+    "Victim context (IP 192.0.2.77, no Cookie, Sec-Fetch-Site cross-site): GET /auth/web/github/done?otc=<otc>. Then send a same-origin POST /auth/web/refresh with the returned cookie, as the /app page would, and call GET /api/me with the access token.",
+    "Start a fresh attacker flow and send its callback URL from the victim context.",
+    "Run: tools/sandbox-run.sh verify-gh-login-csrf 300 work -- npx vitest run --project worker tests/worker/audit-gh-login-csrf.test.ts"
+   ],
+   "observed_result": "The attacker's start and start hop set no cookie (null). The attacker's callback returned 302 to /auth/web/github/done?otc=…. The victim's cookie-less, cross-site done request returned 302 Location /app with Set-Cookie MeetScript_session=…; Max-Age=2592000; Path=/auth/web; HttpOnly; Secure; SameSite=Lax. The victim's refresh returned 200, and the victim's /api/me returned 200 with email attacker@example.test. The victim's request to the callback URL with an attacker-started state returned 302 to done?otc=…. Result: 1/1 tests passed in the sandbox (exit 0)."
+  },
+  "remediation": {
+   "strategy": "Bind the GitHub flow to the browser that starts it, in the web wrapper. /auth/web/github/start should generate a random value, set it as a short-lived __Host- cookie (HttpOnly, Secure, SameSite=Lax, Path=/), and add it as a query parameter on the redirect it passes to loginbase. loginbase's redirectAllowed compares only protocol, host and path, and withParam keeps existing query parameters. /auth/web/github/done should read and clear the cookie, require a constant-time match against the query value, and fail with invalid_state before calling /auth/oauth/exchange if there is no match. That way a foreign otc is neither exchanged nor turned into a session cookie. Add a regression test showing that done?otc= without the matching cookie sets no MeetScript_session. Longer term, loginbase should bind state to a browser cookie (or PKCE verifier) itself.",
+   "code_changes": [
+    {
+     "file_name": "src/server/auth/web.ts",
+     "fixed_code": "const GH_FLOW_COOKIE = \"__Host-MeetScript_github\";\nfunction sameValue(a: string, b: string): boolean {\n  if (a.length !== b.length) return false;\n  let diff = 0;\n  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);\n  return diff === 0;\n}\n\nauthWebRoutes.get(\"/auth/web/github/start\", (c) => {\n  if (!githubConfigured(c.env)) throw new ApiError(404, \"not_configured\", \"GitHub sign-in is not set up.\");\n  const bind = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32)))).replace(/[+/=]/g, \"\");\n  setCookie(c, GH_FLOW_COOKIE, bind, { httpOnly: true, secure: true, sameSite: \"Lax\", path: \"/\", maxAge: 600 });\n  const done = new URL(`${appOrigin(c.env)}${WEB_GITHUB_DONE_PATH}`);\n  done.searchParams.set(\"b\", bind);\n  const url = new URL(`${appOrigin(c.env)}/auth/oauth/github/start`);\n  url.searchParams.set(\"redirect\", done.toString());\n  url.searchParams.set(\"client_platform\", \"web\");\n  return c.redirect(url.toString(), 302);\n});\n\nauthWebRoutes.get(WEB_GITHUB_DONE_PATH, async (c) => {\n  const expected = getCookie(c, GH_FLOW_COOKIE) ?? \"\";\n  deleteCookie(c, GH_FLOW_COOKIE, { path: \"/\", secure: true, httpOnly: true, sameSite: \"Lax\" });\n  const failed = (code: string) => c.redirect(`/sign-in?error=${ERROR_CODE.test(code) ? code : \"oauth_failed\"}`, 302);\n  const bind = c.req.query(\"b\") ?? \"\";\n  if (!expected || !bind || !sameValue(expected, bind)) return failed(\"invalid_state\");\n  const otc = c.req.query(\"otc\");\n  const error = c.req.query(\"error\");\n  if (!otc) return failed(error || \"oauth_failed\");\n  // ...existing exchange + setSessionCookie unchanged...\n});"
+    }
+   ]
+  },
+  "severity": {
+   "likelihood": {
+    "score": "medium",
+    "reason": "One victim top-level navigation to a URL on the real app origin is enough. No attacker privileges are needed, and neither SameSite=Lax nor originCheck (which skips GET) blocks it. The attack is time-boxed: 60 s for the otc and 600 s for the callback state."
+   },
+   "impact": {
+    "score": "low",
+    "reason": "The demonstrated effect is that the victim's browser holds a 30-day session for the attacker's account. Disclosure of victim data depends on the victim later entering data without noticing the attacker's account. No access to the victim's own account or existing data is gained."
+   },
+   "overall_severity": "low"
+  },
+  "confidence": {
+   "score": "high",
+   "reason": "Every trace line was re-read at commit d8c4c7e. A test written independently and run in the workerd sandbox reproduced the cross-browser otc and callback acceptance, the session cookie, and /api/me returning the attacker identity."
+  }
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "guest-grant-no-revocation-path:src/db/meeting-guest-grants.ts:updateMeetingGuestGrant",
+  "title": "Issued guest grants cannot be revoked; the guest-link switch and recipient suppression leave them live",
+  "description": "The hunter says that turning off the owner's guest-link switch or suppressing a recipient through PATCH /api/delivery leaves an issued guest grant live, so the guest can keep reading minutes and transcript for up to 30 days. The source supports the narrow part: nothing in src sets meeting_guest_grants.revoked_at or deletes a single grant row. The switch is read only by sendDelivery. suppressRecipientDeliveries only changes recap_deliveries rows whose status is 'failed'. The guest route reads neither setting. However, no shipped code can create a guest grant at this commit, so no deployed recipient can hold a grant to outlive these settings. The only code that writes grants is ensureGuestSourceLink (recap.ts:137-157, reached only through sendDelivery and runRecapDelivery) and the unused createGuestGrant (guest-grants.ts:44). Nothing outside tests calls any of them, and the route-to-workflow wiring has never existed in git history (git log -S shows them only in commits 345a102 and 00ff7ff, with no route caller). POST /api/meetings/:id/recaps only puts a message on DELIVERY_QUEUE. wrangler.jsonc:36/68/103 declare that queue as a producer only, with no consumer. The scenario needs a grant that only test code or a manual database insert can create.",
+  "claimed_root_cause": "Grant revocation exists only in the data model (revoked_at, updateMeetingGuestGrant) and no route or workflow calls it. The guest read never checks the owner's guestLinkAccess setting or the suppression list.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/routes/delivery.ts",
+    "line": 97,
+    "scope": "PATCH /api/delivery",
+    "description": "A signed-in owner changes guestLinkAccess (line 107-111) or suppressRecipient (line 113-116)."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/db/deliveries.ts",
+    "line": 295,
+    "scope": "suppressRecipientDeliveries",
+    "description": "Updates only recap_deliveries rows with status='failed'. meeting_guest_grants is not touched."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/workflows/recap.ts",
+    "line": 243,
+    "scope": "sendDelivery",
+    "description": "guestLinkAccess only gates ensureGuestSourceLink, which is the only grant minter. sendDelivery/runRecapDelivery have no non-test caller and the delivery queue has no consumer, so no grant is ever issued."
+   },
+   {
+    "kind": "sink",
+    "file": "src/server/routes/guest.ts",
+    "line": 150,
+    "scope": "GET /api/guest/meetings/:id (guest.read)",
+    "description": "requireCan checks revokedAt/expiresAt/email from the grant row. This path only matters if a grant row exists, and no shipped code path creates one."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/server/workflows/recap.ts",
+    "line": 146,
+    "description": "ensureGuestSourceLink → createMeetingGuestGrant is the only grant insert reachable from workflow code. The enclosing sendDelivery (line 227) and runRecapDelivery (line 332) have no caller in src, scripts or the Astro/Hono entry."
+   },
+   {
+    "file": "src/db/guest-grants.ts",
+    "line": 44,
+    "description": "createGuestGrant, the other grant issuer, has no non-test caller."
+   },
+   {
+    "file": "src/server/routes/meetings.ts",
+    "line": 362,
+    "description": "The owner's resend route only marks rows queued and calls DELIVERY_QUEUE.send. wrangler.jsonc:36,68,103 declare a producer only, with no consumer, so it never reaches sendDelivery."
+   },
+   {
+    "file": "src/db/meeting-guest-grants.ts",
+    "line": 99,
+    "description": "updateMeetingGuestGrant (the only revoked_at writer) and deleteMeetingGuestGrant (line 122) have no non-test caller. This confirms that per-grant revocation is missing, but there are no grants for it to apply to."
+   },
+   {
+    "file": "src/server/routes/guest.ts",
+    "line": 48,
+    "description": "resolveGuestLink returns null when the owner's meeting row is gone (findMeeting at src/db/meetings.ts:92). Deleting the meeting (meetings.ts:309) or the account (src/db/users.ts:96 deletes meeting_guest_grants) already ends guest access."
+   }
+  ],
+  "reason": "This is a purely latent path with no reachable entrypoint at this commit. The prerequisite, a live guest grant held by a recipient, cannot be produced by any shipped route, workflow, cron or queue consumer. The only grant minters are reached only from test code, and the delivery queue has no consumer. The hunter's local result depends on a test-inserted grant, so there is no affected principal or resource in the product as built. Under the verdict rules, a latent path is not a confirmed finding, and needs_validation cannot hold a speculative future-wiring concern. The second blocker (whether the switch should govern existing links) is a design question, not a missing runtime fact. Before recap delivery is wired, the owner should add grant revocation on switch-off and suppression, or have the guest read check the current settings and suppressions. That is a design hardening note, not a vulnerability at d8c4c7e."
+ },
+ {
+  "verdict": "needs_validation",
+  "fingerprint": "guest-read-ignores-workspace-tombstone:src/server/routes/guest.ts:resolveGuestLink",
+  "title": "Guest recap read ignores the workspace deletion tombstone, but no shipped code issues guest grants at d8c4c7e",
+  "description": "Workspace deletion writes a tombstone (workspaces.deleted_at) before any cleanup step. The code says this fences every read and every send, and the deletion DTO labels the 'access' step 'Access blocked for everyone'. The owner meeting read and recap delivery both check the tombstone. GET /api/guest/meetings/:id does not: resolveGuestLink checks only that the grant is live and the meeting row exists. No deletion step revokes meeting_guest_grants.\n\nA recap recipient with a live grant (link token plus verified Bearer, or the signed guest cookie alone) can therefore keep reading the deleted workspace's minutes and transcript until the 'content' step deletes the meeting rows. If 'scheduled' or 'audio' fails, the runner breaks before 'content' and access lasts until the grant expires or the owner resumes deletion.\n\nI reproduced this locally through the real POST /api/workspaces/delete route. However, every grant issuer at this commit (createGuestGrant, and ensureGuestSourceLink via sendDelivery/runRecapDelivery/retryDelivery) is called only from tests. The DELIVERY_QUEUE binding is producer-only, and POST /api/meetings/:id/recaps only enqueues. A deployed user can reach the effect only if grant rows exist through a consumer or worker outside this repository, or through rows already in D1.",
+  "claimed_root_cause": "resolveGuestLink (src/server/routes/guest.ts:45-54) and the GET /api/guest/meetings/:id handler load the meeting and its content by grant.ownerId/meetingId and never load the meeting's workspace to check deleted_at, unlike ownedMeeting (src/server/routes/meetings.ts:267-271). The deletion runner's 'access' step is a no-op (src/server/deletion.ts:82) that relies on every reader checking the tombstone, and no step revokes or deletes the workspace's meeting_guest_grants.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/routes/guest.ts",
+    "line": 124,
+    "scope": "GET /api/guest/meetings/:id",
+    "description": "An unauthenticated guest route. It accepts a grant token in ?grant= together with a verified Bearer, or a signed guest cookie alone."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/guest.ts",
+    "line": 132,
+    "scope": "GET /api/guest/meetings/:id",
+    "description": "The token is resolved through resolveGuestLink. The only refusals are a missing link and a meeting-id or cookie mismatch."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/guest.ts",
+    "line": 49,
+    "scope": "resolveGuestLink",
+    "description": "findMeeting(grant.ownerId, grant.meetingId) is the only meeting check. The workspace row and its deleted_at are never read."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/guest.ts",
+    "line": 150,
+    "scope": "guest.read policy",
+    "description": "requireCan/can() checks only the grant's email, expiry and revocation (src/policy/can.ts:44-48). There is no lifecycle check."
+   },
+   {
+    "kind": "sink",
+    "file": "src/server/routes/guest.ts",
+    "line": 176,
+    "scope": "GET /api/guest/meetings/:id",
+    "description": "The minutes and transcript segments of the tombstoned workspace are returned with status 200."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/server/routes/meetings.ts",
+    "line": 269,
+    "description": "ownedMeeting refuses with the neutral 404 when the meeting's workspace has deletedAt set. This is the fence the guest route omits."
+   },
+   {
+    "file": "src/server/workflows/recap.ts",
+    "line": 335,
+    "description": "runRecapDelivery also fences on workspace.deletedAt, so the tombstone is meant to stop every consumer."
+   },
+   {
+    "file": "src/server/deletion.ts",
+    "line": 125,
+    "description": "The tombstone is written first. The comment at line 124 says every read and send is refused from that point."
+   },
+   {
+    "file": "src/server/deletion.ts",
+    "line": 82,
+    "description": "The 'access' step ('Block access for everyone', line 43) is a no-op. No step touches meeting_guest_grants."
+   },
+   {
+    "file": "src/server/deletion.ts",
+    "line": 150,
+    "description": "A failed step breaks the loop, so 'content' (which deletes meetings, line 99) does not run and the meeting rows survive."
+   },
+   {
+    "file": "src/db/guest-grants.ts",
+    "line": 81,
+    "description": "resolveGuestGrant checks only revoked_at and expires_at."
+   },
+   {
+    "file": "src/db/workspaces.ts",
+    "line": 141,
+    "description": "tombstoneWorkspace sets deleted_at only and does not touch grants."
+   },
+   {
+    "file": "src/server/workflows/recap.ts",
+    "line": 146,
+    "description": "The only non-test grant insert is ensureGuestSourceLink, reached from sendDelivery (line 248). sendDelivery is called only by runRecapDelivery and retryDelivery, and neither has a non-test caller at d8c4c7e."
+   },
+   {
+    "file": "src/server/routes/meetings.ts",
+    "line": 362,
+    "description": "The owner retry route only enqueues to DELIVERY_QUEUE and relies on an external consumer. wrangler.jsonc declares the queue as producer-only, so no in-repo code issues a grant."
+   }
+  ],
+  "blockers": [
+   "At d8c4c7e, no shipped entry point creates meeting_guest_grants rows. createGuestGrant, runRecapDelivery, sendDelivery and retryDelivery have only test callers, and DELIVERY_QUEUE has no consumer in this repository (wrangler.jsonc lines 35-36, 67-68, 102-103 are producers only). Whether a deployed consumer or another worker issues grants, or whether production D1 already holds live grants for tombstoned workspaces, cannot be observed from source or locally. That fact decides whether any real recipient is affected."
+  ],
+  "validation_plan": {
+   "local": "Run tests/worker/audit-guest-tombstone.test.ts (artifact agents/verify-guest-tombstone-2/artifacts/evidence/check-1.test.ts) inside tools/sandbox-run.sh. Seed an owner, workspace, meeting, transcript, minutes and a createGuestGrant row. Test A calls tombstoneWorkspace and expects owner GET /api/meetings/:id 404 and guest GET /api/guest/meetings/:id 200, by Bearer+grant and by cookie only. Test B drops recording_chunks in the local D1 so 'audio' fails, then calls POST /api/workspaces/delete (202, job failed, 'access' shown as 'Access blocked for everyone'); the guest read is still 200. After a fix that loads the workspace in resolveGuestLink and returns null when deleted_at IS NOT NULL (and/or revokes grants in the 'access' step), both guest reads must return the neutral 404.",
+   "deployment": "The owner checks, without changing anything, whether any deployed worker consumes the meetscript-delivery queue or otherwise calls sendDelivery/runRecapDelivery/createGuestGrant. The owner also runs this read-only query on production D1: SELECT COUNT(*) FROM meeting_guest_grants g JOIN workspaces w ON w.id = g.workspace_id AND w.owner_id = g.owner_id WHERE w.deleted_at IS NOT NULL AND g.revoked_at IS NULL AND g.expires_at > <now_ms>. A non-zero count, or a grant-issuing consumer, makes the finding confirmed: a recipient can read minutes and transcripts of a workspace the owner deleted, with medium impact and low likelihood."
+  }
+ },
+ {
+  "verdict": "needs_validation",
+  "fingerprint": "legacy/script.py:hardcoded-deepgram-api-key-in-git-history",
+  "title": "Deepgram API key hardcoded in git history reachable from HEAD and all origin branches",
+  "description": "Commit f0cedd9 (2025-03-09) added a literal 40-hex Deepgram API key as `DEEPGRAM_API_KEY = \"...\"` at line 89 of the root-level script.py. The value is redacted here. That file was later renamed to backend/script.py and then to legacy/backend/script.py. Commit f143c8a (2025-03-18) replaced the literal with os.getenv(\"DEEPGRAM_API_KEY\") but did not rewrite history. In HEAD's ancestry, `git log -S` finds the literal added or removed in f0cedd9, 7f2ba98, 099e720 and f143c8a. Commits 25dd025, cc6ca4a, ea5118d and 532b26e are parallel copies that are only reachable from other refs. Every origin branch (main, new_test_branch, vibecoding, codex/cloudflare-rebuild-recovery, docs/cloudflare-rebuild-handoff, rebuild/factory-handoff) contains f0cedd9. The HEAD tree has no copy of the value. Anyone who can read the GitHub repository Vinci-virtuoso/MeetScript, or any clone of it, can recover the key. If the key is still active, they can use it as the owner's Deepgram credential: legacy code sends it as `Authorization: Token <key>` to Deepgram. That would let them spend the owner's quota and use whatever project access the key grants. The current Cloudflare product does not use this code; the exposure comes from repository history.",
+  "claimed_root_cause": "A provider credential was committed as a source literal. The later fix (f143c8a) only changed the working tree to read the key from the environment. The repository shows no sign the key was rotated, and history was not rewritten, so the key is still present in commits reachable from HEAD and every remote branch.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "legacy/backend/script.py",
+    "line": 331,
+    "scope": "main",
+    "description": "Current descendant of the file that held the literal. At HEAD the key comes from os.getenv(\"DEEPGRAM_API_KEY\") or a prompt. The ancestor version f0cedd9:script.py line 89 hardcoded the 40-hex value (redacted), and anyone with read access to the repository history can read it."
+   },
+   {
+    "kind": "sink",
+    "file": "legacy/backend/realtime_stream.py",
+    "line": 138,
+    "scope": "run",
+    "description": "The legacy code sends the Deepgram key as the bearer header `Authorization: Token {key}` on its connection to Deepgram's /v1/listen endpoint. This shows the value is a provider bearer credential."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "legacy/backend/script.py",
+    "line": 331,
+    "description": "Checked with read-only git. `git log --follow` shows the renames script.py -> backend/script.py -> legacy/backend/script.py. f0cedd9:script.py:89 contains the 40-hex literal. `git log -S<key> HEAD` returns f143c8a 099e720 7f2ba98 f0cedd9; `--all` also returns 532b26e ea5118d cc6ca4a 25dd025. `git merge-base --is-ancestor` confirms f0cedd9 and f143c8a are ancestors of HEAD d8c4c7e. `git branch -r --contains f0cedd9` lists all origin branches. `git grep` finds 0 occurrences in the HEAD tree."
+   },
+   {
+    "file": "legacy/backend/realtime_stream.py",
+    "line": 138,
+    "description": "websockets.connect(deepgram_url, extra_headers={\"Authorization\": f\"Token {key}\"}) shows how the key is used: as a bearer token for the Deepgram API."
+   }
+  ],
+  "blockers": [
+   "Whether the key is still valid cannot be checked without contacting Deepgram's API, which is out of scope. If the key has already been revoked, nothing is affected.",
+   "Whether github.com/Vinci-virtuoso/MeetScript is public, or who else can read it or holds clones or forks, cannot be observed offline."
+  ],
+  "validation_plan": {
+   "local": "No further local step can decide this. The read-only git checks in agents/verify-legacy-key/artifacts/evidence/check-1.txt already establish that the key is in the history and reachable from HEAD and every origin branch. Do not print or test the value.",
+   "deployment": "In the Deepgram console, the owner identifies the API key whose value matches f0cedd9:script.py line 89. They check whether it is still active and review its usage logs and billing for unexpected requests since 2025-03-09. Then they revoke or rotate it regardless of the result and confirm whether the GitHub repository is public or has forks. Optionally, purge the value from history (for example with git filter-repo), force-push all branches, and ask GitHub to clear cached views. Rotation is the actual fix; purging history alone does not help once the key has been exposed."
+  }
+ },
+ {
+  "verdict": "confirmed",
+  "fingerprint": "loginbase/code.js:incrementAttempts-ttl-below-kv-minimum",
+  "title": "Email-code attempt limit is not enforced in the last 60 s of each code because KV rejects the attempt-counter write (sign-in and account-delete codes)",
+  "description": "loginbase 3.1.0 incrementAttempts rewrites the stored code record with expirationTtl set to the code's remaining lifetime (node_modules/loginbase/dist/code.js:28-30). In the last 59 s of the 600 s code TTL, that value is below the Workers KV minimum of 60. kv.put throws, so the verify handler returns 500 before it counts the attempt or burns the code at MAX_ATTEMPTS. readCode does not check issuedAt, so the record stays valid until KV expires it. Every code therefore has a final window of about 60 s where wrong guesses are not limited per code.\n\nThe main path is sign-in. An anonymous caller who knows a victim email can trigger a send through POST /auth/web/code/send and then guess the 6-digit code in that window through POST /auth/web/code/verify or /auth/code/verify. A correct guess signs them in as that email, or creates the account if the email is new. The only limit left is the per-IP AUTH_RATE_LIMITER: 10 requests per 60 s per CF-Connecting-IP, and it fails open on binding errors.\n\nThe same code.js path also weakens the delete_account step-up code on POST /auth/account/delete. There the attacker must already hold the victim's access token.\n\nIn local workerd with dummy users, 8 wrong guesses inside the window all returned 500 and the stored attempts stayed at 0. The real code then returned 200 with an access token for sign-in, and 204 with the account deleted for the delete flow. A control with 300 s left burned the code on the 5th wrong guess.",
+  "root_cause": "incrementAttempts computes remainingTtl = Math.max(1, 600 - elapsedSeconds) and passes it as expirationTtl to kv.put. Workers KV rejects any expirationTtl below 60, so the write throws. Both callers compare the code first and then await incrementAttempts with no error handling (handler.js:99-101, account.js:109-111). The MAX_ATTEMPTS burn is never reached. A failed write leaves the code usable, and readCode (code.js:19-22) does not enforce expiry from issuedAt.",
+  "intended_behavior": "Every wrong guess is counted durably, and the code is destroyed after 5 wrong guesses at any point in its 600 s lifetime. If the counter write fails, the code should be invalidated rather than left usable.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/auth/web.ts",
+    "line": 96,
+    "scope": "POST /auth/web/code/verify",
+    "description": "Takes an anonymous body {email, code}, validates it with CodeVerifySchema (6-digit code) and forwards it in-process to loginbase /auth/code/verify"
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/app.ts",
+    "line": 73,
+    "scope": "authRateLimit on /auth/web/code/*",
+    "description": "The only app-side limit on this path: the per-IP edge limiter, 10 per minute per CF-Connecting-IP. It has no per-email key and fails open on binding errors (rate-limit.ts:12-16)"
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/handler.js",
+    "line": 99,
+    "scope": "auth.post('/code/verify') mismatch branch",
+    "description": "When stored.code !== code, the handler awaits incrementAttempts (line 100) before the MAX_ATTEMPTS burn (line 101)"
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/code.js",
+    "line": 28,
+    "scope": "incrementAttempts",
+    "description": "remainingTtl falls to 1..59 in the last minute. kv.put(..., {expirationTtl: remainingTtl}) at line 29 throws 'Expiration TTL must be at least 60', so the request returns 500 with the attempt uncounted and the code not burned"
+   },
+   {
+    "kind": "sink",
+    "file": "node_modules/loginbase/dist/handler.js",
+    "line": 132,
+    "scope": "auth.post('/code/verify') success path",
+    "description": "A later correct guess deletes the code, runs onVerified (find or create the user) and signs an access token plus a refresh session for the target email"
+   }
+  ],
+  "evidence": [
+   {
+    "file": "node_modules/loginbase/dist/code.js",
+    "line": 28,
+    "description": "remainingTtl = Math.max(1, CODE_TTL_SECONDS - elapsed) can be 1..59, below the KV minimum TTL of 60"
+   },
+   {
+    "file": "node_modules/loginbase/dist/code.js",
+    "line": 21,
+    "description": "readCode returns any record that still exists in KV and does not check issuedAt"
+   },
+   {
+    "file": "node_modules/loginbase/dist/handler.js",
+    "line": 101,
+    "description": "The attempts >= MAX_ATTEMPTS burn runs only if incrementAttempts resolves"
+   },
+   {
+    "file": "node_modules/loginbase/dist/account.js",
+    "line": 110,
+    "description": "The delete_account flow calls the same incrementAttempts without a guard. The burn at line 111 is skipped on throw, and a correct code then reaches deletion.onDelete (line 121), which runs deleteUserCascade (src/server/auth/login.ts:72)"
+   },
+   {
+    "file": "src/server/auth/rate-limit.ts",
+    "line": 13,
+    "description": "The edge limiter is keyed per IP only and swallows binding errors (fail-open)"
+   },
+   {
+    "file": "wrangler.jsonc",
+    "line": 100,
+    "description": "Production AUTH_RATE_LIMITER is set to 10 per 60 s per key"
+   }
+  ],
+  "conditions": [
+   {
+    "kind": "authentication_level",
+    "description": "Sign-in variant: unauthenticated, needs only the target email. Delete variant: needs the victim's valid access token."
+   },
+   {
+    "kind": "timing_dependency",
+    "description": "Guesses must land in the final 59 s of a code's 600 s lifetime. The attacker controls this timing by triggering the send. Sends are limited to a 60 s cooldown and 3 per 10 min per email, plus 10 per hour per IP."
+   },
+   {
+    "kind": "network_routing",
+    "description": "Guess rate inside the window is bounded only by 10 per minute per CF-Connecting-IP. A meaningful success rate against the 1e6 code space needs many source IPs."
+   },
+   {
+    "kind": "system_configuration",
+    "description": "Relies on the documented Workers KV rule that expirationTtl must be at least 60. Local workerd/Miniflare enforces the same rule ('KV PUT failed: 400 Invalid expiration_ttl of 50')."
+   }
+  ],
+  "execution": {
+   "attacker_perspective": "Anonymous client that knows a dummy victim email (sign-in). For the delete variant: holder of a dummy user's access token who does not see the emailed delete code.",
+   "payloads": [
+    "POST /auth/web/code/send {\"email\":\"ttl-victim@example.com\"}",
+    "KV fixture: code:ttl-victim@example.com issuedAt set to now-550s (50 s of life left)",
+    "8x POST /auth/web/code/verify {\"email\":\"ttl-victim@example.com\",\"code\":\"<wrong 6 digits>\"} from distinct dummy IPs",
+    "POST /auth/web/code/verify {\"email\":\"ttl-victim@example.com\",\"code\":\"<real code>\"}",
+    "Delete variant: POST /auth/account/delete/code with Bearer token, delete_code:<email> issuedAt set to now-545s, 8x POST /auth/account/delete {\"code\":\"<wrong>\"} then the real code"
+   ],
+   "instructions": [
+    "Make a scratch work copy and add tests/worker/audit-otp-ttl.test.ts (agents/verify-otp-ttl/artifacts/evidence/check-1.test.ts)",
+    "Run it through tools/sandbox-run.sh verify-otp-ttl 300 work -- npx vitest run --project worker tests/worker/audit-otp-ttl.test.ts (no network, local Miniflare KV/D1, dummy JWT_SECRET)",
+    "Case A probes kv.put with TTL 50. B: sign-in code in the last minute. C: control with 300 s left. D: delete_account code in the last minute (the 60 s send cooldown is cleared as a time fixture)"
+   ],
+   "observed_result": "A: kv.put(ttl=50) threw 'KV PUT failed: 400 Invalid expiration_ttl of 50. Expiration TTL must be at least 60.' B: wrong=500 x8, storedAttempts=0, then the real code returned 200 with an access token for ttl-victim@example.com. C (control, 300 s left): wrong=400,400,400,400,429, then the real code returned 400 (burned). D: wrong=500 x8, storedAttempts=0, then the real code returned 204, and /api/me afterwards returned 401 (account deleted)."
+  },
+  "remediation": {
+   "strategy": "Never pass a TTL below 60 to KV, and enforce expiry from the stored issuedAt: clamp expirationTtl to at least 60, and have readCode reject and delete records where Date.now()-issuedAt >= CODE_TTL_SECONDS. Treat a failed counter write as an exhausted code (delete it and return too_many_attempts). Fix this upstream in loginbase or as a patched dependency, since sign_in and delete_account share code.js. As defense in depth, add an app-side per-email verify limit.",
+   "code_changes": [
+    {
+     "file_name": "node_modules/loginbase/dist/code.js",
+     "fixed_code": "export async function readCode(kv, email, purpose = \"sign_in\") {\n    const raw = await kv.get(codeKey(email, purpose));\n    if (!raw) return null;\n    const stored = JSON.parse(raw);\n    if (Date.now() - stored.issuedAt >= CODE_TTL_SECONDS * 1000) { await kv.delete(codeKey(email, purpose)); return null; }\n    return stored;\n}\nexport async function incrementAttempts(kv, email, stored, purpose = \"sign_in\") {\n    stored.attempts += 1;\n    const remainingTtl = Math.max(60, CODE_TTL_SECONDS - Math.floor((Date.now() - stored.issuedAt) / 1000));\n    try {\n        await kv.put(codeKey(email, purpose), JSON.stringify(stored), { expirationTtl: remainingTtl });\n    } catch {\n        await kv.delete(codeKey(email, purpose));\n        return MAX_ATTEMPTS;\n    }\n    return stored.attempts;\n}"
+    }
+   ]
+  },
+  "severity": {
+   "likelihood": {
+    "score": "medium",
+    "reason": "Unauthenticated, deterministic and needs no race. However, each guess uses per-IP edge quota (10 per minute), sends per email are limited (3 per 10 min), and the window is about 59 s per code. A meaningful success rate against 1e6 codes therefore needs many source IPs over repeated sends."
+   },
+   "impact": {
+    "score": "high",
+    "reason": "A correct guess issues a full session for the target email, taking over that account's meetings, transcripts and minutes. The delete variant can irreversibly delete an account, but only for someone who already holds its access token."
+   },
+   "overall_severity": "medium"
+  },
+  "confidence": {
+   "score": "high",
+   "reason": "Independently reproduced in local workerd for both the sign-in and delete_account purposes, with a control showing the intended limit outside the window. The source trace was re-read at each cited line. The KV minimum TTL is a documented platform rule that the local runtime enforces."
+  }
+ },
+ {
+  "verdict": "confirmed",
+  "fingerprint": "safeNext-ascii-tab-newline-protocol-relative-open-redirect",
+  "title": "safeNext lets '/<TAB>/host' through, so sign-in can redirect to an attacker's site",
+  "description": "There are two copies of safeNext, one in src/components/SignIn.tsx:27-29 and one in src/server/auth/google.ts:69-71. Both accept any `next` value that starts with '/' and does not start with '//' or '/\\'. Before it resolves a relative URL, the WHATWG URL parser removes ASCII tab, LF and CR. Browsers use this parser for location.replace/assign and for a Location header. So a value such as '/\\t/evil.example/x' passes the check and then resolves to the protocol-relative '//evil.example/x' on another host. An attacker can send a link on the real MeetScript origin, such as /sign-in?next=/%09/evil.example/x. A victim who is already signed in is sent off-site right away by location.replace(next) at SignIn.tsx:118. Any other victim is sent there after entering a real email code, by location.assign(next) at SignIn.tsx:216. The link /auth/web/google/start?next=/%09/evil.example/x saves the value in the flow cookie. /auth/web/google/done then issues the session cookie and answers 302 with Location '/\\t/evil.example/x', which resolves off-site. Tab, LF and CR all bypass the client copy. On the Google path only the tab works: a raw CR or LF could not be emitted as a header value. The redirect follows a real MeetScript login, which helps an attacker run a phishing page. No token or session data is carried in the URL.",
+  "root_cause": "safeNext checks only the raw string prefix and never parses the value the way the browser will. Characters that the URL parser strips (\\t, \\n, \\r) can sit between the two slashes and defeat the '//' and '/\\' prefix checks.",
+  "intended_behavior": "After sign-in, `next` must only resolve to a path on the app's own origin. Any value that resolves to another origin must fall back to '/app'.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/pages/sign-in.astro",
+    "line": 19,
+    "scope": "sign-in page frontmatter",
+    "description": "next={params.get(\"next\") ?? \"/app\"} passes the URL-decoded query value (e.g. '/\\t/evil.example/x' from next=/%09/evil.example/x) to the SignIn island."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/components/SignIn.tsx",
+    "line": 100,
+    "scope": "SignIn component",
+    "description": "const next = safeNext(rawNext). The prefix-only check at line 28 accepts the value because it starts with '/' and not with '//' or '/\\'."
+   },
+   {
+    "kind": "sink",
+    "file": "src/components/SignIn.tsx",
+    "line": 118,
+    "scope": "SignIn session effect",
+    "description": "location.replace(next) runs for a visitor who is already signed in. location.assign(next) at line 216 runs after a successful code verification. The browser's URL parser strips the tab and navigates to https://evil.example/x."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/components/SignIn.tsx",
+    "line": 28,
+    "description": "Client safeNext: value.startsWith(\"/\") && !value.startsWith(\"//\") && !value.startsWith(\"/\\\\\"). No parsing, normalization or origin comparison."
+   },
+   {
+    "file": "src/server/auth/google.ts",
+    "line": 70,
+    "description": "Server safeNext is a byte-identical prefix-only expression."
+   },
+   {
+    "file": "src/server/auth/google.ts",
+    "line": 135,
+    "description": "GET /auth/web/google/start stores next: safeNext(c.req.query(\"next\")) in the flow cookie, so '/\\t/evil.example/x' is kept."
+   },
+   {
+    "file": "src/server/auth/google.ts",
+    "line": 78,
+    "description": "readFlow re-applies the same safeNext, which accepts the value again."
+   },
+   {
+    "file": "src/server/auth/google.ts",
+    "line": 203,
+    "description": "After issueSession and setSessionCookie (lines 197-201), done returns c.redirect(flow.next, 302), emitting Location '/\\t/evil.example/x'."
+   },
+   {
+    "file": "tests/worker/google.test.ts",
+    "line": 163,
+    "description": "The existing regression test 'next never leaves the site' covers only '//evil.example/x', not variants with a tab, LF or CR between the slashes."
+   }
+  ],
+  "conditions": [
+   {
+    "kind": "user_interaction",
+    "description": "The victim opens an attacker-crafted MeetScript /sign-in or /auth/web/google/start link. A victim who is already signed in is redirected immediately. Anyone else is redirected after completing sign-in."
+   },
+   {
+    "kind": "system_configuration",
+    "description": "The Google path requires Google OAuth to be configured (googleConfigured). The SignIn island path, using email code or an existing session, works in every configuration."
+   }
+  ],
+  "execution": {
+   "attacker_perspective": "Anonymous attacker who sends a victim a link on the legitimate MeetScript origin.",
+   "payloads": [
+    "/sign-in?next=/%09/evil.example/x",
+    "/auth/web/google/start?next=/%09/evil.example/x",
+    "safeNext(\"/\\t/evil.example/x\"), safeNext(\"/\\n/evil.example/x\"), safeNext(\"/\\r/evil.example/x\"), safeNext(\"/\\t\\\\evil.example/x\")"
+   ],
+   "instructions": [
+    "Make a scratch work copy with tools/make-workcopy.sh. Add tests/worker/audit-verify-safenext.test.ts, which reuses the fetch-stubbed Google harness (lines 1-77) from tests/worker/google.test.ts. Google's token and JWKS endpoints are stubbed and a dummy RSA key is used.",
+    "Run tools/sandbox-run.sh verify-safenext 600 work -- npx vitest run --project worker tests/worker/audit-verify-safenext.test.ts --silent=false (no network, allowlisted env, local D1).",
+    "Test 1 passes each payload to the exported server safeNext, whose expression is byte-identical to the client copy at SignIn.tsx:28. It then resolves the result with new URL(out, 'https://meetscript.example/sign-in').",
+    "Test 2 calls start with next='/\\t/evil.example/x', then calls done with a stubbed valid ID token for a dummy email (audit<n>@example.com). It reads the status, Location and Set-Cookie, and resolves Location against the app origin."
+   ],
+   "observed_result": "safeNext returned all 4 payloads unchanged, and each one resolved to https://evil.example/x. The '//evil.example/x' control returned '/app'. Google done answered 302 with Location \"/\\t/evil.example/x\", which resolves to http://evil.example/x against the http test origin, and it set the MeetScript_session cookie. Both tests passed in workerd."
+  },
+  "remediation": {
+   "strategy": "Replace both safeNext copies with one shared, isomorphic helper (e.g. in src/lib) used by both the server and the SignIn island. The helper should reject any value that contains control characters or backslashes, resolve it with new URL(value, FIXED_BASE) using a constant placeholder origin, require the resolved origin to equal that base, and return only pathname+search+hash. A constant base, rather than location.origin, keeps the SSR and hydrated output identical. Add regression cases for '/\\t/x.example', '/\\n/x.example' and '/\\r/x.example' to tests/worker/google.test.ts and to a SignIn unit test.",
+   "code_changes": [
+    {
+     "file_name": "src/server/auth/google.ts",
+     "fixed_code": "export function safeNext(value: string | undefined): string {\n  if (!value || !value.startsWith(\"/\") || /[\\u0000-\\u001f\\u007f\\\\]/.test(value)) return \"/app\";\n  try {\n    const base = \"https://app.invalid\";\n    const url = new URL(value, base);\n    if (url.origin !== base) return \"/app\";\n    return `${url.pathname}${url.search}${url.hash}`;\n  } catch {\n    return \"/app\";\n  }\n}"
+    },
+    {
+     "file_name": "src/components/SignIn.tsx",
+     "fixed_code": "// Runs during SSR and hydration alike: use a fixed placeholder base, never `location`.\nfunction safeNext(value: string | undefined): string {\n  if (!value || !value.startsWith(\"/\") || /[\\u0000-\\u001f\\u007f\\\\]/.test(value)) return \"/app\";\n  try {\n    const base = \"https://app.invalid\";\n    const url = new URL(value, base);\n    if (url.origin !== base) return \"/app\";\n    return `${url.pathname}${url.search}${url.hash}`;\n  } catch {\n    return \"/app\";\n  }\n}"
+    }
+   ]
+  },
+  "severity": {
+   "likelihood": {
+    "score": "medium",
+    "reason": "Needs only a crafted link on the real origin. A victim who is already signed in is redirected with no further interaction."
+   },
+   "impact": {
+    "score": "low",
+    "reason": "An open redirect to an attacker origin after a genuine login, useful for phishing. No token or session data is carried in the URL, and no script runs on the MeetScript origin."
+   },
+   "overall_severity": "low"
+  },
+  "confidence": {
+   "score": "high",
+   "reason": "Both checks are visible in source and are byte-identical. The bypass and the end-to-end Google done Location, with the session cookie set, were reproduced independently in workerd. workerd uses the same WHATWG URL parsing that browsers apply to location navigation and Location resolution. The client-side navigation was not run in a real browser."
+  }
+ },
+ {
+  "verdict": "confirmed",
+  "fingerprint": "src/db/meetings.ts:deleteMeeting:child-rows-not-deleted",
+  "title": "Deleting a meeting removes only the meetings row: its transcript, minutes, actions, unsent recaps and guest grants stay",
+  "description": "DELETE /api/meetings/:id checks ownership with ownedMeeting and requireCan, then calls deleteMeeting. That function runs one statement, DELETE FROM meetings WHERE id = ? AND owner_id = ?. No child table has a foreign key or cascade on meeting_id, so nothing else is removed. The meeting's transcripts, transcript_segments, minutes, action_items, recap_versions, recap_deliveries (including queued ones), meeting_guest_grants (not revoked), meeting_grants, capture_sessions, recording_chunks and chat_citations all stay in D1. The privacy page says deleting a meeting 'first blocks access and stops any recording or send, then removes the audio, transcripts, search indexes and unsent recaps'. The UI confirm text says 'Delete this meeting and its minutes? This cannot be undone.' After deletion, GET /api/actions still returns the deleted meeting's action items with meetingTitle 'Unknown meeting'. Retention purges only chunks, segments, transcripts and minutes by workspace, so orphaned action items, deliveries and grants are never purged. The guest read path and chat retrieval re-check the parent meeting, so no other principal was shown to read the orphaned content. The recap send workflow (src/server/workflows/recap.ts:239-257) does not stop when findMeeting returns null. It falls back to the title 'Meeting'. That path is latent at this commit because no queue consumer or cron is wired.",
+  "root_cause": "src/db/meetings.ts deleteMeeting (line 158-160) deletes only the parent row. The migrations declare no ON DELETE CASCADE from child tables to meetings. The route at src/server/routes/meetings.ts:305-311 does none of the per-table cleanup (unsent deliveries, chunks, sessions, segments, transcripts, minutes, actions, recap versions, chat rows) that the workspace deletion steps in src/server/deletion.ts:81-108 perform.",
+  "intended_behavior": "Deleting a meeting should first block access and stop any pending send by revoking its guest grants and cancelling or deleting unsent deliveries. It should then remove the audio chunks, capture sessions, transcripts, segments, minutes, action items, recap versions and chat citations for that owner_id and meeting_id. This is what src/pages/privacy.astro promises and what the workspace deletion steps do.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/routes/meetings.ts",
+    "line": 305,
+    "scope": "DELETE /api/meetings/:id",
+    "description": "The signed-in owner deletes their meeting. requireUser, ownedMeeting and requireCan(meeting.delete) pass."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/meetings.ts",
+    "line": 309,
+    "scope": "DELETE /api/meetings/:id",
+    "description": "Calls deleteMeeting(c.env.DB, user.id, meeting.id), logs, and returns 204 with no other cleanup."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/db/meetings.ts",
+    "line": 159,
+    "scope": "deleteMeeting",
+    "description": "Runs only DELETE FROM meetings WHERE id = ? AND owner_id = ?."
+   },
+   {
+    "kind": "propagation",
+    "file": "migrations/0025_minutes.sql",
+    "line": 21,
+    "scope": "action_items",
+    "description": "meeting_id is a plain TEXT NOT NULL column with no FK or cascade. Transcripts (0024), deliveries and recap versions (0022), guest grants (0021) and chunks and sessions (0028) follow the same pattern."
+   },
+   {
+    "kind": "sink",
+    "file": "src/db/actions.ts",
+    "line": 108,
+    "scope": "listActions (GET /api/actions, src/server/routes/actions.ts:106)",
+    "description": "Selects action_items by owner_id with no meeting join, so the deleted meeting's actions are still listed and served."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/pages/privacy.astro",
+    "line": 142,
+    "description": "Deletion promise: deleting a meeting first blocks access and stops any send, then removes the audio, transcripts, search indexes and unsent recaps."
+   },
+   {
+    "file": "src/components/MeetingDetail.tsx",
+    "line": 233,
+    "description": "Confirm copy: 'Delete this meeting and its minutes? This cannot be undone.'"
+   },
+   {
+    "file": "src/server/deletion.ts",
+    "line": 86,
+    "description": "The workspace deletion steps (lines 86-105) delete unsent deliveries, chunks, sessions, segments, transcripts, minutes, actions, recap versions and chat rows. The single-meeting path does none of this."
+   },
+   {
+    "file": "src/db/retention.ts",
+    "line": 50,
+    "description": "Retention deletes only recording_chunks, transcript_segments, transcripts and minutes by workspace and age. It never removes action_items, recap_deliveries or guest grants."
+   },
+   {
+    "file": "src/server/workflows/recap.ts",
+    "line": 239,
+    "description": "The recap send looks up the meeting but continues when it is gone (title falls back to 'Meeting' at line 257). A queued delivery that outlives its meeting is not fenced. This is latent because no consumer or cron is wired at this commit."
+   },
+   {
+    "file": "src/server/routes/guest.ts",
+    "line": 49,
+    "description": "Mitigating control: the guest read re-resolves the meeting with findMeeting, so an orphaned grant returns 404."
+   }
+  ],
+  "conditions": [
+   {
+    "kind": "authentication_level",
+    "description": "The meeting owner, signed in with a valid access token, deletes their own meeting."
+   },
+   {
+    "kind": "data_state",
+    "description": "The meeting has derived rows: transcript, segments, minutes, action items, recap deliveries or guest grants."
+   }
+  ],
+  "execution": {
+   "attacker_perspective": "The meeting owner relying on the documented deletion guarantee. The check observes residual data and a later read by the same owner, not access by another tenant.",
+   "payloads": [
+    "DELETE /api/meetings/<dummy meeting id> with the owner's Bearer token and Origin http://127.0.0.1:8787, then GET /api/actions"
+   ],
+   "instructions": [
+    "Create a work copy with tools/make-workcopy.sh and add tests/worker/audit-meeting-delete.test.ts (artifact evidence/check-1.test.ts).",
+    "Seed one dummy user, workspace and meeting. Insert one transcript, one segment, one minutes row, one action item ('DUMMY-ACTION from deleted meeting'), one queued recap delivery and one unrevoked guest grant for that meeting_id.",
+    "Call DELETE /api/meetings/:id and GET /api/meetings/:id. Count rows per child table for that meeting_id, then call GET /api/actions.",
+    "Run through tools/sandbox-run.sh with npx vitest run --project worker (workerd/Miniflare, local D1, no network)."
+   ],
+   "observed_result": "DELETE returned 204 and the detail GET returned 404. Rows left for the meeting id: meetings 0, transcripts 1, transcript_segments 1, minutes 1, action_items 1, recap_deliveries 1, meeting_guest_grants 1. The delivery status was still 'queued' and the grant's revoked_at was null. GET /api/actions returned 200 and included {title: 'DUMMY-ACTION from deleted meeting', meetingTitle: 'Unknown meeting'}."
+  },
+  "remediation": {
+   "strategy": "Make single-meeting deletion mirror the workspace cleanup. In one D1 batch, scoped by (owner_id, meeting_id), revoke guest grants and delete unsent (queued or failed) deliveries first. Then delete recording chunks (and their R2 objects if any), capture sessions, segments, transcripts, minutes, action items, recap versions, chat citations and meeting grants before the meetings row. Separately, make the recap send stop when findMeeting returns null. Add a regression test asserting zero rows per child table and no /api/actions row for the meeting after DELETE.",
+   "code_changes": [
+    {
+     "file_name": "src/db/meetings.ts",
+     "fixed_code": "export async function deleteMeeting(db: D1Database, ownerId: string, id: string): Promise<boolean> {\n  const now = nowMs();\n  const child = (sql: string) => db.prepare(sql).bind(ownerId, id);\n  const results = await db.batch([\n    db.prepare(\"UPDATE meeting_guest_grants SET revoked_at = ?, updated_at = ? WHERE owner_id = ? AND meeting_id = ? AND revoked_at IS NULL\").bind(now, now, ownerId, id),\n    child(\"DELETE FROM recap_deliveries WHERE owner_id = ? AND meeting_id = ? AND status IN ('queued','failed')\"),\n    child(\"DELETE FROM recording_chunks WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM capture_sessions WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM transcript_segments WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM transcripts WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM minutes WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM action_items WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM recap_versions WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM chat_citations WHERE owner_id = ? AND meeting_id = ?\"),\n    child(\"DELETE FROM meeting_grants WHERE owner_id = ? AND meeting_id = ?\"),\n    db.prepare(\"DELETE FROM meetings WHERE id = ? AND owner_id = ?\").bind(id, ownerId),\n  ]);\n  return (results[results.length - 1].meta.changes ?? 0) > 0;\n}"
+    }
+   ]
+  },
+  "severity": {
+   "likelihood": {
+    "score": "high",
+    "reason": "Every ordinary single-meeting deletion takes this path. No special state or attacker action is needed."
+   },
+   "impact": {
+    "score": "low",
+    "reason": "The documented deletion guarantee is broken. The owner's transcript, minutes, actions, queued deliveries and live guest grants persist indefinitely, and actions are still served to the owner. Guest and chat readers re-check the parent meeting and the send path is not wired, so no cross-principal disclosure or send was demonstrated."
+   },
+   "overall_severity": "low"
+  },
+  "confidence": {
+   "score": "high",
+   "reason": "Every cited source location was re-read, no FK or cascade exists in the migrations, and an independent workerd/D1 sandbox run reproduced the residual rows and the /api/actions output."
+  }
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "src/db/retention.ts:purgeWorkspace:derived-chat-and-action-copies-outlive-content-retention",
+  "title": "Content-retention purge omits chat messages, chat citations and action items (latent: neither the purge nor any producer of transcript content is reachable at this commit)",
+  "description": "purgeWorkspace deletes expired recording_chunks, transcript_segments, transcripts and minutes, but not messages, chat_citations, conversations or action_items. If the purge ran, transcript text quoted verbatim in stored chat answers (fixtureAnswer) would outlive the workspace's privacy_content_days period. At commit d8c4c7e, both ends of this lifecycle path are unreachable. The purge has no wired caller: scheduled() in src/server/cron.ts is not exported from the Worker entry (src/fetch.ts exports only the Hono fetch app), so the wrangler cron trigger reaches no handler. No production code outside src/db creates transcripts, transcript_segments, minutes or action_items: capture is disabled in every environment and no ingest path calls the create helpers. Chat therefore has no segments to quote and the purge never runs. The hunter's reproduction seeded rows directly through the db helpers and called purgeExpiredContent directly, which no product entrypoint does. The source gap is real and should be fixed before capture and cron are enabled, but at this commit it is a latent design gap with no affected principal or resource.",
+  "claimed_root_cause": "purgeWorkspace in src/db/retention.ts (lines 26-68) runs DELETE statements only on recording_chunks, transcript_segments, transcripts and minutes. Derived copies in messages.body, chat_citations and action_items have no time-based deletion.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/routes/chat.ts",
+    "line": 139,
+    "scope": "POST /api/chat",
+    "description": "Owner-authenticated chat request. Evidence comes from owner-scoped transcript_segments, but no runtime code at this commit ever creates a segment."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/chat.ts",
+    "line": 259,
+    "scope": "fixtureAnswer",
+    "description": "Without an AI binding, the answer quotes each source segment's text verbatim."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/chat.ts",
+    "line": 164,
+    "scope": "POST /api/chat",
+    "description": "The answer is stored in messages.body, and chat_citations rows are stored at line 173."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/cron.ts",
+    "line": 35,
+    "scope": "scheduled",
+    "description": "The only caller of runCron/purgeExpiredContent. It is not exported from the Worker entry (src/fetch.ts:28 exports only the fetch app), so the purge never runs."
+   },
+   {
+    "kind": "sink",
+    "file": "src/db/retention.ts",
+    "line": 68,
+    "scope": "purgeWorkspace",
+    "description": "Returns after deleting minutes. messages, chat_citations, conversations and action_items are not touched."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/db/retention.ts",
+    "line": 62,
+    "description": "The last DELETE in purgeWorkspace covers minutes. No statement targets messages, chat_citations, conversations or action_items."
+   },
+   {
+    "file": "src/server/cron.ts",
+    "line": 33,
+    "description": "The comment states that the Astro adapter's generated entry exposes only fetch today, so scheduled() is not wired and the purge has no runtime caller."
+   },
+   {
+    "file": "src/fetch.ts",
+    "line": 28,
+    "description": "The Worker entry's default export is the Hono app with fetch only. There is no scheduled handler."
+   },
+   {
+    "file": "wrangler.jsonc",
+    "line": 17,
+    "description": "CAPTURE_ENABLED is \"false\" (also at lines 50 and 85). No code outside src/db calls createTranscript, createTranscriptSegment (or INSERT INTO transcript_segments), createMinutes or createActionItem, so no transcript content can exist for chat to quote."
+   },
+   {
+    "file": "src/pages/privacy.astro",
+    "line": 23,
+    "description": "Retention promise: 'Transcripts, minutes and actions ... 90 days by default'. Once the pipelines are enabled, this is the policy the purge would have to cover."
+   },
+   {
+    "file": "migrations/0026_conversations.sql",
+    "line": 14,
+    "description": "messages has workspace_id and created_at, so the same cutoff could be applied when the purge is extended."
+   }
+  ],
+  "reason": "The verdict rules say a purely latent path with no reachable entrypoint at this commit is not a finding. Source shows that at d8c4c7e (1) purgeExpiredContent's only runtime caller, scheduled(), is not exported from the Worker entry, so no retention purge runs, and (2) no code outside the db layer creates transcripts, segments, minutes or action items (capture is disabled and no ingest is wired), so no transcript text can reach messages.body. The hunter's local run seeded these rows directly and called purgeExpiredContent directly, which proves only the helper's table coverage, not a reachable product effect. Even if both were reachable, the only reader is the same account owner, with no cross-principal access. This is not needs_validation, because no undetermined deployment fact would make it reachable at this commit; it would take code changes (a custom entry plus a capture/ingest pipeline). Track it as a pre-enablement hardening item: extend purgeWorkspace to delete chat_citations, messages and empty conversations, and action_items, using the content cutoff, and add an NFR-5 regression."
+ },
+ {
+  "verdict": "confirmed",
+  "fingerprint": "src/db/users.ts:deleteUserCascade:OWNED_TABLES-missing-fk-tables",
+  "title": "Account deletion fails and keeps all user data after common owner actions because OWNED_TABLES misses five tables that reference users(id)",
+  "description": "deleteUserCascade deletes rows from a hard-coded OWNED_TABLES list, then the sessions rows and the users row, all in one atomic D1 batch. Five tables added later also have owner_id REFERENCES users(id) but are not in the list: agent_prefs, delivery_settings, delivery_suppressions, invitation_approvals and deletion_job_steps. D1 enforces foreign keys, so for any account with a row in one of those tables, the final DELETE FROM users fails and the whole batch rolls back. loginbase then returns 500 {\"error\":\"internal\"} and skips deleteAllForUser, so refresh sessions are not revoked either. Ordinary owner actions create these rows: PATCH /api/agent/prefs, PATCH /api/delivery and POST /api/workspaces/delete. After any of them the account can never be erased. The users row, workspaces, agent, owned content, third-party recipient data and refresh sessions all remain. Retrying cannot help, because no route removes deletion_job_steps rows.",
+  "root_cause": "OWNED_TABLES in src/db/users.ts:79-106 was not updated when migrations 0032, 0034, 0035 and 0036 added tables with owner_id REFERENCES users(id). With foreign keys enforced, the batch's DELETE FROM users (src/db/users.ts:113) violates the constraint and the atomic batch (line 114) rolls back every earlier delete.",
+  "intended_behavior": "Account deletion removes every row carrying the user's owner_id, then the sessions rows and the users row. After that, loginbase revokes all of the user's sessions and returns 204.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "node_modules/loginbase/dist/account.js",
+    "line": 93,
+    "scope": "POST /auth/account/delete (mounted via login.app, src/server/app.ts:93)",
+    "description": "An authenticated owner submits the emailed delete code. Once it is verified, loginbase calls deletion.onDelete at line 121. If that throws, it returns 500 at line 133 and never reaches deleteAllForUser at line 135."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/auth/login.ts",
+    "line": 72,
+    "scope": "accountDeletion.onDelete",
+    "description": "onDelete calls deleteUserCascade(env.DB, userId)."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/db/users.ts",
+    "line": 79,
+    "scope": "OWNED_TABLES",
+    "description": "The list has 27 tables and omits agent_prefs, delivery_settings, delivery_suppressions, invitation_approvals and deletion_job_steps."
+   },
+   {
+    "kind": "sink",
+    "file": "src/db/users.ts",
+    "line": 114,
+    "scope": "deleteUserCascade db.batch",
+    "description": "The atomic batch ends with DELETE FROM users (line 113). Rows left in the omitted tables trigger SQLITE_CONSTRAINT_FOREIGNKEY, and the whole batch rolls back."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "migrations/0036_agent_prefs.sql",
+    "line": 6,
+    "description": "agent_prefs.owner_id REFERENCES users(id); the table is not in OWNED_TABLES."
+   },
+   {
+    "file": "migrations/0034_delivery_settings.sql",
+    "line": 4,
+    "description": "delivery_settings.owner_id REFERENCES users(id); line 16 does the same for delivery_suppressions. Neither table is in OWNED_TABLES."
+   },
+   {
+    "file": "migrations/0035_workspace_controls.sql",
+    "line": 9,
+    "description": "deletion_job_steps.owner_id REFERENCES users(id). startOrResumeDeletion writes one row per step (src/server/deletion.ts:134)."
+   },
+   {
+    "file": "migrations/0032_inbox_invitation_approvals.sql",
+    "line": 26,
+    "description": "invitation_approvals.owner_id REFERENCES users(id). The table is missing from OWNED_TABLES, but the inbox ingest path has no runtime caller at this commit."
+   },
+   {
+    "file": "src/server/routes/agent.ts",
+    "line": 160,
+    "description": "PATCH /api/agent/prefs upserts an agent_prefs row for the caller (INSERT at src/db/agent-prefs.ts:65)."
+   },
+   {
+    "file": "src/server/routes/delivery.ts",
+    "line": 108,
+    "description": "PATCH /api/delivery upserts delivery_settings (line 108) and adds delivery_suppressions (line 115)."
+   },
+   {
+    "file": "src/db/users.ts",
+    "line": 111,
+    "description": "deleteUserCascade builds its statements only from OWNED_TABLES."
+   },
+   {
+    "file": "node_modules/loginbase/dist/account.js",
+    "line": 135,
+    "description": "deleteAllForUser (session revocation) runs only after onDelete succeeds."
+   }
+  ],
+  "conditions": [
+   {
+    "kind": "authentication_level",
+    "description": "The account owner is signed in and submits a valid emailed delete code."
+   },
+   {
+    "kind": "data_state",
+    "description": "The account has at least one row in agent_prefs, delivery_settings, delivery_suppressions or deletion_job_steps. Routine owner actions create these: PATCH /api/agent/prefs, PATCH /api/delivery and POST /api/workspaces/delete. invitation_approvals rows are latent at this commit."
+   },
+   {
+    "kind": "system_configuration",
+    "description": "D1 enforces foreign keys. Local workerd D1 reported PRAGMA foreign_keys = 1, matching D1's default."
+   }
+  ],
+  "execution": {
+   "attacker_perspective": "There is no adversary. A normal account owner asks to delete their account, and the erasure control fails permanently. The owner's data, the meeting participants' data and the owner's refresh sessions persist. The client sees a 500 error, not a false success.",
+   "payloads": [
+    "PATCH /api/agent/prefs {\"recapFailureEmail\":true}, then POST /auth/account/delete {\"code\":\"123456\"} (dummy delete_code:<email> seeded in local AUTH_KV)",
+    "PATCH /api/delivery {\"guestLinkAccess\":false}, then POST /auth/account/delete {\"code\":\"123456\"}",
+    "POST /api/workspaces/delete {\"workspaceName\":\"<WS name>\"}, then POST /auth/account/delete {\"code\":\"123456\"}"
+   ],
+   "instructions": [
+    "Make a scratch work copy and add tests/worker/audit-verify-account-delete.test.ts (artifact evidence/check-1.test.ts). For each case it onboards a dummy user with findOrCreateUser, createWorkspace and createAgent, inserts a dummy sessions row, and signs an access token with the test JWT_SECRET.",
+    "Enumerate sqlite_master and PRAGMA foreign_key_list to find tables with owner_id -> users not in OWNED_TABLES, and read PRAGMA foreign_keys.",
+    "Control: seed delete_code:<email> in local AUTH_KV, POST /auth/account/delete, then check the users, workspaces and sessions rows.",
+    "Variants: run PATCH /api/agent/prefs, PATCH /api/delivery or POST /api/workspaces/delete first, then the same delete. Also call deleteUserCascade directly to capture the error.",
+    "Run: tools/sandbox-run.sh verify-account-delete 300 work -- npx vitest run --project worker tests/worker/audit-verify-account-delete.test.ts"
+   ],
+   "observed_result": "Tables missing from OWNED_TABLES: [agent_prefs, deletion_job_steps, delivery_settings, delivery_suppressions, invitation_approvals]; foreign_keys = 1. CONTROL: 204, user row null, 0 workspaces, 0 sessions. PREFS: PATCH 200, then delete 500 {\"error\":\"internal\"}, with the user row, 1 workspace and 1 session remaining. Calling deleteUserCascade directly raised D1_ERROR: FOREIGN KEY constraint failed: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_FOREIGNKEY). DELIVERY: PATCH 200, then delete 500, same rows remaining. WSDEL: 202, then delete 500, same rows remaining."
+  },
+  "remediation": {
+   "strategy": "Add every owner_id table to OWNED_TABLES. No other foreign keys exist, so they only need to come before the users delete. Add a regression test that enumerates every table with an owner_id -> users foreign key and asserts it is in OWNED_TABLES. The test should also assert that POST /auth/account/delete returns 204 after the prefs, delivery-settings and workspace-deletion writes.",
+   "code_changes": [
+    {
+     "file_name": "src/db/users.ts",
+     "fixed_code": "export const OWNED_TABLES = [\n  \"deletion_job_steps\",\n  \"deletion_jobs\",\n  \"invitation_approvals\",\n  \"delivery_suppressions\",\n  \"delivery_settings\",\n  \"agent_prefs\",\n  \"audit_events\",\n  \"delivery_events\",\n  \"recording_chunks\",\n  \"capture_sessions\",\n  \"usage_reservations\",\n  \"chat_citations\",\n  \"messages\",\n  \"conversations\",\n  \"action_items\",\n  \"minutes\",\n  \"transcript_segments\",\n  \"transcripts\",\n  \"inbound_messages\",\n  \"recap_deliveries\",\n  \"recap_versions\",\n  \"meeting_guest_grants\",\n  \"recipient_list_entries\",\n  \"recipient_lists\",\n  \"meeting_grants\",\n  \"meetings\",\n  \"meeting_occurrences\",\n  \"meeting_events\",\n  \"workspace_members\",\n  \"workspaces\",\n  \"organizer_policies\",\n  \"agents\",\n] as const;"
+    }
+   ]
+  },
+  "severity": {
+   "likelihood": {
+    "score": "high",
+    "reason": "Routine actions trigger it every time: turning on the recap-failure email, changing delivery settings, or deleting a workspace. Once deletion_job_steps rows exist, no route removes them, so the failure is permanent."
+   },
+   "impact": {
+    "score": "medium",
+    "reason": "The account-erasure control fails completely for affected accounts. Owned content, third-party recipient data and refresh sessions are retained against the owner's request. The impact is limited to the owner's own data: no other principal gains access, and the failure is visible as a 500 error."
+   },
+   "overall_severity": "medium"
+  },
+  "confidence": {
+   "score": "high",
+   "reason": "I reproduced the failure independently in a sandboxed local workerd D1 through the real /auth/account/delete route, with three trigger variants and a passing control. The foreign-key definitions and the omission are visible in source. Production D1 enforces foreign keys by default, as the local runtime did."
+  }
+ },
+ {
+  "verdict": "confirmed",
+  "fingerprint": "src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session",
+  "title": "Web logout revokes the Bearer token's session instead of the cookie's refresh session, so the refresh session can stay valid for up to 30 days",
+  "description": "POST /auth/web/logout chooses the session to revoke from the Authorization header when one is present. The shipped client always sends its in-memory access token on sign-out and never checks whether that token has expired. This breaks revocation in two normal-use cases. (1) Stale token: another tab or page load has rotated the refresh cookie since this tab got its access token, so the token's sid names a row that is already rotated, and revokeSession updates nothing. (2) Expired token: the user was idle for more than 15 minutes, so loginbase's DELETE /auth/sessions rejects the token with 401 and revokes nothing. In both cases the route ignores the internal result, clears the browser cookie and returns 204. The user sees a successful sign-out, but the live refresh session row stays unrevoked server-side and keeps its 30-day sliding lifetime. Anyone who already holds a copy of that refresh token value can keep refreshing it into full account access. Its direct predecessor token can also be rescued through loginbase's lost-receipt path, because the successor is still live.",
+  "root_cause": "bearerFor (src/server/auth/web.ts:127-134) returns any Authorization: Bearer value as-is and only falls back to the session cookie when no header is present. The logout handler (web.ts:136-141) revokes only the session named by that bearer's sid through loginbase DELETE /auth/sessions. It discards that call's response and never resolves or revokes the session or family that the MeetScript_session cookie's refresh token identifies.",
+  "intended_behavior": "Logout should revoke the refresh session carried in the MeetScript_session cookie it clears, and preferably that session's whole rotation family. This should work whatever access token is attached, and logout should not report success when nothing was revoked.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/auth/web.ts",
+    "line": 136,
+    "scope": "POST /auth/web/logout",
+    "description": "A public, same-origin route that the browser calls with the HttpOnly refresh cookie and, from signOut, an optional Bearer access token."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/auth/web.ts",
+    "line": 129,
+    "scope": "bearerFor",
+    "description": "Any Authorization: Bearer header is returned unchanged. When one is present, the cookie is never consulted."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/auth/web.ts",
+    "line": 138,
+    "scope": "POST /auth/web/logout",
+    "description": "Calls the internal loginbase DELETE /auth/sessions with that bearer and discards the response."
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/middleware.js",
+    "line": 11,
+    "scope": "createAuthMiddleware",
+    "description": "jwtVerify rejects an expired bearer, so the internal DELETE answers 401 and nothing is revoked."
+   },
+   {
+    "kind": "propagation",
+    "file": "node_modules/loginbase/dist/handler.js",
+    "line": 230,
+    "scope": "DELETE /auth/sessions",
+    "description": "For a valid but stale bearer, revokeSession targets the token's sid, which is already the rotated predecessor row."
+   },
+   {
+    "kind": "sink",
+    "file": "node_modules/loginbase/dist/session.js",
+    "line": 100,
+    "scope": "revokeSession",
+    "description": "UPDATE sessions SET revoked_at=? WHERE id=? AND revoked_at IS NULL does nothing for an already-rotated row. The cookie's current row stays live, and /auth/refresh keeps rotating it."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/lib/auth-client.ts",
+    "line": 187,
+    "description": "signOut attaches the in-memory accessToken as Bearer without checking expiresAt. Unlike apiFetch, it never refreshes first, so the token can be expired or older than a cookie rotation made by another tab."
+   },
+   {
+    "file": "src/server/auth/web.ts",
+    "line": 139,
+    "description": "The cookie is cleared and 204 is returned regardless of whether any session was revoked."
+   },
+   {
+    "file": "src/server/auth/web.ts",
+    "line": 109,
+    "description": "Every /auth/web/refresh, run on each page load through loadSession and getAccessToken, rotates the session id. With several tabs open, a tab's in-memory token easily ends up naming an already-rotated row."
+   },
+   {
+    "file": "node_modules/loginbase/dist/handler.js",
+    "line": 168,
+    "description": "A rotated token whose direct successor is still live is rescued into a new session (tryRescueSession, session.js:68-93), so the immediate predecessor of the unrevoked head also keeps working."
+   },
+   {
+    "file": "node_modules/loginbase/dist/session.js",
+    "line": 48,
+    "description": "rotateSession marks the old row revoked_at and inserts the new head. The pre-rotation sid therefore always points at an already-revoked row."
+   }
+  ],
+  "conditions": [
+   {
+    "kind": "user_interaction",
+    "description": "The victim clicks Sign out while the tab's in-memory access token has expired (idle more than 15 minutes on one page) or predates a cookie rotation by another tab or page load."
+   },
+   {
+    "kind": "data_state",
+    "description": "To benefit, a party must already hold a copy of the victim's current refresh token value, or its direct predecessor, from before logout (for example an exfiltrated cookie). Logout is the user's remedy for that exposure, and here it silently fails."
+   }
+  ],
+  "execution": {
+   "attacker_perspective": "A holder of a previously obtained MeetScript_session refresh token value whose victim then signs out through the normal UI.",
+   "payloads": [
+    "POST /auth/web/logout with Origin: http://127.0.0.1:8787, Cookie: MeetScript_session=<rotated token T2>, Authorization: Bearer <access token issued with T1, before rotation>",
+    "POST /auth/web/logout with Cookie: MeetScript_session=<token>, Authorization: Bearer <HS256 token, same sub/sid, exp in the past>",
+    "POST /auth/web/refresh with Cookie: MeetScript_session=<same pre-logout token>"
+   ],
+   "instructions": [
+    "Create a work copy with tools/make-workcopy.sh, add tests/worker/audit-logout-v.test.ts (artifact evidence/check-1.test.ts), and run it through tools/sandbox-run.sh with 'npx vitest run --project worker tests/worker/audit-logout-v.test.ts' (workerd, local D1, dummy example.com users, test JWT_SECRET, no network).",
+    "Case A: sign in through /auth/web/code/send, /api/dev/mail and /auth/web/code/verify. Rotate the cookie once with /auth/web/refresh. Log out with the original access token plus the rotated cookie. Read sessions.revoked_at for the rotated sid, then call /auth/web/refresh with the pre-logout cookie.",
+    "Case B: sign in, then log out with the cookie and an expired bearer that has the same sub and sid. Read revoked_at, then refresh with the pre-logout cookie.",
+    "Controls: log out with the current bearer plus the cookie, and with the cookie only. Then refresh with the pre-logout cookie."
+   ],
+   "observed_result": "Case A: logout returned 204 with Set-Cookie MeetScript_session=; Max-Age=0. The rotated (current) session row had revoked_at=null with 1 live row for the user, and refresh with the pre-logout cookie returned 200. Case B: logout returned 204, revoked_at=null with 1 live row, and refresh afterwards returned 200. Controls: with the current bearer, refresh afterwards returned 401. With the cookie only, 0 live rows remained and refresh returned 401."
+  },
+  "remediation": {
+   "strategy": "Revoke based on the cookie, not the bearer. When the cookie is present, hash its refresh token, look up the row with findSession and revoke its whole family. Fall back to the bearer sid only when there is no cookie. Have the client stop sending a possibly stale access token on logout. Add a regression test that logs out with a rotated or expired bearer plus a cookie and expects the following refresh to return 401. Apply the same cookie-first resolution to /auth/web/logout-all, which shares bearerFor; it is less affected because revokeAllForUser keys on sub, but an expired bearer still makes it a silent no-op.",
+   "code_changes": [
+    {
+     "file_name": "src/server/auth/web.ts",
+     "fixed_code": "import { findSession, hashRefreshToken, revokeFamily } from \"loginbase\";\n\nauthWebRoutes.post(\"/auth/web/logout\", async (c) => {\n  const refreshToken = getCookie(c, SESSION_COOKIE);\n  if (refreshToken) {\n    const row = (await findSession(c.env.DB, await hashRefreshToken(refreshToken))) as { family_id: string } | null;\n    if (row) await revokeFamily(c.env.DB, row.family_id);\n  } else {\n    const auth = c.req.raw.headers.get(\"Authorization\");\n    if (auth?.startsWith(\"Bearer \")) await internal(c, \"/auth/sessions\", { method: \"DELETE\", bearer: auth.slice(7) });\n  }\n  clearSessionCookie(c);\n  return new Response(null, { status: 204, headers: { ...Object.fromEntries(c.res.headers), \"Cache-Control\": \"no-store\" } });\n});"
+    },
+    {
+     "file_name": "src/lib/auth-client.ts",
+     "fixed_code": "export async function signOut(): Promise<void> {\n  await fetch(\"/auth/web/logout\", { method: \"POST\", credentials: \"same-origin\", headers: { \"Content-Type\": \"application/json\" } }).catch(() => undefined);\n  accessToken = null;\n  expiresAt = 0;\n  publish({ status: \"signed-out\" });\n}"
+    }
+   ]
+  },
+  "severity": {
+   "likelihood": {
+    "score": "medium",
+    "reason": "The failed revocation happens in ordinary use: a sign-out after more than 15 minutes idle on one page, or after another tab or page load rotated the cookie. Benefiting from it still requires the party to already hold a copy of the refresh token."
+   },
+   "impact": {
+    "score": "low",
+    "reason": "A user-initiated logout fails to revoke a 30-day sliding refresh session, so a previously stolen refresh token keeps account access. Mitigations: the browser cookie is cleared, and the session remains listed and revocable on the account page and through logout-all, which goes through apiFetch's refresh and revokes by user id."
+   },
+   "overall_severity": "low"
+  },
+  "confidence": {
+   "score": "high",
+   "reason": "I independently re-read every cited line and reproduced both failure modes in the sandboxed workerd test, with two passing controls, at commit d8c4c7e."
+  }
+ },
+ {
+  "verdict": "rejected",
+  "fingerprint": "src/server/routes/scheduled.ts:cancel-after-dispatch-releases-used-usage-reservation",
+  "title": "Cancelling an already-dispatched occurrence refunds its operational minutes, so the meeting quota can be bypassed",
+  "description": "The claim: POST /api/scheduled/:id/cancel accepts an occurrence in the 'joining' state, which the scheduler has already dispatched. It then calls releaseUsageReservations, which marks that dispatch's 'reserved' usage row as 'released'. Nothing ever writes a 'captured' row, so those seconds stop counting toward MEETINGS_MONTHLY_LIMIT_SECONDS, and an owner could dispatch more bots than the quota allows. The source lines are accurate, but at this commit no production code can create the decisive precondition: a dispatched occurrence that holds a 'reserved' reservation. The only creator of that state is SchedulerAlarm.dispatchOccurrence, and nothing outside tests/worker/scheduled.test.ts constructs or calls it.",
+  "claimed_root_cause": "cancelScheduledOccurrence only requires state <> 'cancelled', so it does not exclude dispatched states such as 'joining'. The cancel route then releases the reservation for occurrence.dispatchKey without checking whether it was dispatched. There is also no transition to 'captured'.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/routes/scheduled.ts",
+    "line": 200,
+    "scope": "POST /api/scheduled/:id/cancel",
+    "description": "An authenticated owner can cancel one of their own occurrences. The only state guard is 'not already cancelled' (line 210)."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/coordinator/scheduler.ts",
+    "line": 135,
+    "scope": "SchedulerAlarm.dispatchOccurrence",
+    "description": "This is the only code that inserts a 'reserved' usage_reservations row and, through claimOccurrenceDispatch, sets state 'joining' with dispatch_key. SchedulerAlarm is never constructed in production source: there is no Durable Object binding in wrangler.jsonc, cron.ts imports only reconcileMissedAlarms, and the only caller is tests/worker/scheduled.test.ts:400."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/db/occurrences.ts",
+    "line": 114,
+    "scope": "cancelScheduledOccurrence",
+    "description": "The conditional UPDATE matches state <> 'cancelled', so a 'joining' occurrence would also be cancelled."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/scheduled.ts",
+    "line": 224,
+    "scope": "cancel route",
+    "description": "The dispatchKey is occurrence.dispatchKey, or `${id}:${revision}` when it is unset."
+   },
+   {
+    "kind": "sink",
+    "file": "src/db/usage-reservations.ts",
+    "line": 146,
+    "scope": "releaseUsageReservations",
+    "description": "Sets matching 'reserved' rows to 'released'. At this commit no production path creates such a row, so in production this update matches nothing."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/server/coordinator/scheduler.ts",
+    "line": 83,
+    "description": "SchedulerAlarm is defined here. A repository search (rg, excluding tests/legacy/docs/node_modules) finds no instantiation and no dispatchOccurrence caller outside this file. Its only consumer is tests/worker/scheduled.test.ts, which injects captureEnabled and a stub dispatch."
+   },
+   {
+    "file": "src/server/cron.ts",
+    "line": 22,
+    "description": "The cron pass only calls reconcileMissedAlarms. That function marks occurrences missed and returns owner/agent pairs but never dispatches. Lines 33-34 also state that scheduled() is not exposed by the Astro entry."
+   },
+   {
+    "file": "wrangler.jsonc",
+    "line": 17,
+    "description": "CAPTURE_ENABLED is \"false\" (also at lines 50 and 85), and no durable_objects binding is declared for a Scheduler alarm. Even a wired alarm would be blocked by transientBlocker (scheduler.ts:207) before it reserved anything."
+   },
+   {
+    "file": "src/db/usage-reservations.ts",
+    "line": 83,
+    "description": "createUsageReservation is the only INSERT into usage_reservations, and its only production-source caller is scheduler.ts:135. POST /api/meetings (routes/meetings.ts:172-188) reads the sums but creates no reservation."
+   },
+   {
+    "file": "src/db/occurrences.ts",
+    "line": 130,
+    "description": "claimOccurrenceDispatch is the only writer of state 'joining' or dispatch_key for occurrences, and it is called only from SchedulerAlarm.dispatchOccurrence."
+   }
+  ],
+  "reason": "Impossible prerequisite at this commit. The cancel route is reachable, but the claimed effect needs an occurrence in 'joining' state that holds a 'reserved' usage reservation. Only SchedulerAlarm.dispatchOccurrence produces that state, and no production code instantiates it: there is no Durable Object binding, cron does not dispatch, scheduled() is not wired, and CAPTURE_ENABLED is \"false\" everywhere. The hunter's reproduction built SchedulerAlarm directly in a test with captureEnabled=true and a stub dispatch, which is a configuration and caller that do not exist in the product. With no reservations ever created in production, the cancel route's release can refund nothing, and no bot is ever dispatched against the quota. Under the verdict rules, a purely latent path with no reachable entrypoint at this commit is not a confirmed finding. needs_validation also does not fit, because the missing piece is not an unknown deployment fact: the source shows the dispatch path is absent. The design gap is real and should be fixed before capture and the scheduler alarm are wired: refuse cancel, or turn it into a stop request, when dispatch_key is set, and never release a claimed reservation. This is a pre-launch hardening note, not a current vulnerability."
+ },
+ {
+  "verdict": "needs_validation",
+  "fingerprint": "src/server/routes:authenticated-create-routes-no-per-owner-row-cap-or-rate-limit",
+  "title": "Signed-in users can add unlimited chat, conversation, member and organizer-policy rows to the shared D1 database because no route has a per-owner cap or rate limit",
+  "description": "Any signed-in user can call these routes as often as they like: POST /api/chat/conversations, POST /api/chat, POST /api/workspaces/members (one new email per call) and PATCH /api/agent (one new organizerPolicy email per call). Each accepted call writes rows to the single D1 database that all tenants share. One chat call with a 1000-character question keeps about 1.1 KB of message body in 2 messages rows, plus one chat_citations row for each retrieved source. Nothing in source caps rows per owner or requests per minute on /api/*. The retention purge never touches these tables. Reads return only the newest rows (LIMIT 20 conversations, 100 members), so the extra rows stay stored but are never shown. The result is persistent growth in shared storage and in D1 writes that the operator pays for. If the database reaches its plan size limit, writes would fail for every tenant. Each request is small, so a shared effect needs sustained volume. Whether that volume is possible depends on edge/WAF rate rules and the D1 plan size limit, and neither is in the repository. The local check shows only that no bound exists, not an availability effect.",
+  "claimed_root_cause": "The route handlers call createConversation, createMessage, createChatCitation, createWorkspaceMember and createOrganizerPolicy without first checking the owner's row count against a limit. countConversations at src/db/conversations.ts:51 exists, but no code calls it. No /api/* route for signed-in users uses the RATE_LIMITER binding declared in wrangler.jsonc. Only POST /api/client-errors uses it, and authRateLimit is mounted only on the auth code and account-delete routes. The only input bounds are per-field zod length limits.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "src/server/routes/chat.ts",
+    "line": 139,
+    "scope": "POST /api/chat",
+    "description": "Signed-in caller (requireUser) with any conversation id they own; question is 3..1000 chars (src/schemas/chat.ts:76). The /api/* middleware in src/server/app.ts:65-74 has no rate limiter."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/chat.ts",
+    "line": 150,
+    "scope": "chatRoutes POST /api/chat",
+    "description": "Stores the user question as a messages row without counting the owner's or the conversation's existing messages."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/chat.ts",
+    "line": 164,
+    "scope": "chatRoutes POST /api/chat",
+    "description": "Stores the assistant answer as a second messages row. Lines 172-181 add one chat_citations row for each retrieved source."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/chat.ts",
+    "line": 118,
+    "scope": "POST /api/chat/conversations",
+    "description": "Each call inserts a new conversations row. The only precondition is that a workspace exists (line 115), and countConversations is never consulted."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/routes/workspaces.ts",
+    "line": 121,
+    "scope": "POST /api/workspaces/members",
+    "description": "Each new email inserts a workspace_members row. The only constraint is UNIQUE(workspace_id, email) (migrations/0016_workspaces.sql:28), and the address does not need to be verified (verifiedAt: null)."
+   },
+   {
+    "kind": "sink",
+    "file": "src/db/messages.ts",
+    "line": 78,
+    "scope": "createMessage",
+    "description": "INSERT into the messages table of the single shared D1 database (wrangler.jsonc d1_databases binding DB). No retention purge covers this table."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "src/server/routes/system.ts",
+    "line": 20,
+    "description": "RATE_LIMITER is used only by the anonymous POST /api/client-errors route, keyed by CF-Connecting-IP."
+   },
+   {
+    "file": "src/server/app.ts",
+    "line": 72,
+    "description": "authRateLimit is mounted only on /auth/code/*, /auth/web/code/* and /auth/account/delete/* (lines 72-74). No /api/* write route has a limiter."
+   },
+   {
+    "file": "wrangler.jsonc",
+    "line": 32,
+    "description": "The RATE_LIMITER binding (60 per 60 s) is declared but no route for signed-in users calls it."
+   },
+   {
+    "file": "src/db/conversations.ts",
+    "line": 51,
+    "description": "countConversations exists but no route calls it to enforce a cap; grep finds no call site in src."
+   },
+   {
+    "file": "src/server/routes/agent.ts",
+    "line": 127,
+    "description": "PATCH /api/agent creates one organizer_policies row for each new organizer email, also with no cap."
+   },
+   {
+    "file": "src/db/retention.ts",
+    "line": 82,
+    "description": "The retention pass goes through every workspace but deletes only content tables (recordings, segments, transcripts, minutes). Chat, membership and organizer rows are never aged out."
+   },
+   {
+    "file": "src/schemas/chat.ts",
+    "line": 76,
+    "description": "The only bound on chat input is per item: at most 1000 characters per question."
+   }
+  ],
+  "blockers": [
+   "Whether Cloudflare WAF or zone rate-limiting rules limit authenticated POST/PATCH to /api/chat*, /api/workspaces/members or /api/agent on the production zone is deployment configuration that the repository does not contain.",
+   "The production D1 plan's per-database size limit, the storage and row-write billing, and the current database size cannot be observed locally. These decide whether sustained growth by one account reaches a shared write failure or meaningful cost. Do not confirm by filling a database.",
+   "Shared impact needs sustained request volume. Under the resource-exhaustion validation rules, the local fixture shows only that the bound is missing (all creates accepted and rows persisted), not an availability effect."
+  ],
+  "validation_plan": {
+   "local": "Re-run agents/verify-row-cardinality/artifacts/evidence/check-1.test.ts (copy it to tests/worker/audit-cardinality.test.ts in a fresh work copy) with tools/sandbox-run.sh verify-row-cardinality 300 work -- npx vitest run --project worker tests/worker/audit-cardinality.test.ts. At this commit it shows N=20 of each call all returning 2xx, with conversations=20, messages=40 (22320 body bytes), workspace_members=20 and organizer_policies=20. After a fix (per-owner caps on conversations, messages per window, members per workspace and organizer policies, plus RATE_LIMITER keyed by user.id on /api/* writes), the same test should return 429 or 409 once the configured cap is exceeded, and row counts should stop at the cap.",
+   "deployment": "The owner checks the Cloudflare dashboard (Security > WAF > Rate limiting rules) for the production zone to see whether any rule limits authenticated POST/PATCH under /api/, and records the limit and how it is keyed. The owner also records the D1 plan's per-database size limit, the current size of the production meetscript database, and the row-write pricing. Do not send load to the live service."
+  }
+ },
+ {
+  "verdict": "needs_validation",
+  "fingerprint": "wrangler.jsonc:default-local-config-targets-production-worker-with-DEV_MAIL_PEEK",
+  "title": "A default (no CLOUDFLARE_ENV) build is a deployable artifact for production Worker 'meetscript' with DEV_MAIL_PEEK=1, which exposes any user's login code at /api/dev/mail",
+  "description": "The top-level wrangler config is meant for local use. It sets DEV_MAIL_PEEK='1' and MAILYSEND_API_URL='', but it uses the production Worker name 'meetscript' and the production D1 and KV ids. `npm run build` (package.json:12, also run by `npm run verify` at :23) runs astro build without CLOUDFLARE_ENV. That build flattens the top-level config into dist/server/wrangler.json and writes .wrangler/deploy/config.json, which redirects wrangler to that file. The flattened file has no targetEnvironment. Wrangler 4.152.0 rejects a mismatched --env only when the redirected config has a targetEnvironment (cli.js ~25913-25922). So `wrangler deploy`, `wrangler deploy --env production` and `wrangler deploy --env preview` all resolve to name=meetscript with DEV_MAIL_PEEK=1 and the production D1 and KV. Wrangler prints a 'Using redirected Wrangler configuration' notice but no error. A Worker deployed from that config has an empty MAILYSEND_API_URL and no MAILYSEND binding, so emailTransport returns 'dev' even when a MAILYSEND_API_KEY secret exists. Only a RESEND_API_KEY secret changes this. Login codes then go to the in-memory outbox, and the anonymous GET /api/dev/mail?to= returns them. An anonymous client can request a code for any email, read it and exchange it for that user's access token. The same var also lets a client pick its rate-limit key with X-Dev-Client-IP. The documented deploy path (scripts/deploy.sh) builds with CLOUDFLARE_ENV and deploys with -c, so it is safe. The exposure requires a deploy from a default build. Whether that has happened, or happens, is a deployment fact.",
+  "claimed_root_cause": "The dev surfaces (/api/dev/mail and X-Dev-Client-IP) are gated only by a runtime var. That var sits in a top-level config block that shares the production Worker name and the production D1 and KV ids. The default build emits a deployable redirect config with no targetEnvironment, so wrangler's --env selector cannot catch the mismatch. Nothing ties DEV_MAIL_PEEK to a loopback host or to a non-production Worker identity.",
+  "trace": [
+   {
+    "kind": "entrypoint",
+    "file": "package.json",
+    "line": 12,
+    "scope": "npm run build",
+    "description": "Runs astro build without CLOUDFLARE_ENV. `verify` (line 23) runs it too. The output is dist/server/wrangler.json plus a .wrangler/deploy/config.json redirect, with no targetEnvironment."
+   },
+   {
+    "kind": "propagation",
+    "file": "wrangler.jsonc",
+    "line": 6,
+    "scope": "top-level config",
+    "description": "The top-level name 'meetscript' equals env.production.name (line 75). The D1 id (line 25) and KV id (line 29) equal the production ids (lines 92 and 96)."
+   },
+   {
+    "kind": "propagation",
+    "file": "wrangler.jsonc",
+    "line": 19,
+    "scope": "top-level vars",
+    "description": "DEV_MAIL_PEEK='1' and MAILYSEND_API_URL='' (line 16) are flattened into the default build. In the sandbox, every env selector rendered them through the redirect."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/email/index.ts",
+    "line": 32,
+    "scope": "emailTransport",
+    "description": "An empty MAILYSEND_API_URL fails the mailysend branch even when a key is set, so without RESEND_API_KEY the transport is 'dev'. The dev transport pushes each message into the module outbox (src/email/dev.ts:28)."
+   },
+   {
+    "kind": "propagation",
+    "file": "src/server/auth/login.ts",
+    "line": 49,
+    "scope": "resolveConfig",
+    "description": "loginbase's OTP email is sent through createEmailProvider(env)."
+   },
+   {
+    "kind": "sink",
+    "file": "src/server/routes/dev.ts",
+    "line": 16,
+    "scope": "GET /api/dev/mail",
+    "description": "Anonymous route. It is gated only by DEV_MAIL_PEEK==='1' (line 12) and returns the subject and text of outbox messages for the caller-chosen ?to=, and the subject contains the login code."
+   }
+  ],
+  "evidence": [
+   {
+    "file": "wrangler.jsonc",
+    "line": 75,
+    "description": "The production env uses the same Worker name as the top-level local config."
+   },
+   {
+    "file": "scripts/deploy.sh",
+    "line": 20,
+    "description": "The documented deploy builds with CLOUDFLARE_ENV and deploys with -c dist/server/wrangler.json (line 43), so it is safe. No guard stops a deploy of a default build."
+   },
+   {
+    "file": "src/server/middleware/origin.ts",
+    "line": 11,
+    "description": "The request URL's own origin is always allowed, so the APP_ORIGIN of 127.0.0.1 in the default build does not block the send and verify POSTs on a deployed host."
+   },
+   {
+    "file": "src/server/client-ip.ts",
+    "line": 6,
+    "description": "Under the same gate, a client-supplied X-Dev-Client-IP replaces CF-Connecting-IP as the rate-limit key."
+   },
+   {
+    "file": "src/email/dev.ts",
+    "line": 37,
+    "description": "The dev transport also logs the subject, which contains the code, to Worker logs (observability is enabled)."
+   }
+  ],
+  "blockers": [
+   "Deployment fact: whether Worker 'meetscript' has been deployed, or will be, from a default build (a version whose vars include DEV_MAIL_PEEK=1) and not through scripts/deploy.sh. Source and local rendering show that the artifact and the --env bypass exist. They cannot show that an operator deploys it.",
+   "Deployment fact: whether a RESEND_API_KEY secret is set on Worker 'meetscript'. If it is, the code goes out through Resend and the peek outbox stays empty. The X-Dev-Client-IP rate-limit keying would still apply.",
+   "Platform fact not reproducible offline: whether a deploy of a config with no routes leaves the existing custom domain meetscript.divineweb.co attached to the new version, and whether workers_dev defaults to on and exposes a workers.dev URL."
+  ],
+  "validation_plan": {
+   "local": "Done in the sandbox (agents/verify-devpeek/artifacts/evidence/check-1.log). In a work copy, `astro build` with no CLOUDFLARE_ENV wrote the .wrangler/deploy redirect. wrangler 4.152.0 unstable_readConfig with useRedirectIfAvailable then rendered name=meetscript, targetEnvironment=null, DEV_MAIL_PEEK=1, MAILYSEND_API_URL='', services=[], the production D1 and KV ids and no routes, for the selectors none, preview and production. Also done (check-2.log, check-2.test.ts): a workerd test used those vars (plus a dummy MAILYSEND_API_KEY and no RESEND_API_KEY) on a non-loopback dummy host. Anonymous POST /auth/web/code/send for victim@example.com returned 200. GET /api/dev/mail?to=victim@example.com returned 200 with subject 'Your MeetScript verification code: <6 digits>'. POST /auth/web/code/verify returned 200 with user victim@example.com and an accessToken, and GET /api/me with that token returned 200.",
+   "deployment": "Read-only owner checks of configuration only. Send no requests to the deployed application, and do not deploy anything as part of validation. (1) `npx wrangler deployments list --name meetscript`, then `npx wrangler versions view <active-version-id> --name meetscript` (and any earlier versions of interest): confirm whether the vars include DEV_MAIL_PEEK and whether APP_ORIGIN is http://127.0.0.1:8787. (2) `npx wrangler secret list --name meetscript`: check whether RESEND_API_KEY is present (names only). (3) In the Cloudflare dashboard, check the Worker's Domains & Routes settings to see whether the custom domain meetscript.divineweb.co is attached and whether the workers.dev route is enabled. Also note that the owner's working tree currently holds a default build: .wrangler/deploy/config.json redirects to dist/server/wrangler.json with name=meetscript and DEV_MAIL_PEEK=1. Any wrangler deploy run from the repo root without -c would deploy that build now."
+  }
+ }
+]

@@ -1,0 +1,247 @@
+<!doctype html>
+<!-- MeetScript security audit review page (run-1), from the factory drawing-sheet template. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeetScript - Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1d2733; --muted: #5b6673; --line: #1d2733; --hair: #c9d1da;
+    --paper: #ffffff; --tint: #f3f6f9; --accent: #1f5fa8; --ok: #1f5fa8; --bad: #b3261e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ink: #e4e9ee; --muted: #9aa6b2; --line: #c9d1da; --hair: #3a4450;
+      --paper: #12171d; --tint: #1a2129; --accent: #7fb0ea; --ok: #7fb0ea; --bad: #f08a80;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ink: #e4e9ee; --muted: #9aa6b2; --line: #c9d1da; --hair: #3a4450;
+    --paper: #12171d; --tint: #1a2129; --accent: #7fb0ea; --ok: #7fb0ea; --bad: #f08a80;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 14px/1.5 "IBM Plex Sans", system-ui, sans-serif; }
+  .fx-sheet { margin: 16px; border: 1px solid var(--line); padding: 22px; position: relative; min-width: 0; }
+  .fx-cols, .fx-cols-b { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); position: absolute; left: 22px; right: 22px; font: 11px "IBM Plex Mono", monospace; color: var(--muted); }
+  .fx-cols { top: 4px; } .fx-cols-b { bottom: 4px; }
+  .fx-cols span, .fx-cols-b span { text-align: center; border-left: 1px solid var(--hair); }
+  .fx-rows { position: absolute; top: 22px; bottom: 22px; left: 4px; display: grid; grid-template-rows: repeat(4, 1fr); font: 11px "IBM Plex Mono", monospace; color: var(--muted); }
+  .fx-rows span { display: flex; align-items: center; }
+  .fx-inner { border: 1px solid var(--line); padding: 18px; display: grid; gap: 18px; grid-template-columns: repeat(12, minmax(0, 1fr)); min-width: 0; }
+  .fx-panel { border: 1px solid var(--line); grid-column: span 6; min-width: 0; display: flex; flex-direction: column; }
+  .fx-panel.fx-wide { grid-column: span 12; } .fx-panel.fx-third { grid-column: span 4; } .fx-panel.fx-two { grid-column: span 8; }
+  .fx-head { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); min-width: 0; }
+  .fx-letter { background: var(--ink); color: var(--paper); font-weight: 600; width: 34px; display: grid; place-items: center; flex: none; }
+  .fx-title { font-weight: 600; font-size: 16px; padding: 7px 12px; flex: 1; min-width: 0; }
+  .fx-tag { font: 11px "IBM Plex Mono", monospace; color: var(--muted); padding: 10px 12px; white-space: nowrap; }
+  .fx-body { padding: 14px 16px; min-width: 0; overflow-wrap: anywhere; }
+  .fx-body h3:not(ds-screens *) { font-size: 14px; margin: 14px 0 6px; } .fx-body h3:first-child:not(ds-screens *) { margin-top: 0; }
+  .fx-body p:not(ds-screens *) { margin: 0 0 8px; } .fx-body :is(ol, ul):not(ds-screens *) { margin: 0 0 8px; padding-left: 20px; }
+  .fx-note { font-size: 12px; color: var(--muted); border-top: 1px solid var(--hair); margin-top: 10px; padding-top: 8px; }
+  table:not(ds-screens *) { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th:not(ds-screens *) { text-align: left; font: 11px "IBM Plex Mono", monospace; color: var(--muted); font-weight: 400; padding: 6px 8px; border-bottom: 1px solid var(--hair); }
+  td:not(ds-screens *) { padding: 7px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  tr:nth-child(even) td:not(ds-screens *) { background: var(--tint); }
+  :is(code, .fx-mono):not(ds-screens *) { font: 12.5px "IBM Plex Mono", monospace; }
+  .fx-scroll { overflow-x: auto; } .fx-scroll table[data-fx="lean-canvas"] { min-width: 1400px; } .fx-scroll table[data-fx="lean-canvas"] td { min-width: 120px; } .fx-scroll table[data-fx="lean-canvas"] td:last-child { min-width: 260px; }
+  .fx-ok { color: var(--ok); } .fx-bad { color: var(--bad); } .fx-accent { color: var(--accent); }
+  .fx-titleblock { grid-column: 8 / span 5; border: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; }
+  .fx-titleblock div { padding: 6px 10px; border-top: 1px solid var(--line); min-width: 0; }
+  .fx-titleblock div:nth-child(odd) { border-right: 1px solid var(--line); }
+  .fx-titleblock .fx-tb-title { grid-column: span 2; border-top: 0; border-right: 0; }
+  .fx-titleblock small { display: block; font: 11px "IBM Plex Mono", monospace; color: var(--muted); }
+  .fx-titleblock strong { font-weight: 500; }
+  .fx-titleblock .fx-tb-title strong { font-size: 18px; font-weight: 600; }
+  .fx-actions { grid-column: 1 / span 7; align-self: end; display: flex; gap: 10px; flex-wrap: wrap; }
+  .fx-actions button { font: 500 14px "IBM Plex Sans", sans-serif; padding: 9px 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); cursor: pointer; }
+  .fx-actions .fx-approve { background: var(--ink); color: var(--paper); }
+  #ste-exceptions { grid-column: span 12; border: 1px dashed var(--bad); padding: 10px 14px; font-size: 12.5px; }
+  @media (max-width: 900px) {
+    .fx-panel, .fx-panel.fx-third, .fx-panel.fx-two, .fx-titleblock, .fx-actions { grid-column: span 12; }
+    .fx-cols, .fx-cols-b, .fx-rows { display: none; }
+    .fx-sheet { margin: 8px; padding: 10px; } .fx-inner { padding: 10px; gap: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="fx-sheet">
+  <div class="fx-cols ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+  <div class="fx-rows ste-skip"><span>A</span><span>B</span><span>C</span><span>D</span></div>
+  <div class="fx-inner">
+
+    <section class="fx-panel">
+      <header class="fx-head"><div class="fx-letter">A</div><div class="fx-title">Verdict</div><div class="fx-tag ste-skip">run-1 · incomplete</div></header>
+      <div class="fx-body">
+        <p><strong class="fx-bad">Two medium findings block the deploy, and the audit is a partial pass because one candidate has no independent check.</strong></p>
+        <table>
+          <thead><tr><th>Item</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Profile</td><td><code>standard</code>, the full repository, no budget</td></tr>
+            <tr><td>Run status</td><td class="fx-bad"><code>incomplete</code> (<code>candidate_validation_delegation_refused</code>)</td></tr>
+            <tr><td>Source ref</td><td><code>d8c4c7e9bdc86cc2781f50d1fa8022206aeae7f0</code>, clean worktree</td></tr>
+            <tr><td>Confirmed</td><td>6 in total: 0 critical, 0 high, 2 medium, 4 low</td></tr>
+            <tr><td>Needs validation</td><td>4</td></tr>
+            <tr><td>Rejected</td><td>3</td></tr>
+            <tr><td>Unvalidated candidates</td><td>1 (not a finding)</td></tr>
+          </tbody>
+        </table>
+        <p class="fx-note">The fix threshold is medium. The two medium findings are at the threshold, so they block the deploy.</p>
+      </div>
+    </section>
+
+    <section class="fx-panel">
+      <header class="fx-head"><div class="fx-letter">B</div><div class="fx-title">Confirmed findings</div><div class="fx-tag ste-skip">findings.json</div></header>
+      <div class="fx-body">
+        <table>
+          <thead><tr><th>Fingerprint</th><th>Title</th><th>Severity</th><th>File and line</th><th>Fix ticket</th></tr></thead>
+          <tbody>
+            <tr><td><code>loginbase/code.js:incrementAttempts-ttl-below-kv-minimum</code></td><td>The limit on wrong email codes does not work in the last 60 seconds of each code.</td><td class="fx-bad">medium</td><td><code>node_modules/loginbase/dist/code.js:28-30</code></td><td><code>035</code></td></tr>
+            <tr><td><code>src/db/users.ts:deleteUserCascade:OWNED_TABLES-missing-fk-tables</code></td><td>Account deletion fails and keeps all data after common owner actions.</td><td class="fx-bad">medium</td><td><code>src/db/users.ts:79-106</code></td><td><code>036</code></td></tr>
+            <tr><td><code>github-oauth-state-otc-not-browser-bound:login-csrf</code></td><td>The GitHub login is not bound to the browser that started it (login CSRF).</td><td>low</td><td><code>src/server/auth/web.ts:166-186</code></td><td>below threshold</td></tr>
+            <tr><td><code>safeNext-ascii-tab-newline-protocol-relative-open-redirect</code></td><td>The <code>safeNext</code> check lets a redirect to an outside site through after sign-in.</td><td>low</td><td><code>src/components/SignIn.tsx:27-29</code>, <code>src/server/auth/google.ts:69-71</code></td><td>below threshold</td></tr>
+            <tr><td><code>src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session</code></td><td>Web logout revokes the session of the Bearer token, not the session of the cookie.</td><td>low</td><td><code>src/server/auth/web.ts:127-141</code></td><td>below threshold</td></tr>
+            <tr><td><code>src/db/meetings.ts:deleteMeeting:child-rows-not-deleted</code></td><td>Meeting deletion keeps the transcript, minutes, actions, deliveries and guest grants.</td><td>low</td><td><code>src/db/meetings.ts:158-160</code></td><td>below threshold</td></tr>
+          </tbody>
+        </table>
+        <p class="fx-note">The titles are short forms of the titles in the audit files. All tests ran in a local sandbox with dummy data.</p>
+      </div>
+    </section>
+
+    <section class="fx-panel fx-wide">
+      <header class="fx-head"><div class="fx-letter">C</div><div class="fx-title">Needs validation</div><div class="fx-tag ste-skip">NEEDS-VALIDATION.md</div></header>
+      <div class="fx-body">
+        <p>These items are leads. They are not confirmed vulnerabilities and they have no severity.</p>
+        <table>
+          <thead><tr><th>Title</th><th>The open fact</th><th>Validation plan</th></tr></thead>
+          <tbody>
+            <tr><td>A default build deploys to the production Worker with <code>DEV_MAIL_PEEK=1</code>. Then an anonymous user can read login codes at <code>/api/dev/mail</code>.</td><td>Did an operator deploy a default build outside <code>scripts/deploy.sh</code>? Is <code>RESEND_API_KEY</code> set?</td><td>The owner reads the vars of the active Worker version and the secret names. Send no requests to the application.</td></tr>
+            <tr><td>The guest recap read does not check the deletion tombstone of the workspace.</td><td>No shipped code issues guest grants. Does a deployed consumer issue them, or does production D1 hold live grants?</td><td>Look for a consumer of <code>meetscript-delivery</code>, and count live grants with one read-only query.</td></tr>
+            <tr><td>A Deepgram API key is in the git history (<code>f0cedd9</code>).</td><td>Is the key still valid? Is the repository public or forked?</td><td>Check the key in the Deepgram console, and rotate the key in all cases.</td></tr>
+            <tr><td>The create routes for signed-in users have no row limit or rate limit for each owner.</td><td>The edge WAF rules and the D1 size limits are not in the repository.</td><td>Read the WAF rules for <code>/api/*</code> and the D1 size in the dashboard. Send no load.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="fx-panel">
+      <header class="fx-head"><div class="fx-letter">D</div><div class="fx-title">Coverage</div><div class="fx-tag ste-skip">coverage-ledger.json</div></header>
+      <div class="fx-body">
+        <h3>Covered</h3>
+        <ul>
+          <li>The audit closed all 38 units in the ledger: 22 covered and 16 candidate.</li>
+          <li>The audit used 8 companion sets, for example web authentication, data isolation and supply chain.</li>
+          <li>The two last critics found no missing units.</li>
+        </ul>
+        <h3>Deferred</h3>
+        <ul>
+          <li>The ledger has 0 deferred units and 0 blocked units.</li>
+          <li>One candidate is not validated: <code>loginbase/kv-read-modify-write-otp-counters</code>. The model provider refused four verifiers.</li>
+        </ul>
+        <h3>Out of scope</h3>
+        <ul>
+          <li>The ledger has 0 units out of scope.</li>
+          <li>The audit did not read the ignored local files (<code>.dev.vars</code>, <code>dist/</code>, <code>.wrangler/</code>) as source. It read <code>node_modules/loginbase</code> as a dependency.</li>
+          <li>The audit did not use the memory-safety set or the desktop and mobile set. The product has no native code and no such surface.</li>
+          <li>The audit did not test the real Cloudflare edge, WAF, KV consistency, provider OAuth, Mailysend or Workers AI.</li>
+        </ul>
+        <h3>Sandbox statement</h3>
+        <p>All target code ran in a sandbox from scratch copies. The sandbox had no external network, a read-only target, and limits on memory, tasks and CPU.</p>
+        <p>The audit did not contact a deployment, a live URL, the Cloudflare API or a provider API. It used no credentials.</p>
+      </div>
+    </section>
+
+    <section class="fx-panel">
+      <header class="fx-head"><div class="fx-letter">E</div><div class="fx-title">Hardening notes</div><div class="fx-tag ste-skip">REPORT.md §5</div></header>
+      <div class="fx-body">
+        <p><strong>These notes are not vulnerabilities.</strong> They are changes that make the product stronger.</p>
+        <h3>Do before capture or delivery starts</h3>
+        <ul>
+          <li>Export <code>scheduled()</code> from the Worker entry, so that the cron runs retention and reconcile.</li>
+          <li>Add chat messages, citations, actions, inbound messages and recap deliveries to the retention purge.</li>
+          <li>Check suppressions and approvals again when a recap is sent again.</li>
+          <li>Add a way to revoke guest grants.</li>
+          <li>Do not release a used reservation when an occurrence is cancelled after dispatch.</li>
+          <li>Add a usage reservation to the <code>now</code> join, and limit the quota sums to a period.</li>
+          <li>Set size, depth and count limits on invitation parsing.</li>
+          <li>Do not derive <code>senderVerified</code> or <code>organizerSignedBy</code> from headers that the sender controls.</li>
+          <li>Remove CR and LF from the recap subject.</li>
+        </ul>
+        <h3>Authentication</h3>
+        <ul>
+          <li>Use a different key for each purpose, not one <code>JWT_SECRET</code>.</li>
+          <li>The rate limiter fails open and uses the full IPv6 address.</li>
+          <li>The code comparison is not constant-time.</li>
+          <li>An account switch leaves the old session live, and logout returns 204 when the revocation fails.</li>
+          <li>The refresh cookie has no <code>__Host-</code> prefix.</li>
+          <li>A third party can block the delete-code requests of a user with 429.</li>
+        </ul>
+        <h3>Configuration</h3>
+        <ul>
+          <li>The dev transport writes the code subject to the log.</li>
+          <li>Preview and production share the queue, the Analytics dataset and the rate limiters.</li>
+          <li><code>write-dev-vars.mjs</code> can copy production secrets. Default builds include diagnostics.</li>
+          <li><code>scripts/security.mjs</code> does not scan the git history.</li>
+        </ul>
+        <h3>Data and authorization</h3>
+        <ul>
+          <li>The action assignee accepts any user ID. Membership lookup ignores <code>verified_at</code> and the invite expiry.</li>
+          <li>The invite schema accepts the owner role, and a second invite to a revoked member fails.</li>
+          <li>Telemetry rows stay after account deletion. The guest route does not enforce <code>canReadTranscript</code>.</li>
+          <li>A different user can take a Meet code first, because <code>meet_code</code> is unique for all users.</li>
+        </ul>
+        <h3>Legacy</h3>
+        <ul>
+          <li>Delete <code>legacy/backend/server.py</code>, or mark it as not runnable.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="fx-panel fx-wide">
+      <header class="fx-head"><div class="fx-letter">F</div><div class="fx-title">Decision</div><div class="fx-tag ste-skip">fix or accept</div></header>
+      <div class="fx-body">
+        <p>Two medium findings block the deploy. Tickets <code>035</code> and <code>036</code> are the fixes for these findings.</p>
+        <p>This audit is a partial pass. The run status is <code>incomplete</code>, because the model provider refused the four verifiers for one candidate. This candidate is a claim that concurrent requests can avoid the OTP counters. Nobody checked the claim.</p>
+        <h3>Select one choice</h3>
+        <ol>
+          <li>To fix, run <code>factory fix-findings MeetScript</code>. The factory builds tickets 035 and 036, then audits again.</li>
+          <li>To accept the risk, run <code>factory accept-risk MeetScript</code>. The product stays as it is for the deploy.</li>
+        </ol>
+        <p>We recommend "fix". The next audit can also check the candidate that has no validation.</p>
+        <p><strong class="fx-bad">WARNING: Do not deploy without a separate approval from the owner. The handoff does not approve a deploy, and a deploy can cost money.</strong></p>
+      </div>
+    </section>
+
+    <div class="fx-actions ste-skip">
+      <span class="fx-mono">factory fix-findings MeetScript</span>
+      <span class="fx-mono">factory accept-risk MeetScript</span>
+    </div>
+
+    <div class="fx-titleblock">
+      <div class="fx-tb-title"><small>Title</small><strong>MeetScript: Audit</strong></div>
+      <div><small>Product</small><strong>MeetScript</strong></div>
+      <div><small>Stage</small><strong>Audit</strong></div>
+      <div><small>Source</small><strong class="ste-skip">.spec/audit/run-1/REPORT.md</strong></div>
+      <div><small>Date</small><strong class="ste-skip">2026-12-11</strong></div>
+    </div>
+
+  </div>
+  <div class="fx-cols-b ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  // Factory decision: one prompt with a fixed marker the factory reads (FACTORY-DECISION: APPROVE|CHANGES).
+  function fxDecide(decision, el) {
+    if (!window.lavish) { el.textContent = 'Open this page in Lavish to send'; return; }
+    window.lavish.queuePrompt('FACTORY-DECISION: ' + decision, {
+      tag: 'decision', text: decision === 'APPROVE' ? 'Approve' : 'Request changes',
+      queueKey: 'factory-decision', element: el, data: { question: 'factory-decision', answer: decision }
+    });
+    window.lavish.sendQueuedPrompts();
+  }
+  if (window.mermaid) mermaid.initialize({ startOnLoad: true, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral' });
+</script>
+</body>
+</html>
