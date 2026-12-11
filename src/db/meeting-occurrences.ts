@@ -210,7 +210,7 @@ export async function findNextOccurrence(db: D1Database, ownerId: string, from: 
 /** The occurrence an approved event already has, owner scoped; a second approval reuses it. */
 export async function findMeetingOccurrenceByEvent(db: D1Database, ownerId: string, eventId: string): Promise<MeetingOccurrence | null> {
   const row = await db
-    .prepare("SELECT * FROM meeting_occurrences WHERE owner_id = ? AND event_id = ? ORDER BY starts_at_utc ASC, id ASC LIMIT 1")
+    .prepare("SELECT * FROM meeting_occurrences WHERE owner_id = ? AND event_id = ? ORDER BY event_revision DESC, starts_at_utc ASC, id ASC LIMIT 1")
     .bind(ownerId, eventId)
     .first<MeetingOccurrenceRow>();
   return row ? toMeetingOccurrence(row) : null;

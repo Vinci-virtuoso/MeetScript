@@ -2,6 +2,8 @@
 // by owner_id, so an invitation never leaves its owner's scope here, and the (agent, fingerprint)
 // unique index is the one dedupe point for a duplicate delivery. The parser lives in
 // src/lib/invitation-parse.ts; this module only stores its result and the owner's decision.
+import { pendingEventOccurrences, scheduledCancellation } from "./occurrences.js";
+import { reservationRelease } from "./usage-reservations.js";
 import { newId, nowMs } from "./ids.js";
 import { findOrganizerPolicyByEmail } from "./organizer-policies.js";
 import { parseInvitation, type ParsedInvitation } from "../lib/invitation-parse.js";
@@ -256,8 +258,42 @@ export async function ingestInvitation(db: D1Database, input: IngestInput): Prom
     if (invitation) return { invitation, created: false };
   }
 
+  const { ownerId, agentId } = input;
+  const calendarChange = parsed.calendarUid && ["REQUEST", "CANCEL", ""].includes(parsed.method) && parsed.state !== "ignored";
+  const series = calendarChange ? await db.prepare(`${SELECT_INBOX}
+    WHERE m.owner_id = ? AND m.agent_id = ? AND m.calendar_uid = ?
+    ORDER BY (m.organizer_email IS ? AND m.from_address = ?) DESC, m.sequence DESC LIMIT 1`)
+    .bind(ownerId, agentId, parsed.calendarUid, parsed.organizerEmail, parsed.fromAddress).first<InboxInvitationRow>() : null;
+  const sameOrganizer = series && series.organizer_email === parsed.organizerEmail && series.from_address === parsed.fromAddress;
+  if (series && sameOrganizer) {
+    const sequence = parsed.sequence ?? 0;
+    if (sequence <= (series.sequence ?? 0)) return { invitation: toInboxInvitation(series), created: false };
+    const now = nowMs();
+    const issue = parsed.issue ?? "The organizer changed this invitation. Review the new details before approving.";
+    const update = db.prepare(`UPDATE inbound_messages SET fingerprint = ?, received_at = ?, subject = ?, parse_state = ?,
+      title = ?, starts_at_utc = ?, ends_at_utc = ?, timezone = ?, meet_url = ?, sequence = ?, recurrence_rule = ?,
+      issue = ?, parse_detail = ?, payload_key = NULL, payload_expires_at = NULL, recipient_list_id = NULL,
+      recipient_list_revision = MAX(recipient_list_revision, 1) + 1, updated_at = ?
+      WHERE owner_id = ? AND agent_id = ? AND id = ? AND COALESCE(sequence, 0) < ?`)
+      .bind(parsed.fingerprint, input.receivedAt ?? now, parsed.subject, parsed.state, parsed.title,
+        parsed.startsAtUtc, parsed.endsAtUtc, parsed.timezone, parsed.meetUrl, sequence, parsed.recurrenceRule,
+        issue, await detailJson(parsed), now, ownerId, agentId, series.id, sequence);
+    const statements = [update, db.prepare(`DELETE FROM invitation_approvals WHERE owner_id = ? AND invitation_id = ? AND changes() > 0`)
+      .bind(ownerId, series.id)];
+    if (series.approval_event_id && series.approval_event_revision !== null) {
+      for (const occurrence of await pendingEventOccurrences(db, ownerId, series.approval_event_id, series.approval_event_revision)) {
+        statements.push(scheduledCancellation(db, ownerId, occurrence.id, occurrence.revision, "organizer", now),
+          reservationRelease(db, ownerId, occurrence.dispatch_key ?? `${occurrence.id}:${occurrence.revision}`, occurrence.id, now, true));
+      }
+    }
+    await db.batch(statements);
+    const invitation = await findInboxInvitation(db, ownerId, series.id);
+    if (!invitation) throw new Error("The updated invitation could not be read back.");
+    return { invitation, created: false };
+  }
+
   let newOrganizer = true;
-  if (parsed.organizerEmail) {
+  if (!series && parsed.organizerEmail) {
     const policy = await findOrganizerPolicyByEmail(db, input.ownerId, input.agentId, parsed.organizerEmail);
     newOrganizer = policy === null || policy.revokedAt !== null;
   }
@@ -266,8 +302,8 @@ export async function ingestInvitation(db: D1Database, input: IngestInput): Prom
   const id = newId();
   const detail = await detailJson(parsed);
   try {
-    await db
-      .prepare("INSERT INTO inbound_messages (id, owner_id, agent_id, workspace_id, fingerprint, received_at, from_address, subject, parse_state, payload_key, payload_expires_at, organizer_email, organizer_domain, organizer_signed_by, title, starts_at_utc, ends_at_utc, timezone, meet_url, calendar_uid, sequence, recurrence_rule, recipient_list_id, recipient_list_revision, new_organizer, issue, parse_detail, event_id, created_at, updated_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, NULL, ?, ?)")
+    const inserted = await db
+      .prepare("INSERT INTO inbound_messages (id, owner_id, agent_id, workspace_id, fingerprint, received_at, from_address, subject, parse_state, payload_key, payload_expires_at, organizer_email, organizer_domain, organizer_signed_by, title, starts_at_utc, ends_at_utc, timezone, meet_url, calendar_uid, sequence, recurrence_rule, recipient_list_id, recipient_list_revision, new_organizer, issue, parse_detail, event_id, created_at, updated_at) SELECT ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, NULL, ?, ? WHERE NOT EXISTS (SELECT 1 FROM inbound_messages WHERE owner_id = ? AND agent_id = ? AND calendar_uid = ? AND organizer_email IS ? AND from_address = ?)")
       .bind(
         id,
         input.ownerId,
@@ -276,7 +312,7 @@ export async function ingestInvitation(db: D1Database, input: IngestInput): Prom
         input.receivedAt ?? now,
         parsed.fromAddress,
         parsed.subject,
-        parsed.state,
+        series && parsed.state !== "invalid" ? "needs_approval" : parsed.state,
         parsed.organizerEmail,
         parsed.organizerDomain,
         parsed.organizerSignedBy,
@@ -289,12 +325,15 @@ export async function ingestInvitation(db: D1Database, input: IngestInput): Prom
         parsed.sequence,
         parsed.recurrenceRule,
         newOrganizer ? 1 : 0,
-        parsed.issue,
+        series ? "A different organizer sent this invitation. Review it separately." : parsed.issue,
         detail,
         now,
         now,
+        ownerId, agentId, calendarChange ? parsed.calendarUid : null, parsed.organizerEmail, parsed.fromAddress,
       )
       .run();
+    // Different sequences can arrive together before either request sees the series.
+    if (!inserted.meta.changes) return ingestInvitation(db, input);
   } catch (error) {
     // The unique index is the dedupe: a racing delivery reads the row the other request wrote.
     const raced = await findDelivery(db, input.ownerId, input.agentId, parsed.fingerprint);

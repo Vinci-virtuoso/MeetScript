@@ -50,3 +50,9 @@ the scheduled meeting; **never** auto-approve a change.
 - Reuse the occurrence cancel helpers; do not add a second cancel path. Keep all queries owner-scoped.
 - Inbox UI copy for the changed/cancelled note: reuse existing inbox components and the design's
   existing wording style; no new design tokens.
+
+## Evidence
+- `tests/worker/__snapshots__/inbox-updates.test.ts.snap`: inbox list responses showing the reschedule note, new time and cancellation.
+- `evidence/041/first-failure.txt`: first run with the incomplete workspace fixture.
+- `evidence/041/regression.txt`: original row duplication after fixing the fixture.
+- `evidence/041/verify.txt`: both worker suites passing.

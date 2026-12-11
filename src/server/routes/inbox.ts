@@ -7,6 +7,7 @@ import { Hono } from "hono";
 import {
   createInvitationApproval,
   createMeetingEvent,
+  updateMeetingEvent,
   createMeetingOccurrence,
   createRecipientList,
   createRecipientListEntry,
@@ -183,6 +184,18 @@ inboxRoutes.post("/api/inbox/:id/approve", requireUser(), async (c) => {
   const calendarUid = invitation.calendarUid ?? invitation.id;
 
   let event = await findMeetingEventByUid(db, user.id, workspace.id, calendarUid);
+  if (event && (event.organizerEmail !== invitation.organizerEmail || event.agentId !== agent.id)) {
+    throw new ApiError(409, "conflict", "This calendar event belongs to a different organizer or agent.");
+  }
+  if (invitation.recipientListRevision > 0 && invitation.recipientListRevision !== body.recipientListRevision) {
+    throw new ApiError(409, "conflict", "Review the updated invitation before approving it.");
+  }
+  if (event && event.id === invitation.eventId) {
+    event = await updateMeetingEvent(db, user.id, event.id, {
+      title: invitation.title, startsAtUtc, endsAtUtc, timezone, recurrenceRule: invitation.recurrenceRule,
+      revision: event.revision + 1,
+    });
+  }
   if (!event) {
     event = await createMeetingEvent(db, {
       ownerId: user.id,

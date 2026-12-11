@@ -6,6 +6,7 @@
 export type ParseState = "needs_approval" | "invalid" | "cancelled" | "ignored";
 
 export interface ParsedInvitation {
+  method: string;
   state: ParseState;
   /** A stable hex digest of the calendar identity, used by the (agent, fingerprint) unique index. */
   fingerprint: string;
@@ -410,6 +411,7 @@ export function parseInvitation(mail: InboundMail): ParsedInvitation {
   const title = summary ? unescapeIcs(summary) : subjectTitle(subject);
 
   const base: ParsedInvitation = {
+    method,
     state: "needs_approval",
     fingerprint: fingerprintOf(
       uid ? `${method}|${uid}|${sequence ?? 0}|${organizerEmail ?? ""}|${startsAtUtc ?? 0}` : `${fromAddress}|${subject}|${startsAtUtc ?? 0}|${meetLinks.join(",")}`,

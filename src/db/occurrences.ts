@@ -102,19 +102,29 @@ export async function findScheduledOccurrence(db: D1Database, ownerId: string, i
 }
 
 /** The fence: cancel only the revision the caller reviewed, and never a second time. */
-export async function cancelScheduledOccurrence(
+export function scheduledCancellation(
   db: D1Database,
   ownerId: string,
   id: string,
   expectedRevision: number,
   cancelledBy: string,
   now: number = nowMs(),
-): Promise<boolean> {
-  const result = await db
+): D1PreparedStatement {
+  return db
     .prepare("UPDATE meeting_occurrences SET state = 'cancelled', cancelled_at = ?, cancelled_by = ?, blocked_reason = NULL, revision = revision + 1, updated_at = ? WHERE id = ? AND owner_id = ? AND revision = ? AND state <> 'cancelled'")
-    .bind(now, cancelledBy, now, id, ownerId, expectedRevision)
-    .run();
+    .bind(now, cancelledBy, now, id, ownerId, expectedRevision);
+}
+
+export async function cancelScheduledOccurrence(...args: Parameters<typeof scheduledCancellation>): Promise<boolean> {
+  const result = await scheduledCancellation(...args).run();
   return (result.meta.changes ?? 0) > 0;
+}
+
+export async function pendingEventOccurrences(db: D1Database, ownerId: string, eventId: string, eventRevision: number) {
+  const { results } = await db.prepare(`SELECT id, revision, dispatch_key FROM meeting_occurrences
+    WHERE owner_id = ? AND event_id = ? AND event_revision = ? AND state IN ('scheduled','rescheduled','blocked')`)
+    .bind(ownerId, eventId, eventRevision).all<{ id: string; revision: number; dispatch_key: string | null }>();
+  return results;
 }
 
 /** Claim the one dispatch for this occurrence. A second alarm changes no row. */

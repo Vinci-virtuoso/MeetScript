@@ -1,0 +1,25 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`retires the approved occurrence until fresh approval, then honors cancellation > cancelled inbox 1`] = `
+[
+  {
+    "issue": "The organizer cancelled this meeting.",
+    "sequence": 2,
+    "start": "2026-12-12T16:00:00.000Z",
+    "state": "cancelled",
+    "title": "Review at 16",
+  },
+]
+`;
+
+exports[`retires the approved occurrence until fresh approval, then honors cancellation > rescheduled inbox 1`] = `
+[
+  {
+    "issue": "The organizer changed this invitation. Review the new details before approving.",
+    "sequence": 1,
+    "start": "2026-12-12T16:00:00.000Z",
+    "state": "needs_approval",
+    "title": "Review at 16",
+  },
+]
+`;

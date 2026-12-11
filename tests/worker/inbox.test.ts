@@ -159,7 +159,7 @@ async function actor(name = "inbox"): Promise<Actor> {
     ownerId: user.id,
     userId: user.id,
     displayName: "MeetScript - recording",
-    address: AGENT_ADDRESS,
+    address: `${user.id}@agent.meetscript.app`,
     status: "ready",
     defaultWorkspaceId: workspace.id,
     revision: 1,

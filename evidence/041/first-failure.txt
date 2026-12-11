@@ -1,0 +1,52 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+ ❯ |worker| tests/worker/inbox-updates.test.ts (2 tests | 2 failed) 27ms
+   × keeps only the latest sequence for this owner, agent and organizer 18ms
+   × retires the approved occurrence until fresh approval, then honors cancellation 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |worker| tests/worker/inbox-updates.test.ts > keeps only the latest sequence for this owner, agent and organizer
+Error: D1_TYPE_ERROR: Type 'undefined' not supported for value 'undefined'
+ ❯ cloudflare-internal:d1-api:400:19
+ ❯ D1PreparedStatement.bind cloudflare-internal:d1-api:372:42
+ ❯ createWorkspace src/db/workspaces.ts:95:6
+
+ ❯ inbox tests/worker/inbox-updates.test.ts:10:27
+ ❯ tests/worker/inbox-updates.test.ts:28:13
+
+Caused by: Error: Type 'undefined' not supported for value 'undefined'
+ ❯ cloudflare-internal:d1-api:401:24
+ ❯ D1PreparedStatement.bind cloudflare-internal:d1-api:372:42
+ ❯ createWorkspace src/db/workspaces.ts:95:6
+ ❯ inbox tests/worker/inbox-updates.test.ts:10:27
+ ❯ tests/worker/inbox-updates.test.ts:28:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |worker| tests/worker/inbox-updates.test.ts > retires the approved occurrence until fresh approval, then honors cancellation
+Error: D1_TYPE_ERROR: Type 'undefined' not supported for value 'undefined'
+ ❯ cloudflare-internal:d1-api:400:19
+ ❯ D1PreparedStatement.bind cloudflare-internal:d1-api:372:42
+ ❯ createWorkspace src/db/workspaces.ts:95:6
+
+ ❯ inbox tests/worker/inbox-updates.test.ts:10:27
+ ❯ tests/worker/inbox-updates.test.ts:43:13
+
+Caused by: Error: Type 'undefined' not supported for value 'undefined'
+ ❯ cloudflare-internal:d1-api:401:24
+ ❯ D1PreparedStatement.bind cloudflare-internal:d1-api:372:42
+ ❯ createWorkspace src/db/workspaces.ts:95:6
+ ❯ inbox tests/worker/inbox-updates.test.ts:10:27
+ ❯ tests/worker/inbox-updates.test.ts:43:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  20:29:34
+   Duration  6.11s (transform 1.84s, setup 4.52s, import 24ms, tests 27ms, environment 0ms)
+

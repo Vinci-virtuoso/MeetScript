@@ -1,0 +1,70 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+stdout | tests/worker/inbox-updates.test.ts > retires the approved occurrence until fresh approval, then honors cancellation
+{"ts":"2026-12-11T20:30:08.111Z","level":"info","msg":"request","rid":"42360a6d-8068-4d9b-a2ea-1df9a3f61042","method":"POST","path":"/api/inbox/01M9KCS035TQYZAPV6JWQTHEFH/approve","status":200,"ms":106}
+
+ ❯ |worker| tests/worker/inbox-updates.test.ts (2 tests | 2 failed) 288ms
+   × keeps only the latest sequence for this owner, agent and organizer 83ms
+   × retires the approved occurrence until fresh approval, then honors cancellation 202ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |worker| tests/worker/inbox-updates.test.ts > keeps only the latest sequence for this owner, agent and organizer
+AssertionError: expected { …(34) } to match object { …(5) }
+(29 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "id": "01M9KCS00TCPBQYNCJD79N6MVJ",
++   "id": "01M9KCS01KG79RT6K7683C6NV6",
+    "sequence": 1,
+    "startsAtUtc": 1797091200000,
+    "state": "needs_approval",
+    "title": "Review at 16",
+  }
+
+ ❯ tests/worker/inbox-updates.test.ts:31:17
+     29|   const initial = await a.deliver(0), other = await b.deliver(0);
+     30|   const moved = await a.deliver(1, '16');
+     31|   expect(moved).toMatchObject({ id: initial.id, sequence: 1, title: 'R…
+       |                 ^
+     32|   await a.deliver(0); await a.deliver(1, '18', 'CANCEL');
+     33|   expect(await a.rows()).toEqual([moved]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |worker| tests/worker/inbox-updates.test.ts > retires the approved occurrence until fresh approval, then honors cancellation
+AssertionError: expected { …(34) } to match object { …(3) }
+(31 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "id": "01M9KCS035TQYZAPV6JWQTHEFH",
+-   "issue": StringMatching /organizer changed/i,
++   "id": "01M9KCS07ZB33Q444F153FBNZY",
++   "issue": null,
+    "state": "needs_approval",
+  }
+
+ ❯ tests/worker/inbox-updates.test.ts:47:17
+     45|   expect((await a.approve(id)).status).toBe(200);
+     46|   const moved = await a.deliver(1, '16');
+     47|   expect(moved).toMatchObject({ id, state: 'needs_approval', issue: ex…
+       |                 ^
+     48|   expect(await a.occurrences()).toMatchObject([{ state: 'cancelled' }]…
+     49|   expect((await a.approve(id, moved.recipientListRevision)).status).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  20:29:58
+   Duration  9.23s (transform 2.86s, setup 7.11s, import 28ms, tests 288ms, environment 0ms)
+
