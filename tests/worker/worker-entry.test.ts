@@ -12,7 +12,9 @@ it("exports the three Worker event handlers from the deployment entry", async ()
 });
 
 it("keeps both the API and Astro SSR request pipelines", async () => {
-  const fetchPath = (path: string) => worker.fetch(new Request(`http://localhost${path}`), env, createExecutionContext());
+  // Neither path has a static asset. Let the adapter fall through to the request pipeline.
+  const bindings = { ...env, ASSETS: { fetch: () => Response.json(null, { status: 404 }) } };
+  const fetchPath = (path: string) => worker.fetch(new Request(`http://localhost${path}`), bindings, createExecutionContext());
   const health = await fetchPath("/api/health");
   expect(await health.json()).toMatchObject({ status: "ok" });
   const page = await fetchPath("/sign-in");

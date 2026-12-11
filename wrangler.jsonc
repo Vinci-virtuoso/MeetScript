@@ -4,6 +4,7 @@
   // purpose: wrangler does not merge arrays from the top level into an env.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "meetscript",
+  "main": "src/worker.ts",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat"],
   // The cron reconciler and the retention pass (NFR-5) wake every five minutes.

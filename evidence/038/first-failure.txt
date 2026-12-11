@@ -1,0 +1,20 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+ ❯ |worker| tests/worker/inbound-email.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |worker| tests/worker/inbound-email.test.ts [ tests/worker/inbound-email.test.ts ]
+Error: Cannot find module '../../src/server/inbound-email.js' imported from /home/ubuntu/Tropos/MeetScript/tests/worker/inbound-email.test.ts
+ ❯ maybeHandleRunRequest home/ubuntu/Tropos/MeetScript/node_modules/@cloudflare/vitest-plugin/dist/worker/lib/cloudflare/test-internal.mjs:157:18
+ ❯ __VITEST_POOL_WORKERS_RUNNER_DURABLE_OBJECT__.fetch index.mjs:995:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  20:08:38
+   Duration  5.93s (transform 1.77s, setup 4.51s, import 0ms, tests 0ms, environment 1ms)

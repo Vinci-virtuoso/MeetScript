@@ -16,10 +16,6 @@ interface Env {
   // fixture answer when it is absent, and abstains before it ever calls a model without evidence.
   AI?: { run(model: string, input: unknown): Promise<unknown> };
   AI_MODEL?: string;
-  // AgentMail inbound pilot (test environments only). The webhook answers 404 unless all three are set.
-  AGENTMAIL_PILOT_INBOX_ID?: string;
-  AGENTMAIL_WEBHOOK_SECRET?: string;
-  AGENTMAIL_API_KEY?: string;
 }
 
 // nodejs_compat gives Workers node:async_hooks; the workers types do not declare the module.

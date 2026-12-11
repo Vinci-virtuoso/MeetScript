@@ -52,10 +52,41 @@ it.each([0, 2])("rejects an envelope matching %i agents", async (count) => {
   for (const owner of owners) expect(await listInboxInvitations(env.DB, owner.ownerId)).toEqual([]);
 });
 
+it("does not route mail to an inactive address", async () => {
+  const owner = await agent(`inactive-${address}`);
+  // Exercise the provisioned schema even before the address migration lands.
+  const columns = await env.DB.prepare("SELECT name FROM pragma_table_info('agents')").all<{ name: string }>();
+  if (!columns.results.some(({ name }) => name === "address_status")) {
+    await env.DB.exec("ALTER TABLE agents ADD COLUMN address_status TEXT DEFAULT 'active'");
+  }
+  await env.DB.prepare("UPDATE agents SET address_status = 'pending' WHERE id = ? AND owner_id = ?")
+    .bind(owner.id, owner.ownerId).run();
+  const msg = message(owner.address);
+  await deliver(msg);
+  expect(msg.setReject).toHaveBeenCalledWith("Address does not exist");
+  expect(await listInboxInvitations(env.DB, owner.ownerId)).toEqual([]);
+});
+
+it("bounces a failed read without disclosing message or exception text", async () => {
+  const owner = await agent(`failed-${address}`);
+  const msg = message(owner.address);
+  msg.raw = new ReadableStream({ start(controller) { controller.error(new Error(mime)); } });
+  const logger = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    await deliver(msg);
+    expect(msg.setReject).toHaveBeenCalledWith("Unable to process message");
+    expect(logger).toHaveBeenCalledOnce();
+    expect(JSON.parse(logger.mock.calls[0]![0])).toEqual({ ts: expect.any(String), level: "error", msg: "inbound_email", outcome: "failed" });
+    expect(await listInboxInvitations(env.DB, owner.ownerId)).toEqual([]);
+  } finally {
+    logger.mockRestore();
+  }
+});
+
 it("rejects oversized mail without accessing raw", async () => {
   const msg = message();
   msg.rawSize = 25 * 1024 * 1024 + 1;
-  const raw = vi.fn(() => msg.raw);
+  const raw = vi.fn(() => { throw new Error("raw should not be read"); });
   await deliver(Object.defineProperty(msg, "raw", { get: raw }));
   expect(raw).not.toHaveBeenCalled();
   expect(msg.setReject).toHaveBeenCalledOnce();

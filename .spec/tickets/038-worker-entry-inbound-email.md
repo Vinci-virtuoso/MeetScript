@@ -67,3 +67,7 @@ Two facts found while vetting:
   across test files if that breaks isolation). Include a sanitized Google Calendar invite with a
   `VTIMEZONE` block and `DTSTART;TZID=Africa/Lagos:20261211T183000` -> `2026-12-11T17:30:00Z`.
 - Do not change routing rules, DNS or Cloudflare settings: 039 provisions addresses.
+
+## Evidence
+- `evidence/038/first-failure.txt`: inbound handler missing before implementation.
+- `evidence/038/verify.txt`: local build, deployed entry contract and inbox delivery tests passed.

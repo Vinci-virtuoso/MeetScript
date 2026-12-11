@@ -30,8 +30,7 @@ export async function runCron(env: Env, at: number = Date.now()): Promise<CronRe
   return { retention, reconcile };
 }
 
-/** The Workers scheduled handler. The Astro adapter's generated entry exposes only fetch today, so
- * this named export is ready for the custom entry that enables the cron trigger at deploy time. */
+/** Keep the cron pass alive until retention and reconciliation finish. */
 export function scheduled(event: ScheduledEvent, env: Env, ctx: ExecutionContext): void {
   ctx.waitUntil(runCron(env, event.scheduledTime));
 }
