@@ -127,3 +127,6 @@
 - 035: loginbase memoizes its config per env object, so a worker test that swaps AUTH_KV for a recording or failing wrapper must reuse the same bindings object across requests or each request builds a new config and a new wrapper.
 - 036: D1 refuses a bare PRAGMA statement and `pragma_foreign_key_list` on the internal `_cf_METADATA` table, so list tables from sqlite_master excluding `sqlite_%` and `_cf_%`, then read each one with `SELECT * FROM pragma_foreign_key_list('<table>')`.
 - 036: deleteUserCascade batches one DELETE per OWNED_TABLES entry, so a single omitted owner_id table rolls back every delete and leaves the users and sessions rows; a new owner_id table must be added there before the users delete.
+- 037: the hero sample must start after the canvas cross-fade and type at most a handful of keys per frame, or a software renderer below 2 fps swallows the sample before the test can read it.
+- 037: a retargeted scene tween must commit its elapsed progress before the next tween starts; retargeting every frame from the old value freezes the carriage while the keys still advance.
+- 037: the typewriter hover test must re-read partPoint and move again after the eased tilt, because one mouse move can miss a part that shifted under the pointer on a starved renderer.
