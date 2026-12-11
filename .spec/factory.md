@@ -1,7 +1,7 @@
 ---
 type: factory-state
-stage: audited
-updated: 2026-12-11T13:46:43+00:00
+stage: deployed
+updated: 2026-12-11T16:20:42+00:00
 mode: web-handoff
 kind: web
 ---
@@ -23,3 +23,4 @@ kind: web
 - 2026-12-11T08:33:57+00:00 building
 - 2026-12-11T12:49:03+00:00 built
 - 2026-12-11T13:46:43+00:00 audited
+- 2026-12-11T16:20:42+00:00 deployed
