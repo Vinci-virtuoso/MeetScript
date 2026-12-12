@@ -1,1 +1,1 @@
-build: waiting: 1 blocked tickets, 0 other tickets not eligible; 40 tickets done in 117 attempts, $98.3
+build: all tickets done; 41 tickets done in 118 attempts, $99.38

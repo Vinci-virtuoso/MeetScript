@@ -1,11 +1,9 @@
 ---
 type: factory-state
-stage: building
-updated: 2026-12-11T20:06:36+00:00
+stage: built
+updated: 2026-12-12T09:06:58+00:00
 mode: web-handoff
 kind: web
-reopen_from: deployed
-reopen_head: c65116bce9939c9c433da87c7e34a9f665da5bc8
 ---
 
 ## History
@@ -28,3 +26,4 @@ reopen_head: c65116bce9939c9c433da87c7e34a9f665da5bc8
 - 2026-12-11T16:20:42+00:00 deployed
 - 2026-12-11T19:59:55+00:00 gated
 - 2026-12-11T20:06:36+00:00 building
+- 2026-12-12T09:06:58+00:00 built
