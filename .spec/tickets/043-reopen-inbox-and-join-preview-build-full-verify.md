@@ -1,7 +1,7 @@
 ---
 id: 043
 title: Inbox and Join preview build: full verify after tickets 038-042
-status: ready
+status: doing
 deps: [038, 039, 040, 041, 042]
 verify: "npm run verify"
 scope_out: []
