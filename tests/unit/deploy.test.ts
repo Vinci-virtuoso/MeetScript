@@ -59,7 +59,8 @@ describe("deploy sequence", () => {
       assets?: unknown;
       env: Record<string, { name: string; routes?: { pattern: string; custom_domain?: boolean }[]; vars: { APP_ORIGIN: string } }>;
     };
-    expect(cfg.main).toBeUndefined();
+    // The custom entry exports fetch (Astro), scheduled (cron) and email (agent inbox); ticket 038.
+    expect(cfg.main).toBe("src/worker.ts");
     expect(cfg.assets).toBeUndefined();
     expect(cfg.env.preview).toBeTruthy();
     expect(cfg.env.production).toBeTruthy();
