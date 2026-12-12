@@ -1,0 +1,2256 @@
+[
+  {
+    "coverage_id": "legacy%23historical%20backend%20and%20frontend::legacy%23not%20built%20or%20deployed::legacy::ATTACK-CLASSES.md%23Obvious%20things",
+    "canonical_refs": {
+      "surface": "legacy#historical backend and frontend",
+      "boundary": "legacy#not built or deployed",
+      "subsystem": "legacy",
+      "attack_class": "ATTACK-CLASSES.md#Obvious things"
+    },
+    "surface": "Deepgram API key in git history (carried needs_validation)",
+    "boundary": "legacy code not built or deployed",
+    "subsystem": "legacy",
+    "attack_class": "Obvious things",
+    "starting_paths": [
+      "legacy/backend/script.py",
+      "legacy/backend/realtime_stream.py"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Obvious things",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "prior_needs_validation",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-deploy",
+    "reviewed_paths": [
+      "legacy/backend/script.py",
+      "legacy/backend/realtime_stream.py",
+      "script.py"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-deploy",
+        "reviewed_paths": [
+          "legacy/backend/script.py",
+          "legacy/backend/realtime_stream.py",
+          "script.py"
+        ],
+        "invariant": "A usable provider credential must not remain obtainable from repository history.",
+        "method": "source",
+        "result": "Historical commit 25dd0258f has a 40-character, non-placeholder-looking Deepgram key literal in script.py:89, passed to the client at line 104. Current legacy/backend/script.py:331 instead reads an environment variable or prompt. Credential validity, revocation, and repository access are not established.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-07",
+        "reviewed_paths": [
+          "script.py",
+          "legacy/backend/script.py"
+        ],
+        "invariant": "Independently validate source trace for legacy/script.py:hardcoded-deepgram-api-key-in-git-history",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Source cannot establish whether the historical literal was issued as a Deepgram credential or whether it remains active; no provider request was made.; Local Git refs establish commit reachability, not repository visibility, reader access, or whether copies were distributed.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "legacy/script.py:hardcoded-deepgram-api-key-in-git-history"
+    ],
+    "unresolved": [
+      "Whether the historical credential was real, remains valid, or was accessible outside authorized repository readers."
+    ]
+  },
+  {
+    "coverage_id": "node_modules%2Floginbase%2Fdist%2Faccount.js%23POST%20%2Fauth%2Faccount%2Fdelete%2Fcode%20and%20%2Fauth%2Faccount%2Fdelete::src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20TTL%20clamp%20and%20issuedAt%20expiry::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "node_modules/loginbase/dist/account.js#POST /auth/account/delete/code and /auth/account/delete",
+      "boundary": "src/server/auth/code-kv.ts#createCodeKv TTL clamp and issuedAt expiry",
+      "subsystem": "src/server/auth",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "Account-delete code attempt limit (final 60 s TTL gap)",
+    "boundary": "code TTL clamp and issuedAt expiry in createCodeKv",
+    "subsystem": "src/server/auth",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/server/auth/code-kv.ts",
+      "src/server/auth/login.ts",
+      "node_modules/loginbase/dist/account.js",
+      "node_modules/loginbase/dist/code.js",
+      "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "prior_covered_changed_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunt-auth",
+    "reviewed_paths": [
+      "src/server/auth/code-kv.ts",
+      "src/server/auth/login.ts",
+      "node_modules/loginbase/dist/account.js",
+      "node_modules/loginbase/dist/code.js",
+      "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-auth",
+        "reviewed_paths": [
+          "src/server/auth/code-kv.ts",
+          "src/server/auth/login.ts",
+          "node_modules/loginbase/dist/account.js",
+          "node_modules/loginbase/dist/code.js",
+          "tests/worker/sec-otp-attempt-ttl.test.ts"
+        ],
+        "invariant": "A wrong account-deletion code remains countable in its final 60 seconds, while a code aged 600 seconds cannot be accepted.",
+        "method": "source",
+        "result": "The deletion flow uses delete_code keys (account.js:83,104,110); createCodeKv clamps writes to at least 60 seconds and rejects reads aged 600 seconds (code-kv.ts:39-69). A sequential regression case exists at sec-otp-attempt-ttl.test.ts:134-165; it was not executed.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening": []
+  },
+  {
+    "coverage_id": "src%2Fcomponents%2FJoinDialog.tsx%23join%20link%20preview::src%2Fserver%2Froutes%2Fmeetings.ts%23join%20validation::src%2Fcomponents::ATTACK-CLASSES.md%23Injection",
+    "canonical_refs": {
+      "surface": "src/components/JoinDialog.tsx#join link preview",
+      "boundary": "src/server/routes/meetings.ts#join validation",
+      "subsystem": "src/components",
+      "attack_class": "ATTACK-CLASSES.md#Injection"
+    },
+    "surface": "src/components/JoinDialog.tsx#join link preview",
+    "boundary": "src/server/routes/meetings.ts#join validation",
+    "subsystem": "src/components",
+    "attack_class": "Injection",
+    "starting_paths": [
+      "src/components/JoinDialog.tsx",
+      "src/schemas/join.ts",
+      "src/server/routes/meetings.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Injection",
+    "selected_companion_blocks": [
+      "CLIENT-SIDE.md#Core discipline",
+      "CLIENT-SIDE.md#Client-side navigation confusion",
+      "CLIENT-SIDE.md#Universal moves",
+      "CLIENT-SIDE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunt-data-retry",
+    "reviewed_paths": [
+      "src/components/JoinDialog.tsx",
+      "src/schemas/join.ts",
+      "src/server/routes/meetings.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-data-retry",
+        "reviewed_paths": [
+          "src/components/JoinDialog.tsx",
+          "src/schemas/join.ts",
+          "src/server/routes/meetings.ts"
+        ],
+        "invariant": "A preview link cannot become an executable navigation or a stored arbitrary destination.",
+        "method": "source",
+        "result": "The unavailable-state preview is held in an input and is not submitted (JoinDialog.tsx:139-157, 390-395). POST normalizes the URL to a fixed HTTPS Google Meet destination before storage (join.ts:30-49; meetings.ts:120-123, 237-240); capture-disabled requests write nothing (meetings.ts:151-156). No attacker-controlled navigation sink was found in this path.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fdb%2Fdeliveries.ts%23listApprovedRecipientEmails::src%2Fdb%2Fdeliveries.ts%23suppression%20lookup%20200%20row%20limit::src%2Fdb::DATA-ISOLATION-AND-LIFECYCLE.md%23Stale%20authorization%20and%20derived%20copy%20use",
+    "canonical_refs": {
+      "surface": "src/db/deliveries.ts#listApprovedRecipientEmails",
+      "boundary": "src/db/deliveries.ts#suppression lookup 200 row limit",
+      "subsystem": "src/db",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use"
+    },
+    "surface": "src/db/deliveries.ts#listApprovedRecipientEmails",
+    "boundary": "owner recipient suppression versus future recap selection",
+    "subsystem": "src/db",
+    "attack_class": "Stale authorization and derived copy use",
+    "starting_paths": [
+      "src/db/deliveries.ts",
+      "src/server/routes/delivery.ts",
+      "src/server/workflows/recap.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 7,
+    "status": "candidate",
+    "agent_id": "hunt-cap",
+    "reviewed_paths": [
+      "src/db/deliveries.ts",
+      "src/db/recipient-list-entries.ts",
+      "src/server/routes/delivery.ts",
+      "src/server/workflows/recap.ts",
+      "src/schemas/delivery.ts",
+      "migrations/0034_delivery_settings.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-cap",
+        "reviewed_paths": [
+          "src/db/deliveries.ts",
+          "src/db/recipient-list-entries.ts",
+          "src/server/routes/delivery.ts",
+          "src/server/workflows/recap.ts",
+          "src/schemas/delivery.ts",
+          "migrations/0034_delivery_settings.sql"
+        ],
+        "invariant": "An owner-suppressed address must remain excluded from future recap recipient selection, regardless of how many addresses the owner has suppressed.",
+        "method": "source",
+        "result": "PATCH persists an owner-scoped suppression without a count cap. Recipient selection checks only the first 200 suppression rows, ordered oldest first, so a later suppression can be omitted from its exclusion set. The workflow uses that selection to create and send recap deliveries; no later suppression check is visible on that path.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-20",
+        "reviewed_paths": [
+          "src/server/routes/delivery.ts",
+          "src/db/deliveries.ts",
+          "src/server/workflows/recap.ts",
+          "migrations/0034_delivery_settings.sql",
+          "src/db/recipient-list-entries.ts"
+        ],
+        "invariant": "Independent source verification of src/db/deliveries.ts:listApprovedRecipientEmails:suppression-list-truncated",
+        "method": "source",
+        "result": "Phase 3 verdict needs_validation; No approved OS sandbox establishing network isolation, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and low resource limits is available for a dummy-D1 execution; trusted no-follow artifact promotion is also unavailable. No target code was executed.; Checked-in source establishes no production caller of runRecapDelivery. Whether a deployed recap-processing path invokes it remains an owner-observed fact; no actual email delivery is established.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "src/db/deliveries.ts:listApprovedRecipientEmails:suppression-list-truncated"
+    ],
+    "unresolved": [
+      "A bounded dummy-data result cannot be obtained because the required execution sandbox and artifact promotion are unavailable.",
+      "No production invocation of runRecapDelivery is established in the checked-in source."
+    ]
+  },
+  {
+    "coverage_id": "src%2Flib%2Finvitation-parse.ts%23parse%20email%20and%20ICS::src%2Fserver%2Finbound-email.ts%23rawSize%20limit::src%2Fserver%2Femail::ATTACK-CLASSES.md%23Resource%20and%20file%20handling",
+    "canonical_refs": {
+      "surface": "src/lib/invitation-parse.ts#parse email and ICS",
+      "boundary": "src/server/inbound-email.ts#rawSize limit",
+      "subsystem": "src/server/email",
+      "attack_class": "ATTACK-CLASSES.md#Resource and file handling"
+    },
+    "surface": "src/lib/invitation-parse.ts#parse email and ICS",
+    "boundary": "src/server/inbound-email.ts#rawSize limit",
+    "subsystem": "src/server/email",
+    "attack_class": "Resource and file handling",
+    "starting_paths": [
+      "src/lib/invitation-parse.ts",
+      "src/server/inbound-email.ts",
+      "src/db/inbox.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Decompression and representation amplification",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunt-mail-retry",
+    "reviewed_paths": [
+      "src/server/inbound-email.ts",
+      "src/lib/invitation-parse.ts",
+      "src/db/inbox.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-mail-retry",
+        "reviewed_paths": [
+          "src/server/inbound-email.ts",
+          "src/lib/invitation-parse.ts",
+          "src/db/inbox.ts"
+        ],
+        "invariant": "Untrusted mail must be bounded before MIME and calendar parsing, and parser output must not cause an unbounded shared effect.",
+        "method": "source",
+        "result": "The handler rejects reported rawSize above 25 MiB before reading the stream (src/server/inbound-email.ts:11-24). MIME parsing has no separate nesting or decoded-output limit (src/lib/invitation-parse.ts:101-145), but source inspection alone did not establish a shared availability impact or deployed upstream bounds. No resource-exhaustion finding passes the candidate gate.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening": [
+      "Consider explicit MIME nesting, decoded-size and aggregate parsed-field limits after the rawSize check; this review did not establish a shared-resource finding."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fpages%23sign-in%2C%20sign-in%2Fcode%2C%20onboarding%2C%20app%20pages::src%2Fcomponents%2FSignIn.tsx%23safeNext%20and%20src%2Fserver%2Fauth%2Fgoogle.ts%23safeNext::src%2Fcomponents::CLIENT-SIDE.md%23Client-side%20navigation%20confusion",
+    "canonical_refs": {
+      "surface": "src/pages#sign-in, sign-in/code, onboarding, app pages",
+      "boundary": "src/components/SignIn.tsx#safeNext and src/server/auth/google.ts#safeNext",
+      "subsystem": "src/components",
+      "attack_class": "CLIENT-SIDE.md#Client-side navigation confusion"
+    },
+    "surface": "safeNext open redirect (carried same-source)",
+    "boundary": "safeNext prefix check vs control characters/protocol-relative",
+    "subsystem": "src/components",
+    "attack_class": "Client-side navigation confusion",
+    "starting_paths": [
+      "src/pages/sign-in.astro",
+      "src/components/SignIn.tsx",
+      "src/server/auth/google.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "CLIENT-SIDE.md#Client-side navigation confusion"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "prior_confirmed_same_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "validate-16",
+    "reviewed_paths": [
+      "src/pages/sign-in.astro",
+      "src/components/SignIn.tsx",
+      "src/server/auth/google.ts",
+      "src/server/app.ts",
+      "tests/worker/google.test.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "validate-16",
+        "reviewed_paths": [
+          "src/pages/sign-in.astro",
+          "src/components/SignIn.tsx",
+          "src/server/auth/google.ts",
+          "src/server/app.ts",
+          "tests/worker/google.test.ts"
+        ],
+        "invariant": "Independently validate source trace for safeNext-ascii-tab-newline-protocol-relative-open-redirect",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS-enforced sandbox with isolated loopback-only network, empty explicitly allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit low CPU, memory, process, file-size, disk and wall-clock limits. Target code, tests and browser code therefore could not be executed.; The prior-run reproduction is an untrusted assertion, not an independently observed run-5 result or a promoted artifact. Unchanged source alone does not independently establish the claimed emitted Location header or browser navigation.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "safeNext-ascii-tab-newline-protocol-relative-open-redirect"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20KV%20proxy::src%2Fserver%2Fauth%2Fcode-kv.ts%23code%20and%20delete_code%20key%20wrapping::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/server/auth/code-kv.ts#createCodeKv KV proxy",
+      "boundary": "src/server/auth/code-kv.ts#code and delete_code key wrapping",
+      "subsystem": "src/server/auth",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "New AUTH_KV proxy wrapper introduced by ticket 035",
+    "boundary": "key-specific get/put wrapping and pass-through",
+    "subsystem": "src/server/auth",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/server/auth/code-kv.ts",
+      "src/server/auth/login.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "prior_covered_changed_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunt-auth",
+    "reviewed_paths": [
+      "src/server/auth/code-kv.ts",
+      "src/server/auth/login.ts",
+      "node_modules/loginbase/dist/code.js",
+      "node_modules/loginbase/dist/rate_limit.js"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-auth",
+        "reviewed_paths": [
+          "src/server/auth/code-kv.ts",
+          "src/server/auth/login.ts",
+          "node_modules/loginbase/dist/code.js",
+          "node_modules/loginbase/dist/rate_limit.js"
+        ],
+        "invariant": "The proxy applies code-specific expiry and write handling to both loginbase code-key prefixes without changing unrelated rate-limit keys.",
+        "method": "source",
+        "result": "loginbase constructs code: and delete_code: keys (code.js:3-7); the proxy matches both (code-kv.ts:9,17-19), wraps their get/put operations, and passes other keys through (code-kv.ts:39-40,59,73-74). Send-rate keys use other prefixes (rate_limit.js:7-16). The proxy does not make attempt increments atomic; that is assessed in the separately assigned counter unit.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20non-atomic%20counter%20passthrough::node_modules%2Floginbase%2Fdist%2Fcode.js%23incrementAttempts%20read-modify-write::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/server/auth/code-kv.ts#createCodeKv non-atomic counter passthrough",
+      "boundary": "node_modules/loginbase/dist/code.js#incrementAttempts read-modify-write",
+      "subsystem": "src/server/auth",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "Email-code attempt counter read-modify-write race (carried unvalidated candidate)",
+    "boundary": "loginbase incrementAttempts non-atomic get/put",
+    "subsystem": "src/server/auth",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/server/auth/code-kv.ts",
+      "node_modules/loginbase/dist/code.js",
+      "node_modules/loginbase/dist/handler.js",
+      "node_modules/loginbase/dist/account.js"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "prior_needs_validation",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-auth",
+    "reviewed_paths": [
+      "src/server/auth/code-kv.ts",
+      "src/server/auth/login.ts",
+      "src/server/auth/web.ts",
+      "src/server/auth/rate-limit.ts",
+      "src/server/app.ts",
+      "node_modules/loginbase/dist/code.js",
+      "node_modules/loginbase/dist/handler.js",
+      "node_modules/loginbase/dist/account.js",
+      "src/schemas/auth.ts",
+      "src/server/middleware/origin.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-auth",
+        "reviewed_paths": [
+          "src/server/auth/code-kv.ts",
+          "src/server/auth/login.ts",
+          "src/server/auth/web.ts",
+          "src/server/auth/rate-limit.ts",
+          "src/server/app.ts",
+          "node_modules/loginbase/dist/code.js",
+          "node_modules/loginbase/dist/handler.js",
+          "node_modules/loginbase/dist/account.js"
+        ],
+        "invariant": "Concurrent wrong guesses against one issued code must collectively exhaust its five-attempt allowance.",
+        "method": "source",
+        "result": "Both verification handlers read a stored record before incrementing it (handler.js:93-102; account.js:104-113). incrementAttempts mutates that local record and overwrites the KV key (code.js:26-32); the proxy forwards the write without an atomic counter (code-kv.ts:53-71). Thus interleaved reads and writes could lose increments. app.ts:72-74 and rate-limit.ts:8-26 show an additional per-IP limiter, not a per-code atomic attempt limit. No concurrent execution was authorized.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-04",
+        "reviewed_paths": [
+          "src/server/auth/web.ts",
+          "node_modules/loginbase/dist/handler.js",
+          "node_modules/loginbase/dist/code.js",
+          "src/server/auth/code-kv.ts",
+          "node_modules/loginbase/dist/account.js",
+          "src/server/app.ts",
+          "src/server/auth/rate-limit.ts",
+          "src/schemas/auth.ts",
+          "src/server/middleware/origin.ts"
+        ],
+        "invariant": "Independently validate source trace for loginbase/kv-read-modify-write-otp-counters",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Whether concurrent requests against the actual Workers KV binding lose updates, and whether a valid code remains usable after those requests, is decisive and was not observed from source alone.; Run-5 has no established OS sandbox with isolated network, allowlisted empty environment, read-only target and toolchain, scratch-only writes, and explicit resource limits; target-controlled tests cannot execute.; No trusted descriptor-based, no-follow artifact promoter or promotion allowlist is established, so a new scratch result could not be retained as decisive evidence.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "loginbase/kv-read-modify-write-otp-counters"
+    ],
+    "unresolved": [],
+    "hardening": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fauth%2Fweb.ts%23%2Fauth%2Fweb%2F%2A%20and%20loginbase%20%2Fauth%2F%2A::src%2Fserver%2Fauth%2Frequire-user.ts%23requireUser::src%2Fserver%2Fauth::WEB-PROTOCOL-AND-AUTH.md%23Session%20fixation%20and%20invalidation",
+    "canonical_refs": {
+      "surface": "src/server/auth/web.ts#/auth/web/* and loginbase /auth/*",
+      "boundary": "src/server/auth/require-user.ts#requireUser",
+      "subsystem": "src/server/auth",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Session fixation and invalidation"
+    },
+    "surface": "Web logout session mismatch (carried same-source)",
+    "boundary": "bearer session vs cookie refresh session revocation",
+    "subsystem": "src/server/auth",
+    "attack_class": "Session fixation and invalidation",
+    "starting_paths": [
+      "src/server/auth/web.ts",
+      "node_modules/loginbase/dist/middleware.js",
+      "node_modules/loginbase/dist/handler.js",
+      "node_modules/loginbase/dist/session.js"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#Session fixation and invalidation"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "prior_confirmed_same_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "validate-15",
+    "reviewed_paths": [
+      "src/server/auth/web.ts",
+      "node_modules/loginbase/dist/middleware.js",
+      "node_modules/loginbase/dist/handler.js",
+      "node_modules/loginbase/dist/session.js",
+      "src/lib/auth-client.ts",
+      "src/server/auth/login.ts",
+      "src/server/middleware/origin.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "validate-15",
+        "reviewed_paths": [
+          "src/server/auth/web.ts",
+          "node_modules/loginbase/dist/middleware.js",
+          "node_modules/loginbase/dist/handler.js",
+          "node_modules/loginbase/dist/session.js",
+          "src/lib/auth-client.ts",
+          "src/server/auth/login.ts",
+          "src/server/middleware/origin.ts"
+        ],
+        "invariant": "Independently validate source trace for src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS sandbox guaranteeing isolated-loopback-only networking, an empty safe allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit low resource and wall-clock limits; target-controlled tests cannot run.; The prior run's claimed workerd results are an untrusted record, not an independently reproduced or verified promoted artifact in this run. The post-logout D1 row state and refresh result therefore remain unvalidated locally; no trusted descriptor-based no-follow artifact promoter is established.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fauth%2Fweb.ts%23GET%20%2Fauth%2Fweb%2Fgithub%2Fstart%20and%20%2Fdone::node_modules%2Floginbase%2Fdist%2Fplugins%2Fgithub.js%23state%20and%20one-time-code%20exchange::src%2Fserver%2Fauth::WEB-PROTOCOL-AND-AUTH.md%23OAuth%2FOIDC%20request%20and%20callback%20binding",
+    "canonical_refs": {
+      "surface": "src/server/auth/web.ts#GET /auth/web/github/start and /done",
+      "boundary": "node_modules/loginbase/dist/plugins/github.js#state and one-time-code exchange",
+      "subsystem": "src/server/auth",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#OAuth/OIDC request and callback binding"
+    },
+    "surface": "GitHub OAuth login CSRF (carried same-source)",
+    "boundary": "OAuth state/one-time-code not browser-bound",
+    "subsystem": "src/server/auth",
+    "attack_class": "OAuth/OIDC request and callback binding",
+    "starting_paths": [
+      "src/server/auth/web.ts",
+      "src/server/auth/login.ts",
+      "node_modules/loginbase/dist/plugins/github.js"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "WEB-PROTOCOL-AND-AUTH.md#OAuth/OIDC request and callback binding"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "prior_confirmed_same_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "validate-14-retry",
+    "reviewed_paths": [
+      "src/server/auth/web.ts",
+      "node_modules/loginbase/dist/plugins/github.js",
+      "src/server/middleware/origin.ts",
+      "src/server/middleware/cors.ts",
+      "src/server/auth/login.ts",
+      "src/server/auth/google.ts",
+      "src/server/auth/code-kv.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "validate-14-retry",
+        "reviewed_paths": [
+          "src/server/auth/web.ts",
+          "node_modules/loginbase/dist/plugins/github.js",
+          "src/server/middleware/origin.ts",
+          "src/server/middleware/cors.ts",
+          "src/server/auth/login.ts",
+          "src/server/auth/google.ts",
+          "src/server/auth/code-kv.ts"
+        ],
+        "invariant": "Independently validate source trace for github-oauth-state-otc-not-browser-bound:login-csrf",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS-enforced sandbox providing isolated-loopback-only networking, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit low CPU, memory, process, file-size, disk, and wall-clock limits. Target-controlled reproduction therefore cannot run.; The prior-run test result is an untrusted assertion, not independently inspectable qualifying evidence for this validation. The inspected source supports its proposed mechanism, but does not independently establish the claimed cross-browser cookie and account result.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "github-oauth-state-otc-not-browser-bound:login-csrf"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fauth%2Fweb.ts%23POST%20%2Fauth%2Fweb%2Fcode%2F%2A%20and%20loginbase%20%2Fauth%2Fcode%2F%2A::src%2Fserver%2Fauth%2Fcode-kv.ts%23createCodeKv%20TTL%20clamp%20and%20issuedAt%20expiry::src%2Fserver%2Fauth::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/server/auth/web.ts#POST /auth/web/code/* and loginbase /auth/code/*",
+      "boundary": "src/server/auth/code-kv.ts#createCodeKv TTL clamp and issuedAt expiry",
+      "subsystem": "src/server/auth",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "Email-code sign-in attempt limit (final 60 s TTL gap)",
+    "boundary": "code TTL clamp and issuedAt expiry in createCodeKv",
+    "subsystem": "src/server/auth",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/server/auth/code-kv.ts",
+      "src/server/auth/login.ts",
+      "src/server/auth/web.ts",
+      "node_modules/loginbase/dist/code.js",
+      "node_modules/loginbase/dist/handler.js",
+      "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "prior_covered_changed_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunt-auth",
+    "reviewed_paths": [
+      "src/server/auth/code-kv.ts",
+      "src/server/auth/login.ts",
+      "src/server/auth/web.ts",
+      "node_modules/loginbase/dist/code.js",
+      "node_modules/loginbase/dist/handler.js",
+      "tests/worker/sec-otp-attempt-ttl.test.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-auth",
+        "reviewed_paths": [
+          "src/server/auth/code-kv.ts",
+          "src/server/auth/login.ts",
+          "src/server/auth/web.ts",
+          "node_modules/loginbase/dist/code.js",
+          "node_modules/loginbase/dist/handler.js",
+          "tests/worker/sec-otp-attempt-ttl.test.ts"
+        ],
+        "invariant": "Sequential sign-in guesses in the final 60 seconds count, and an issued code expires at 600 seconds.",
+        "method": "source",
+        "result": "The web verification route forwards to loginbase (web.ts:96-99), whose code reads and attempt writes use the configured proxy (login.ts:54; handler.js:93-102). The proxy clamps write TTL and rejects reads aged 600 seconds (code-kv.ts:39-69). Sequential and expiry regression cases exist at sec-otp-attempt-ttl.test.ts:108-132,168-195; they were not executed.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fcron.ts%23retention%20pass::src%2Fdb%2Fretention.ts%23transcript%20derived%20copy%20expiration::src%2Fdb%2Fretention::DATA-ISOLATION-AND-LIFECYCLE.md%23Stale%20authorization%20and%20derived%20copy%20use",
+    "canonical_refs": {
+      "surface": "src/server/cron.ts#retention pass",
+      "boundary": "src/db/retention.ts#transcript derived copy expiration",
+      "subsystem": "src/db/retention",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use"
+    },
+    "surface": "src/server/cron.ts#retention pass",
+    "boundary": "workspace content retention versus transcript-derived action and chat copies",
+    "subsystem": "src/db/retention",
+    "attack_class": "Stale authorization and derived copy use",
+    "starting_paths": [
+      "src/db/retention.ts",
+      "src/db/actions.ts",
+      "src/db/messages.ts",
+      "src/server/routes/actions.ts",
+      "src/server/routes/chat.ts",
+      "src/pages/privacy.astro"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 7,
+    "status": "candidate",
+    "agent_id": "hunt-retention",
+    "reviewed_paths": [
+      "src/server/cron.ts",
+      "src/db/retention.ts",
+      "src/db/actions.ts",
+      "src/db/messages.ts",
+      "src/db/conversations.ts",
+      "src/db/chat-citations.ts",
+      "src/server/routes/actions.ts",
+      "src/server/routes/chat.ts",
+      "src/server/chat.ts",
+      "src/server/deletion.ts",
+      "src/pages/privacy.astro",
+      "tests/worker/nfr.test.ts",
+      "migrations/0025_minutes.sql",
+      "migrations/0026_conversations.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-retention",
+        "reviewed_paths": [
+          "src/server/cron.ts",
+          "src/db/retention.ts",
+          "src/db/actions.ts",
+          "src/db/messages.ts",
+          "src/db/conversations.ts",
+          "src/db/chat-citations.ts",
+          "src/server/routes/actions.ts",
+          "src/server/routes/chat.ts",
+          "src/server/chat.ts",
+          "src/server/deletion.ts",
+          "src/pages/privacy.astro",
+          "tests/worker/nfr.test.ts",
+          "migrations/0025_minutes.sql",
+          "migrations/0026_conversations.sql"
+        ],
+        "invariant": "After a workspace's content-retention cutoff, transcript-derived action titles and stored chat answers should not remain readable solely because their source transcript and minutes were purged.",
+        "method": "source",
+        "result": "Cron deletes expired transcript segments, transcripts and minutes, but not actions or chat messages. Owner-scoped action and conversation endpoints continue to return those rows without a retention check. Chat's fallback answer can copy a transcript quote verbatim into a message. Workspace deletion separately removes these copies; the existing retention test checks only primary content.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-21",
+        "reviewed_paths": [
+          "src/server/routes/chat.ts",
+          "src/server/cron.ts",
+          "src/db/retention.ts",
+          "src/pages/privacy.astro",
+          "src/server/chat.ts",
+          "src/db/messages.ts",
+          "src/db/actions.ts",
+          "src/server/routes/actions.ts",
+          "src/server/deletion.ts",
+          "tests/worker/nfr.test.ts",
+          "migrations/0026_conversations.sql"
+        ],
+        "invariant": "Independent source verification of src/db/retention.ts:content-purge-omits-derived-actions-and-chat",
+        "method": "source",
+        "result": "Phase 3 verdict needs_validation; No approved run-5 OS sandbox establishes isolated network, allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit resource limits; target-controlled tests or a dummy-workspace check cannot be executed.; No trusted artifact promotion is established or allowlisted, so scratch output could not be used as retained evidence.; Source search found no production caller of createActionItem; the action variant needs evidence that a production action row contains meeting-derived content.; The draft privacy notice does n",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "src/db/retention.ts:content-purge-omits-derived-actions-and-chat"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fcron.ts%23routing%20cleanup%20and%20scheduler::src%2Fdb%2FroutingRuleCleanup.ts%23retired%20rule%20owner::src%2Fserver%2Fcron::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/server/cron.ts#routing cleanup and scheduler",
+      "boundary": "src/db/routingRuleCleanup.ts#retired rule owner",
+      "subsystem": "src/server/cron",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "src/server/cron.ts#routing cleanup and scheduler",
+    "boundary": "src/db/routingRuleCleanup.ts#retired rule owner",
+    "subsystem": "src/server/cron",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/server/cron.ts",
+      "src/db/routingRuleCleanup.ts",
+      "src/server/coordinator/scheduler.ts",
+      "src/db/usage-reservations.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+      "CLOUD-AND-DEPLOYMENT.md#Security-control precedence drift",
+      "CLOUD-AND-DEPLOYMENT.md#Universal moves",
+      "CLOUD-AND-DEPLOYMENT.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-agent-retry",
+    "reviewed_paths": [
+      "src/server/cron.ts",
+      "src/db/routingRuleCleanup.ts",
+      "src/server/email-routing.ts",
+      "src/db/users.ts",
+      "src/server/routes/agent.ts",
+      "src/db/agents.ts",
+      "src/server/auth/login.ts",
+      "migrations/0037_agent_addresses.sql",
+      "wrangler.jsonc"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-agent-retry",
+        "reviewed_paths": [
+          "src/server/cron.ts",
+          "src/db/routingRuleCleanup.ts",
+          "src/server/email-routing.ts",
+          "src/db/users.ts"
+        ],
+        "invariant": "Account deletion must enqueue every routing rule created for the deleted agent, including a concurrent provisioning attempt.",
+        "method": "source",
+        "result": "The deletion batch enqueues only rule IDs already stored on agents; cron discovers only enqueued IDs. Provisioning creates a remote rule before attempting to store its ID, leaving a possible deletion interleaving.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-03",
+        "reviewed_paths": [
+          "src/server/routes/agent.ts",
+          "src/server/email-routing.ts",
+          "src/db/routingRuleCleanup.ts",
+          "src/db/users.ts",
+          "src/db/agents.ts",
+          "src/server/auth/login.ts",
+          "migrations/0037_agent_addresses.sql",
+          "wrangler.jsonc"
+        ],
+        "invariant": "Independently validate source trace for agent-routing:create-before-persist-delete-race",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; No run-5 approved OS sandbox establishes isolated-loopback-only networking, an empty safe allowlisted environment, read-only target and toolchain, scratch-only writes, explicit low resource and wall-clock limits, and trusted no-follow artifact promotion. A deterministic interleaving test therefore cannot be executed or used as retained evidence.; The effective deployment's routing zone ID, API-token binding and permissions, and email-routing attachment are unknown. Checked-in Wrangler environments have empty zone IDs, so they do not establish that rule creation and account deletion operate together on a live zone.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "agent-routing:create-before-persist-delete-race"
+    ],
+    "unresolved": [],
+    "hardening": [
+      "src/server/cron.ts:25-31 returns due agents but only logs their count; if a future deployment enables capture, connect missed-alarm reconciliation to an authenticated wake path and test cancellation at delivery."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fdeletion.ts%23workspace%20and%20account%20recorded%20audio%20deletion::src%2Fdb%2Frecording-chunks.ts%23R2%20object%20deletion::src%2Fserver%2Fdeletion::DATA-ISOLATION-AND-LIFECYCLE.md%23Retention%20and%20queued-work%20overrun",
+    "canonical_refs": {
+      "surface": "src/server/deletion.ts#workspace and account recorded audio deletion",
+      "boundary": "src/db/recording-chunks.ts#R2 object deletion",
+      "subsystem": "src/server/deletion",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Retention and queued-work overrun"
+    },
+    "surface": "Workspace and account deletion of recorded audio",
+    "boundary": "D1 recording-chunk deletion versus R2 object deletion",
+    "subsystem": "src/server/deletion",
+    "attack_class": "Retention and queued-work overrun",
+    "starting_paths": [
+      "src/server/deletion.ts",
+      "src/db/recording-chunks.ts",
+      "src/db/retention.ts",
+      "src/server/cron.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 9,
+    "status": "deferred",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "Early stop: post-wave critic identified unreviewed R2 recorded-audio object deletion; separate hunter and final-clean critic not completed."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fdeletion.ts%23workspace%20deletion%2C%20src%2Fdb%2Fusers.ts%23deleteUserCascade%2C%20src%2Fdb%2Fretention.ts::src%2Fserver%2Fdeletion.ts%23tombstone%20and%20deletion%20steps::src%2Fserver%2Fdeletion::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+    "canonical_refs": {
+      "surface": "src/server/deletion.ts#workspace deletion, src/db/users.ts#deleteUserCascade, src/db/retention.ts",
+      "boundary": "src/server/deletion.ts#tombstone and deletion steps",
+      "subsystem": "src/server/deletion",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    },
+    "surface": "Account deletion cascade completeness (OWNED_TABLES FK gap)",
+    "boundary": "deleteUserCascade OWNED_TABLES vs owner_id FK tables",
+    "subsystem": "src/server/deletion",
+    "attack_class": "Soft-delete and tombstone bypass",
+    "starting_paths": [
+      "src/db/users.ts",
+      "src/server/deletion.ts",
+      "tests/worker/sec-account-delete-fk.test.ts",
+      "migrations"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "prior_covered_same_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunt-wave2",
+    "reviewed_paths": [
+      "src/db/users.ts",
+      "src/db/retention.ts",
+      "src/db/routingRuleCleanup.ts",
+      "src/server/deletion.ts",
+      "tests/worker/sec-account-delete-fk.test.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-wave2",
+        "reviewed_paths": [
+          "src/db/users.ts",
+          "src/db/retention.ts",
+          "src/db/routingRuleCleanup.ts",
+          "src/server/deletion.ts",
+          "tests/worker/sec-account-delete-fk.test.ts"
+        ],
+        "invariant": "Account deletion includes owner-owned tables and sessions in its deletion batch.",
+        "method": "source",
+        "result": "OWNED_TABLES includes the previously missing owner-FK tables; deleteUserCascade batches their deletion with sessions and users (src/db/users.ts:80-122). The regression test compares OWNED_TABLES with migrated owner_id foreign keys (tests/worker/sec-account-delete-fk.test.ts:130-147). The test was inspected, not executed.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [],
+    "hardening": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%23POST%20%2Fapi%2Fchat%2C%20%2Fapi%2Fchat%2Fconversations%2C%20%2Fapi%2Fworkspaces%2Fmembers%2C%20%2Fapi%2Fonboarding::wrangler.jsonc%23RATE_LIMITER%20usage%20and%20per-owner%20row%20caps::src%2Fserver%2Froutes::RESOURCE-EXHAUSTION-AND-AVAILABILITY.md%23Unbounded%20buffering%20and%20cardinality",
+    "canonical_refs": {
+      "surface": "src/server/routes#POST /api/chat, /api/chat/conversations, /api/workspaces/members, /api/onboarding",
+      "boundary": "wrangler.jsonc#RATE_LIMITER usage and per-owner row caps",
+      "subsystem": "src/server/routes",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Unbounded buffering and cardinality"
+    },
+    "surface": "Authenticated create routes lack per-owner row cap/rate limit (carried needs_validation)",
+    "boundary": "no per-owner row cap or route rate limit",
+    "subsystem": "src/server/routes",
+    "attack_class": "Unbounded buffering and cardinality",
+    "starting_paths": [
+      "src/server/routes/chat.ts",
+      "src/server/routes/workspaces.ts",
+      "src/server/app.ts",
+      "wrangler.jsonc"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Unbounded buffering and cardinality"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "prior_needs_validation",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-data-retry",
+    "reviewed_paths": [
+      "src/server/routes/chat.ts",
+      "src/server/routes/workspaces.ts",
+      "src/server/routes/agent.ts",
+      "src/server/app.ts",
+      "src/db/conversations.ts",
+      "src/db/messages.ts",
+      "wrangler.jsonc",
+      "src/server/routes/system.ts",
+      "src/schemas/chat.ts",
+      "src/server/deletion.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-data-retry",
+        "reviewed_paths": [
+          "src/server/routes/chat.ts",
+          "src/server/routes/workspaces.ts",
+          "src/server/routes/agent.ts",
+          "src/server/app.ts",
+          "src/db/conversations.ts",
+          "src/db/messages.ts",
+          "wrangler.jsonc"
+        ],
+        "invariant": "Authenticated creation of persistent rows has a per-owner cardinality bound or an enforced creation rate.",
+        "method": "source",
+        "result": "Conversation and message creation directly insert owner-scoped rows without a count gate (chat.ts:110-132, 139-176; conversations.ts:61-76; messages.ts:65-81). Member creation likewise lacks a count gate, although it rejects an already-active address (workspaces.ts:96-129). Onboarding checks for an existing agent (agent.ts:168-188), so it is not the same repeat-create path. app.ts:68-92 does not apply a general API rate limiter; the RATE_LIMITER declaration at wrangler.jsonc:36 alone does not enforce one.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-05",
+        "reviewed_paths": [
+          "src/server/routes/chat.ts",
+          "src/db/conversations.ts",
+          "src/server/routes/workspaces.ts",
+          "src/server/app.ts",
+          "src/server/routes/system.ts",
+          "src/schemas/chat.ts",
+          "src/server/routes/agent.ts",
+          "src/server/deletion.ts"
+        ],
+        "invariant": "Independently validate source trace for src/server/routes:authenticated-create-routes-no-per-owner-row-cap-or-rate-limit",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS-enforced sandbox with network isolation, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, explicit resource limits, and trusted no-follow artifact promotion. No target-controlled local persistence check was run; prior-run test claims are not independently qualifying run-5 evidence.; Repository source cannot establish production WAF or other upstream rate rules, the applicable D1 capacity and usage, or whether repeated small writes cause meaningful shared cost or availability loss. No deployed service may be probed.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "src/server/routes:authenticated-create-routes-no-per-owner-row-cap-or-rate-limit"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Factions.ts%23GET%20%2Fapi%2Factions::src%2Fserver%2Fdeletion.ts%23tombstone%20before%20content%20cleanup::src%2Fserver%2Froutes%2Factions::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+    "canonical_refs": {
+      "surface": "src/server/routes/actions.ts#GET /api/actions",
+      "boundary": "src/server/deletion.ts#tombstone before content cleanup",
+      "subsystem": "src/server/routes/actions",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    },
+    "surface": "GET /api/actions",
+    "boundary": "workspace tombstone on transcript-derived action listings",
+    "subsystem": "src/server/routes/actions",
+    "attack_class": "Soft-delete and tombstone bypass",
+    "starting_paths": [
+      "src/server/routes/actions.ts",
+      "src/db/actions.ts",
+      "src/server/deletion.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 3,
+    "status": "candidate",
+    "agent_id": "hunt-wave3",
+    "reviewed_paths": [
+      "src/server/routes/actions.ts",
+      "src/db/actions.ts",
+      "src/server/routes/home.ts",
+      "src/server/deletion.ts",
+      "src/db/meetings.ts",
+      "src/db/minutes.ts",
+      "migrations/0025_minutes.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-wave3",
+        "reviewed_paths": [
+          "src/server/routes/actions.ts",
+          "src/db/actions.ts",
+          "src/server/routes/home.ts",
+          "src/server/deletion.ts",
+          "src/db/meetings.ts",
+          "src/db/minutes.ts"
+        ],
+        "invariant": "Transcript-derived actions must be hidden once their workspace is tombstoned, even before cleanup deletes the action rows.",
+        "method": "source",
+        "result": "The actions page and home's open-action list query action_items by owner without checking the workspace tombstone. The actions presenter can additionally read retained minutes.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-12",
+        "reviewed_paths": [
+          "src/server/routes/actions.ts",
+          "src/db/actions.ts",
+          "src/server/deletion.ts",
+          "src/server/routes/home.ts",
+          "src/db/meetings.ts",
+          "migrations/0025_minutes.sql"
+        ],
+        "invariant": "Independently validate source trace for action-list-selectors-omit-workspace-tombstone",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; No run-5 OS-enforced sandbox establishes isolated loopback-only networking, an empty safe allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit low resource and wall-clock limits; target-controlled tests cannot run. No trusted descriptor-based no-follow artifact promotion is established for retaining scratch evidence.; The decisive local effect remains unobserved: whether a dummy owner's action row persists and is returned by either listing after a workspace tombstone but before or after failed content cleanup. Normal successful cleanup removes the row.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "action-list-selectors-omit-workspace-tombstone"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fagent.ts%23agent%20address%20provisioning::src%2Fserver%2Femail-routing.ts%23routing-rule%20cloud%20authority::src%2Fserver%2Fagent::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "src/server/routes/agent.ts#agent address provisioning",
+      "boundary": "src/server/email-routing.ts#routing-rule cloud authority",
+      "subsystem": "src/server/agent",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "src/server/routes/agent.ts#agent address provisioning",
+    "boundary": "src/server/email-routing.ts#routing-rule cloud authority",
+    "subsystem": "src/server/agent",
+    "attack_class": "Access control",
+    "starting_paths": [
+      "src/server/routes/agent.ts",
+      "src/db/agents.ts",
+      "src/server/email-routing.ts",
+      "src/db/routingRuleCleanup.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "CLOUD-AND-DEPLOYMENT.md#Core discipline",
+      "CLOUD-AND-DEPLOYMENT.md#Workload identity overreach",
+      "CLOUD-AND-DEPLOYMENT.md#Universal moves",
+      "CLOUD-AND-DEPLOYMENT.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-agent-retry",
+    "reviewed_paths": [
+      "src/server/routes/agent.ts",
+      "src/db/agents.ts",
+      "src/server/email-routing.ts",
+      "src/db/routingRuleCleanup.ts",
+      "src/db/users.ts",
+      "src/server/auth/login.ts",
+      "migrations/0037_agent_addresses.sql",
+      "wrangler.jsonc"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-agent-retry",
+        "reviewed_paths": [
+          "src/server/routes/agent.ts",
+          "src/db/agents.ts",
+          "src/server/email-routing.ts",
+          "src/db/routingRuleCleanup.ts",
+          "src/db/users.ts",
+          "src/server/auth/login.ts",
+          "migrations/0037_agent_addresses.sql"
+        ],
+        "invariant": "Provisioning must not leave a cloud routing rule without a durable owner or cleanup record after account deletion.",
+        "method": "source",
+        "result": "Onboarding defers provisioning. Provisioning creates a rule before its conditional agent-row update; deletion can remove that row while its rule ID is still null. The address-retirement trigger prevents reuse but does not record a newly created rule ID.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-03",
+        "reviewed_paths": [
+          "src/server/routes/agent.ts",
+          "src/server/email-routing.ts",
+          "src/db/routingRuleCleanup.ts",
+          "src/db/users.ts",
+          "src/db/agents.ts",
+          "src/server/auth/login.ts",
+          "migrations/0037_agent_addresses.sql",
+          "wrangler.jsonc"
+        ],
+        "invariant": "Independently validate source trace for agent-routing:create-before-persist-delete-race",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; No run-5 approved OS sandbox establishes isolated-loopback-only networking, an empty safe allowlisted environment, read-only target and toolchain, scratch-only writes, explicit low resource and wall-clock limits, and trusted no-follow artifact promotion. A deterministic interleaving test therefore cannot be executed or used as retained evidence.; The effective deployment's routing zone ID, API-token binding and permissions, and email-routing attachment are unknown. Checked-in Wrangler environments have empty zone IDs, so they do not establish that rule creation and account deletion operate together on a live zone.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "agent-routing:create-before-persist-delete-race"
+    ],
+    "unresolved": [],
+    "hardening": [
+      "src/server/cron.ts:25-31 returns due agents but only logs their count; if a future deployment enables capture, connect missed-alarm reconciliation to an authenticated wake path and test cancellation at delivery."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fchat.ts%23GET%20%2Fapi%2Fchat%2Fconversations%20and%20POST%20%2Fapi%2Fchat::src%2Fserver%2Froutes%2Fchat.ts%23workspace%20tombstone::src%2Fserver%2Fchat::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+    "canonical_refs": {
+      "surface": "src/server/routes/chat.ts#GET /api/chat/conversations and POST /api/chat",
+      "boundary": "src/server/routes/chat.ts#workspace tombstone",
+      "subsystem": "src/server/chat",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    },
+    "surface": "GET /api/chat/conversations and POST /api/chat",
+    "boundary": "workspace tombstone versus stored conversation and transcript-derived copies",
+    "subsystem": "src/server/chat",
+    "attack_class": "Soft-delete and tombstone bypass",
+    "starting_paths": [
+      "src/server/routes/chat.ts",
+      "src/server/chat.ts",
+      "src/server/deletion.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "AI-AND-LLM.md#Cross-session or cross-tenant context bleed",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules",
+      "AI-AND-LLM.md#Core discipline",
+      "AI-AND-LLM.md#Universal moves",
+      "AI-AND-LLM.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 2,
+    "status": "candidate",
+    "agent_id": "hunt-wave2",
+    "reviewed_paths": [
+      "src/server/routes/chat.ts",
+      "src/server/chat.ts",
+      "src/server/deletion.ts",
+      "src/db/conversations.ts",
+      "src/db/meetings.ts",
+      "src/db/transcript-segments.ts",
+      "src/db/messages.ts",
+      "src/server/routes/workspaces.ts",
+      "src/policy/can.ts",
+      "migrations/0026_conversations.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-wave2",
+        "reviewed_paths": [
+          "src/server/routes/chat.ts",
+          "src/server/chat.ts",
+          "src/server/deletion.ts",
+          "src/db/conversations.ts",
+          "src/db/meetings.ts",
+          "src/db/transcript-segments.ts"
+        ],
+        "invariant": "A workspace tombstone prevents access to stored chat and transcript-derived answers before cleanup finishes.",
+        "method": "source",
+        "result": "Deletion tombstones before its fallible cleanup steps (src/server/deletion.ts:120-149). Chat lists and finds conversations by owner without checking their workspace tombstone (src/db/conversations.ts:43-59); the GET route presents stored messages and POST accepts the conversation (src/server/routes/chat.ts:74-108,139-150). Retrieval likewise uses owner-scoped transcript and meeting lookups without a tombstone predicate (src/db/transcript-segments.ts:152-169; src/db/meetings.ts:92-95). No local execution was authorized.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-09",
+        "reviewed_paths": [
+          "src/server/routes/chat.ts",
+          "src/db/conversations.ts",
+          "src/server/deletion.ts",
+          "src/db/messages.ts",
+          "src/server/routes/workspaces.ts",
+          "src/db/meetings.ts",
+          "src/policy/can.ts",
+          "migrations/0026_conversations.sql"
+        ],
+        "invariant": "Independently validate source trace for chat-conversations-missing-workspace-tombstone",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; No approved OS-enforced sandbox with isolated network, allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit resource limits is established for a dummy-workspace request. No run-5 target code was executed, so the decisive response and mutation remain unobserved; no trusted artifact promoter is established.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "chat-conversations-missing-workspace-tombstone"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fchat.ts%23POST%20%2Fapi%2Fchat::src%2Fserver%2Fchat.ts%23owner-scoped%20retrieval::src%2Fserver%2Fchat::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "src/server/routes/chat.ts#POST /api/chat",
+      "boundary": "src/server/chat.ts#owner-scoped retrieval",
+      "subsystem": "src/server/chat",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "src/server/routes/chat.ts#POST /api/chat",
+    "boundary": "src/server/chat.ts#owner-scoped retrieval",
+    "subsystem": "src/server/chat",
+    "attack_class": "Access control",
+    "starting_paths": [
+      "src/server/routes/chat.ts",
+      "src/server/chat.ts",
+      "src/db/chat.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "AI-AND-LLM.md#Core discipline",
+      "AI-AND-LLM.md#Cross-session or cross-tenant context bleed",
+      "AI-AND-LLM.md#Universal moves",
+      "AI-AND-LLM.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "covered",
+    "agent_id": "hunt-data-retry",
+    "reviewed_paths": [
+      "src/server/routes/chat.ts",
+      "src/server/chat.ts",
+      "src/db/conversations.ts",
+      "src/db/messages.ts",
+      "src/db/transcript-segments.ts",
+      "src/db/meetings.ts",
+      "src/schemas/chat.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-data-retry",
+        "reviewed_paths": [
+          "src/server/routes/chat.ts",
+          "src/server/chat.ts",
+          "src/db/conversations.ts",
+          "src/db/messages.ts",
+          "src/db/transcript-segments.ts",
+          "src/db/meetings.ts",
+          "src/schemas/chat.ts"
+        ],
+        "invariant": "A question and conversation selector cannot retrieve another owner's transcript into the answer.",
+        "method": "source",
+        "result": "The route requires a user and looks up the conversation with user.id (chat.ts:139-148). Search filters transcript segments by owner before ranking (transcript-segments.ts:152-168); retrieval re-reads the latest transcript, meeting and segment with that owner and applies workspace scope (server/chat.ts:171-197). The model receives only selected sources (chat.ts:157-161). No cross-owner context path was established.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fdelivery.ts%23PATCH%20%2Fapi%2Fdelivery%20guestLinkAccess::src%2Fserver%2Froutes%2Fguest.ts%23existing%20guest%20grant%20after%20guestLinkAccess%20false::src%2Fserver%2Froutes::DATA-ISOLATION-AND-LIFECYCLE.md%23Stale%20authorization%20and%20derived%20copy%20use",
+    "canonical_refs": {
+      "surface": "src/server/routes/delivery.ts#PATCH /api/delivery guestLinkAccess",
+      "boundary": "src/server/routes/guest.ts#existing guest grant after guestLinkAccess false",
+      "subsystem": "src/server/routes",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use"
+    },
+    "surface": "PATCH /api/delivery guestLinkAccess followed by GET /api/guest/meetings/:id",
+    "boundary": "owner guest-link switch versus previously issued guest grants",
+    "subsystem": "src/server/routes",
+    "attack_class": "Stale authorization and derived copy use",
+    "starting_paths": [
+      "src/server/routes/delivery.ts",
+      "src/server/workflows/recap.ts",
+      "src/server/routes/guest.ts",
+      "src/db/guest-grants.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 8,
+    "status": "candidate",
+    "agent_id": "hunt-guest-switch",
+    "reviewed_paths": [
+      "src/components/DeliverySettings.tsx",
+      "src/server/app.ts",
+      "src/server/routes/delivery.ts",
+      "src/db/deliveries.ts",
+      "src/server/workflows/recap.ts",
+      "src/db/meeting-guest-grants.ts",
+      "src/db/guest-grants.ts",
+      "src/server/routes/guest.ts",
+      "src/policy/can.ts",
+      "tests/worker/return-loops.test.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-guest-switch",
+        "reviewed_paths": [
+          "src/components/DeliverySettings.tsx",
+          "src/server/app.ts",
+          "src/server/routes/delivery.ts",
+          "src/db/deliveries.ts",
+          "src/server/workflows/recap.ts",
+          "src/db/meeting-guest-grants.ts",
+          "src/db/guest-grants.ts",
+          "src/server/routes/guest.ts",
+          "src/policy/can.ts"
+        ],
+        "invariant": "Turning off the owner's guest-link access switch prevents an existing recipient grant from opening that owner's meeting.",
+        "method": "source",
+        "result": "The switch controls issuance of links during recap delivery, but PATCH does not revoke existing grants and the guest read path does not consult the switch. Existing grants remain subject to email, expiry, and individual revocation checks. No local request was run.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-22-retry",
+        "reviewed_paths": [
+          "src/server/routes/guest.ts",
+          "src/db/guest-grants.ts",
+          "src/components/DeliverySettings.tsx",
+          "src/server/routes/delivery.ts",
+          "src/db/deliveries.ts",
+          "src/server/workflows/recap.ts",
+          "src/policy/can.ts",
+          "tests/worker/return-loops.test.ts"
+        ],
+        "invariant": "Independent source verification of guest-link-access-switch-does-not-revoke-existing-grants",
+        "method": "source",
+        "result": "Phase 3 verdict needs_validation; No approved OS-enforced sandbox establishes isolated networking, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and bounded resources; the decisive PATCH-then-GET test cannot be run. Trusted no-follow artifact promotion is also unavailable.; Source wording does not conclusively establish whether disabling guest-link access is intended to revoke previously issued grants, rather than only prevent new links; owner-confirmed policy is needed to classify an observed read as unauthorized.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "guest-link-access-switch-does-not-revoke-existing-grants"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fdelivery.ts%23PATCH%20%2Fapi%2Fdelivery%20recipient%20suppression::src%2Fserver%2Froutes%2Fguest.ts%23existing%20guest%20grant%20after%20recipient%20suppression::src%2Fserver%2Froutes::DATA-ISOLATION-AND-LIFECYCLE.md%23Stale%20authorization%20and%20derived%20copy%20use",
+    "canonical_refs": {
+      "surface": "src/server/routes/delivery.ts#PATCH /api/delivery recipient suppression",
+      "boundary": "src/server/routes/guest.ts#existing guest grant after recipient suppression",
+      "subsystem": "src/server/routes",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use"
+    },
+    "surface": "PATCH /api/delivery recipient suppression followed by GET /api/guest/meetings/:id",
+    "boundary": "recipient removal versus an already-issued guest grant",
+    "subsystem": "src/server/routes",
+    "attack_class": "Stale authorization and derived copy use",
+    "starting_paths": [
+      "src/server/routes/delivery.ts",
+      "src/db/deliveries.ts",
+      "src/server/routes/guest.ts",
+      "src/db/guest-grants.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 6,
+    "status": "candidate",
+    "agent_id": "hunt-suppression",
+    "reviewed_paths": [
+      "src/server/routes/delivery.ts",
+      "src/db/deliveries.ts",
+      "src/server/routes/guest.ts",
+      "src/db/guest-grants.ts",
+      "src/db/meeting-guest-grants.ts",
+      "src/server/workflows/recap.ts",
+      "src/policy/can.ts",
+      "src/schemas/delivery.ts",
+      "src/components/DeliverySettings.tsx"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-suppression",
+        "reviewed_paths": [
+          "src/server/routes/delivery.ts",
+          "src/db/deliveries.ts",
+          "src/server/routes/guest.ts",
+          "src/db/guest-grants.ts",
+          "src/db/meeting-guest-grants.ts",
+          "src/server/workflows/recap.ts",
+          "src/policy/can.ts",
+          "src/schemas/delivery.ts",
+          "src/components/DeliverySettings.tsx"
+        ],
+        "invariant": "Determine whether suppressing a recipient also withdraws that recipient\u2019s already-issued meeting-read grant.",
+        "method": "source",
+        "result": "Suppression excludes the address from future approved-recipient selection and changes failed delivery rows, but does not revoke guest grants. Guest reads recheck grant revocation and expiry, not suppression. The UI describes suppression as preventing recap delivery, so whether it promises withdrawal of existing read access remains unresolved.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-19-retry",
+        "reviewed_paths": [
+          "src/server/routes/delivery.ts",
+          "src/db/deliveries.ts",
+          "src/db/guest-grants.ts",
+          "src/server/routes/guest.ts",
+          "src/schemas/delivery.ts",
+          "src/server/workflows/recap.ts",
+          "src/policy/can.ts",
+          "src/components/DeliverySettings.tsx"
+        ],
+        "invariant": "Independent source verification of delivery-suppression-does-not-revoke-existing-guest-grants",
+        "method": "source",
+        "result": "Phase 3 verdict needs_validation; The source establishes the continued-grant path but does not establish that Remove recipient is intended to revoke previously issued meeting access rather than stop future recap delivery. Owner confirmation is decisive before classifying continued access as unauthorized.; No OS-enforced sandbox with the required network, environment, read-only, scratch-write, and resource controls or trusted no-follow artifact promotion is established; target-controlled dummy-data execution cannot be used as evidence.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "delivery-suppression-does-not-revoke-existing-guest-grants"
+    ],
+    "unresolved": [
+      "Whether Remove recipient is intended to revoke previously issued meeting access, rather than only prevent future recap emails.",
+      "A bounded dummy-data result is unavailable because the required execution sandbox and artifact promotion are not established."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fguest.ts%23GET%20%2Fapi%2Fguest%2Fmeetings%2F%3Aid::src%2Fpolicy%2Fcan.ts%23guest.read::src%2Fserver%2Froutes::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "src/server/routes/guest.ts#GET /api/guest/meetings/:id",
+      "boundary": "src/policy/can.ts#guest.read",
+      "subsystem": "src/server/routes",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "Guest recap read ignores workspace deletion tombstone (carried needs_validation)",
+    "boundary": "guest.read vs workspace tombstone",
+    "subsystem": "src/server/routes",
+    "attack_class": "Access control",
+    "starting_paths": [
+      "src/server/routes/guest.ts",
+      "src/policy/can.ts",
+      "src/db/meeting-guest-grants.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [],
+    "excluded_blocks": [],
+    "prior_status": "prior_needs_validation",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-data-retry",
+    "reviewed_paths": [
+      "src/server/routes/guest.ts",
+      "src/policy/can.ts",
+      "src/db/guest-grants.ts",
+      "src/db/meeting-guest-grants.ts",
+      "src/db/meetings.ts",
+      "src/server/deletion.ts",
+      "src/server/routes/meetings.ts",
+      "src/server/workflows/recap.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-data-retry",
+        "reviewed_paths": [
+          "src/server/routes/guest.ts",
+          "src/policy/can.ts",
+          "src/db/guest-grants.ts",
+          "src/db/meeting-guest-grants.ts",
+          "src/db/meetings.ts",
+          "src/server/deletion.ts"
+        ],
+        "invariant": "A workspace tombstone immediately fences guest reads, including while deletion cleanup is incomplete.",
+        "method": "source",
+        "result": "Deletion writes the tombstone before cleanup (deletion.ts:119-125), but guest link resolution reads a grant and meeting without checking the workspace (guest.ts:45-54). guest.read checks email, expiry and revocation, not the tombstone (can.ts:44-51); the route then returns minutes and transcript (guest.ts:150-176). Cleanup removes meeting rows only in its later content step (deletion.ts:93-100).",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-06",
+        "reviewed_paths": [
+          "src/server/routes/guest.ts",
+          "src/policy/can.ts",
+          "src/db/guest-grants.ts",
+          "src/server/deletion.ts",
+          "src/server/routes/meetings.ts",
+          "src/db/meetings.ts",
+          "src/server/workflows/recap.ts"
+        ],
+        "invariant": "Independently validate source trace for guest-read-ignores-workspace-tombstone:src/server/routes/guest.ts:resolveGuestLink",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; No run-5 approved OS-enforced sandbox establishes isolated-loopback networking, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit low resource and wall-clock limits. Target-controlled code therefore cannot be executed to observe a guest read against tombstoned-but-retained dummy rows; no trusted no-follow artifact promotion is established either.; Checked-in Wrangler configuration declares DELIVERY_QUEUE producers, not a consumer. Source alone cannot establish whether a deployed consumer issued live guest grants or whether deployed D1 contains qualifying existing grants; a source-visible condi",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "guest-read-ignores-workspace-tombstone:src/server/routes/guest.ts:resolveGuestLink"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Finbox.ts%23POST%20%2Fapi%2Finbox%2F%3Aid%2Fapprove::src%2Fdb%2Fworkspaces.ts%23findWorkspace%20tombstone::src%2Fserver%2Finbox::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+    "canonical_refs": {
+      "surface": "src/server/routes/inbox.ts#POST /api/inbox/:id/approve",
+      "boundary": "src/db/workspaces.ts#findWorkspace tombstone",
+      "subsystem": "src/server/inbox",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    },
+    "surface": "POST /api/inbox/:id/approve",
+    "boundary": "workspace deletion tombstone before new approval and occurrence writes",
+    "subsystem": "src/server/inbox",
+    "attack_class": "Soft-delete and tombstone bypass",
+    "starting_paths": [
+      "src/server/routes/inbox.ts",
+      "src/db/workspaces.ts",
+      "src/server/deletion.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 2,
+    "status": "candidate",
+    "agent_id": "hunt-wave2",
+    "reviewed_paths": [
+      "src/server/routes/inbox.ts",
+      "src/db/workspaces.ts",
+      "src/server/deletion.ts",
+      "src/db/occurrences.ts",
+      "src/server/coordinator/scheduler.ts",
+      "src/server/routes/workspaces.ts",
+      "migrations/0018_meeting_occurrences.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-wave2",
+        "reviewed_paths": [
+          "src/server/routes/inbox.ts",
+          "src/db/workspaces.ts",
+          "src/server/deletion.ts",
+          "src/db/occurrences.ts",
+          "src/server/coordinator/scheduler.ts"
+        ],
+        "invariant": "Approval cannot create an event, approval, or occurrence for a tombstoned workspace.",
+        "method": "source",
+        "result": "findWorkspace checks owner but not deleted_at (src/db/workspaces.ts:73-76). Approval accepts that row and writes an event, approval, and scheduled occurrence (src/server/routes/inbox.ts:159-160,186-261), potentially after deletion's scheduled cleanup step (src/server/deletion.ts:80-85,120-149). The scheduler separately rejects occurrences whose workspace is deleted (src/server/coordinator/scheduler.ts:189), limiting the claim to persisted approval and scheduling state, not attendance. No local execution was authorized.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-10",
+        "reviewed_paths": [
+          "src/server/routes/inbox.ts",
+          "src/db/workspaces.ts",
+          "src/server/deletion.ts",
+          "src/server/routes/workspaces.ts",
+          "migrations/0018_meeting_occurrences.sql",
+          "src/server/coordinator/scheduler.ts"
+        ],
+        "invariant": "Independently validate source trace for inbox-approve-missing-workspace-tombstone",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; No run-5 OS sandbox establishes isolated-loopback networking, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and low resource and wall-clock limits; target-controlled code therefore cannot run to establish the decisive persisted result. No trusted no-follow artifact promotion is established for retaining scratch evidence.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "inbox-approve-missing-workspace-tombstone"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Finbox.ts%23invitation%20approve%2Fupdate::src%2Fserver%2Froutes%2Finbox.ts%23approval%20owner%20consent::src%2Fserver%2Finbox::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/server/routes/inbox.ts#invitation approve/update",
+      "boundary": "src/server/routes/inbox.ts#approval owner consent",
+      "subsystem": "src/server/inbox",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "src/server/routes/inbox.ts#invitation approve/update",
+    "boundary": "src/server/routes/inbox.ts#approval owner consent",
+    "subsystem": "src/server/inbox",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/server/routes/inbox.ts",
+      "src/db/inbox.ts",
+      "src/lib/invitation-parse.ts",
+      "src/db/meeting-occurrences.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-mail-retry",
+    "reviewed_paths": [
+      "src/server/routes/inbox.ts",
+      "src/db/inbox.ts",
+      "src/lib/invitation-parse.ts",
+      "src/db/meeting-occurrences.ts",
+      "src/db/occurrences.ts",
+      "src/server/coordinator/scheduler.ts",
+      "src/schemas/inbox.ts",
+      "src/server/inbound-email.ts",
+      "migrations/0032_inbox_invitation_approvals.sql"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-mail-retry",
+        "reviewed_paths": [
+          "src/server/routes/inbox.ts",
+          "src/db/inbox.ts",
+          "src/lib/invitation-parse.ts",
+          "src/db/meeting-occurrences.ts",
+          "src/db/occurrences.ts",
+          "src/server/coordinator/scheduler.ts",
+          "src/schemas/inbox.ts"
+        ],
+        "invariant": "An approval must bind to the invitation version the owner reviewed, including when an email update interleaves with approval.",
+        "method": "source",
+        "result": "Approval reads and checks invitation state before separately creating the approval and occurrence (src/server/routes/inbox.ts:156-178,234-264). An inbound higher-sequence update can change that same row and delete its then-existing approval (src/db/inbox.ts:268-289). Neither path atomically fences the other; a local interleaving check is prohibited without the specified sandbox.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-01",
+        "reviewed_paths": [
+          "src/server/inbound-email.ts",
+          "src/db/inbox.ts",
+          "src/server/routes/inbox.ts",
+          "migrations/0032_inbox_invitation_approvals.sql",
+          "src/server/coordinator/scheduler.ts"
+        ],
+        "invariant": "Independently validate source trace for inbox-approval-not-version-fenced-against-inbound-update",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS-enforced sandbox with isolated network, allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit resource limits. Target-controlled code therefore cannot be run to establish the decisive D1 interleaving and resulting rows; no trusted artifact promotion is established either.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "inbox-approval-not-version-fenced-against-inbound-update"
+    ],
+    "unresolved": [],
+    "hardening": [
+      "Consider explicit MIME nesting, decoded-size and aggregate parsed-field limits after the rawSize check; this review did not establish a shared-resource finding."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fmeetings.ts%23DELETE%20%2Fapi%2Fmeetings%2F%3Aid::src%2Fdb%2Fmeetings.ts%23deleteMeeting%20child-row%20cleanup::src%2Fdb::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+    "canonical_refs": {
+      "surface": "src/server/routes/meetings.ts#DELETE /api/meetings/:id",
+      "boundary": "src/db/meetings.ts#deleteMeeting child-row cleanup",
+      "subsystem": "src/db",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    },
+    "surface": "Meeting deletion leaves child rows (carried same-source)",
+    "boundary": "deleteMeeting only removes meetings row",
+    "subsystem": "src/db",
+    "attack_class": "Soft-delete and tombstone bypass",
+    "starting_paths": [
+      "src/server/routes/meetings.ts",
+      "src/db/meetings.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "prior_confirmed_same_source",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "validate-17",
+    "reviewed_paths": [
+      "src/server/routes/meetings.ts",
+      "src/db/meetings.ts",
+      "src/db/actions.ts",
+      "migrations/0025_minutes.sql",
+      "src/server/routes/actions.ts",
+      "src/pages/privacy.astro",
+      "src/components/MeetingDetail.tsx",
+      "src/server/deletion.ts",
+      "src/db/retention.ts",
+      "src/server/routes/guest.ts",
+      "src/server/workflows/recap.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "validate-17",
+        "reviewed_paths": [
+          "src/server/routes/meetings.ts",
+          "src/db/meetings.ts",
+          "src/db/actions.ts",
+          "migrations/0025_minutes.sql",
+          "src/server/routes/actions.ts",
+          "src/pages/privacy.astro",
+          "src/components/MeetingDetail.tsx",
+          "src/server/deletion.ts",
+          "src/db/retention.ts",
+          "src/server/routes/guest.ts",
+          "src/server/workflows/recap.ts"
+        ],
+        "invariant": "Independently validate source trace for src/db/meetings.ts:deleteMeeting:child-rows-not-deleted",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS sandbox guaranteeing isolated-loopback-only networking, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit low CPU, memory, process, file-size, disk and wall-clock limits. Target-controlled tests and D1 code therefore cannot execute.; The supplied prior-run-3 observed_result is an untrusted assertion, not independently verifiable qualifying local evidence in this validation. No run-5 artifact promotion is established; the claimed API response and residual-row counts cannot be adopted as independently reproduced results.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "src/db/meetings.ts:deleteMeeting:child-rows-not-deleted"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fmeetings.ts%23GET%20%2Fapi%2Fmeetings%20and%20home::src%2Fserver%2Fdeletion.ts%23tombstone%20before%20content%20cleanup::src%2Fserver%2Froutes::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+    "canonical_refs": {
+      "surface": "src/server/routes/meetings.ts#GET /api/meetings and home",
+      "boundary": "src/server/deletion.ts#tombstone before content cleanup",
+      "subsystem": "src/server/routes",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    },
+    "surface": "GET /api/meetings and home meeting summaries",
+    "boundary": "workspace tombstone on owner-scoped meeting lists",
+    "subsystem": "src/server/routes",
+    "attack_class": "Soft-delete and tombstone bypass",
+    "starting_paths": [
+      "src/server/routes/meetings.ts",
+      "src/server/routes/home.ts",
+      "src/db/meetings.ts",
+      "src/server/deletion.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 3,
+    "status": "candidate",
+    "agent_id": "hunt-wave3",
+    "reviewed_paths": [
+      "src/server/routes/meetings.ts",
+      "src/server/routes/home.ts",
+      "src/db/meetings.ts",
+      "src/db/minutes.ts",
+      "src/server/deletion.ts",
+      "src/server/routes/workspaces.ts",
+      "src/server/auth/require-user.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-wave3",
+        "reviewed_paths": [
+          "src/server/routes/meetings.ts",
+          "src/server/routes/home.ts",
+          "src/db/meetings.ts",
+          "src/db/minutes.ts",
+          "src/server/deletion.ts"
+        ],
+        "invariant": "A tombstoned workspace's meeting summaries and minutes must not appear in owner-scoped lists or home.",
+        "method": "source",
+        "result": "The meetings page and detail route fence tombstoned workspaces, but home's three meeting selectors use owner-only queries and can return a retained meeting and its minutes before content cleanup.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-11",
+        "reviewed_paths": [
+          "src/server/routes/home.ts",
+          "src/db/meetings.ts",
+          "src/server/deletion.ts",
+          "src/server/routes/workspaces.ts",
+          "src/server/routes/meetings.ts",
+          "src/db/minutes.ts",
+          "src/server/auth/require-user.ts"
+        ],
+        "invariant": "Independently validate source trace for home-meeting-selectors-omit-workspace-tombstone",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS sandbox providing network isolation, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and bounded resources; target-controlled code cannot be executed. No trusted descriptor-based no-follow promotion is established for retaining test evidence. Thus the decisive stale-home response during retained-row cleanup or failure remains unobserved.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "home-meeting-selectors-omit-workspace-tombstone"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fscheduled.ts%23scheduled%20dispatch%20and%20cancellation::src%2Fserver%2Fcoordinator%2Fscheduler.ts%23dispatch%20claim%20and%20consent::src%2Fserver%2Fscheduler::ATTACK-CLASSES.md%23Business%20logic",
+    "canonical_refs": {
+      "surface": "src/server/routes/scheduled.ts#scheduled dispatch and cancellation",
+      "boundary": "src/server/coordinator/scheduler.ts#dispatch claim and consent",
+      "subsystem": "src/server/scheduler",
+      "attack_class": "ATTACK-CLASSES.md#Business logic"
+    },
+    "surface": "src/server/routes/scheduled.ts#scheduled dispatch and cancellation",
+    "boundary": "src/server/coordinator/scheduler.ts#dispatch claim and consent",
+    "subsystem": "src/server/scheduler",
+    "attack_class": "Business logic",
+    "starting_paths": [
+      "src/server/routes/scheduled.ts",
+      "src/server/coordinator/scheduler.ts",
+      "src/db/occurrences.ts",
+      "src/db/usage-reservations.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Core discipline",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Out-of-order and stale message acceptance",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Universal moves",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "blocked",
+    "agent_id": "hunt-agent-retry",
+    "reviewed_paths": [
+      "src/server/routes/scheduled.ts",
+      "src/server/coordinator/scheduler.ts",
+      "src/db/occurrences.ts",
+      "src/db/usage-reservations.ts",
+      "src/server/cron.ts",
+      "src/worker.ts",
+      "wrangler.jsonc"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-agent-retry",
+        "reviewed_paths": [
+          "src/server/routes/scheduled.ts",
+          "src/server/coordinator/scheduler.ts",
+          "src/db/occurrences.ts",
+          "src/db/usage-reservations.ts",
+          "src/server/cron.ts",
+          "src/worker.ts",
+          "wrangler.jsonc"
+        ],
+        "invariant": "A cancelled or stale occurrence must not dispatch, and a missed alarm must reach an authorized wake path.",
+        "method": "source",
+        "result": "The scheduler rereads owner-scoped state and conditionally claims dispatch; cancellation is owner- and revision-fenced. The checked-in Worker exports cron but no SchedulerAlarm handler, cron only logs the returned due-agent count, and checked-in environments disable capture. No active dispatch consumer or delivery guarantee is established.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [],
+    "unresolved": [
+      "An active alarm/dispatch consumer, its delivery guarantees, and any deployment override enabling capture are not established in source; no target-controlled local check was authorized."
+    ],
+    "hardening": [
+      "src/server/cron.ts:25-31 returns due agents but only logs their count; if a future deployment enables capture, connect missed-alarm reconciliation to an authenticated wake path and test cancellation at delivery."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fserver%2Froutes%2Fworkspaces.ts%23GET%20%2Fapi%2Fworkspaces%20and%20members::src%2Fdb%2Fworkspace-members.ts%23membership%20verification%20and%20expiry::src%2Fserver%2Fworkspaces::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "src/server/routes/workspaces.ts#GET /api/workspaces and members",
+      "boundary": "src/db/workspace-members.ts#membership verification and expiry",
+      "subsystem": "src/server/workspaces",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "GET /api/workspaces and /api/workspaces/members for invited addresses",
+    "boundary": "pending workspace invitation expiry versus membership-based read access",
+    "subsystem": "src/server/workspaces",
+    "attack_class": "Access control",
+    "starting_paths": [
+      "src/server/workspaces.ts",
+      "src/db/workspace-members.ts",
+      "src/server/routes/workspaces.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 4,
+    "status": "candidate",
+    "agent_id": "hunt-wave4",
+    "reviewed_paths": [
+      "src/server/routes/workspaces.ts",
+      "src/server/workspaces.ts",
+      "src/db/workspace-members.ts",
+      "src/db/workspaces.ts",
+      "src/server/auth/require-user.ts",
+      "docs/cloudflare-rebuild/PRD.md"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-wave4",
+        "reviewed_paths": [
+          "src/server/routes/workspaces.ts",
+          "src/server/workspaces.ts",
+          "src/db/workspace-members.ts",
+          "src/db/workspaces.ts",
+          "src/server/auth/require-user.ts"
+        ],
+        "invariant": "An expired, unverified invitation must not authorize workspace settings or member-list reads.",
+        "method": "source",
+        "result": "The member DTO gives an unverified invitation a seven-day expiry, but the email-keyed membership query filters only revocation. Workspace resolution does not check verification or expiry before the GET routes return owner-scoped settings and members. Owner-only write checks remain in place.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-13",
+        "reviewed_paths": [
+          "src/server/routes/workspaces.ts",
+          "src/server/auth/require-user.ts",
+          "src/db/workspace-members.ts",
+          "src/server/workspaces.ts",
+          "src/db/workspaces.ts",
+          "docs/cloudflare-rebuild/PRD.md"
+        ],
+        "invariant": "Independently validate source trace for workspace-members:expired-unverified-invite-authorizes-reads",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; No approved OS sandbox establishes isolated networking, a safe allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit resource and wall-clock limits; target-controlled code cannot run to establish the decisive read result.; No predeclared artifact-promotion allowlist or trusted no-follow promoter is established for run-5, so a local result could not be retained as evidence.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "workspace-members:expired-unverified-invite-authorizes-reads"
+    ],
+    "unresolved": [
+      "No bounded dummy-account result: target execution lacks the required approved sandbox, and the artifact-promotion allowlist is empty."
+    ]
+  },
+  {
+    "coverage_id": "src%2Fserver%2Fworkflows%2Frecap.ts%23sendDelivery%20and%20retryDelivery::src%2Fserver%2Fworkflows%2Frecap.ts%23workspace%20tombstone%20and%20recipient%20suppression::src%2Fserver%2Fworkflows::DATA-ISOLATION-AND-LIFECYCLE.md%23Stale%20authorization%20and%20derived%20copy%20use",
+    "canonical_refs": {
+      "surface": "src/server/workflows/recap.ts#sendDelivery and retryDelivery",
+      "boundary": "src/server/workflows/recap.ts#workspace tombstone and recipient suppression",
+      "subsystem": "src/server/workflows",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use"
+    },
+    "surface": "src/server/workflows/recap.ts#sendDelivery and retryDelivery",
+    "boundary": "workspace tombstone and recipient suppression before outbound recap email",
+    "subsystem": "src/server/workflows",
+    "attack_class": "Stale authorization and derived copy use",
+    "starting_paths": [
+      "src/server/workflows/recap.ts",
+      "src/server/routes/delivery.ts",
+      "src/db/deliveries.ts",
+      "src/server/deletion.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Stale authorization and derived copy use",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Core discipline",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Out-of-order and stale message acceptance",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Universal moves",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 5,
+    "status": "candidate",
+    "agent_id": "hunt-recap",
+    "reviewed_paths": [
+      "src/server/workflows/recap.ts",
+      "src/server/routes/delivery.ts",
+      "src/server/routes/meetings.ts",
+      "src/server/deletion.ts",
+      "src/db/deliveries.ts",
+      "src/db/recap-deliveries.ts",
+      "src/db/workspaces.ts",
+      "src/worker.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-recap",
+        "reviewed_paths": [
+          "src/server/workflows/recap.ts",
+          "src/server/routes/delivery.ts",
+          "src/server/routes/meetings.ts",
+          "src/server/deletion.ts",
+          "src/db/deliveries.ts",
+          "src/db/recap-deliveries.ts",
+          "src/db/workspaces.ts"
+        ],
+        "invariant": "A recap send must recheck the owner's current recipient suppression and workspace tombstone after queued work is selected and before outbound email.",
+        "method": "source",
+        "result": "The workflow checks the workspace and approved recipients before enqueueing, but sendDelivery uses its supplied delivery row without rechecking either condition. Suppression changes failed rows only; deletion removes queued rows after tombstoning, neither of which invalidates an already-held row. No target code was executed.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-18",
+        "reviewed_paths": [
+          "src/server/routes/delivery.ts",
+          "src/server/workflows/recap.ts",
+          "src/db/deliveries.ts",
+          "src/server/deletion.ts",
+          "src/db/recap-deliveries.ts",
+          "src/server/routes/meetings.ts",
+          "src/worker.ts"
+        ],
+        "invariant": "Independent source verification of src/server/workflows/recap.ts:sendDelivery:stale-delivery-lifecycle",
+        "method": "source",
+        "result": "Phase 3 verdict needs_validation; No approved OS sandbox establishes isolated networking, an empty allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit resource limits; target-controlled code was not executed, so the timing-dependent send or grant has not been observed.; The checked-in production entrypoints do not call runRecapDelivery or expose a delivery-queue consumer. Whether another deployed consumer invokes this path, and its delivery guarantees, remain unknown.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "src/server/workflows/recap.ts:sendDelivery:stale-delivery-lifecycle"
+    ],
+    "unresolved": []
+  },
+  {
+    "coverage_id": "src%2Fworker.ts%23email::src%2Fserver%2Finbound-email.ts%23envelope%20recipient%20and%20agent%20owner::src%2Fserver%2Femail::ATTACK-CLASSES.md%23Access%20control",
+    "canonical_refs": {
+      "surface": "src/worker.ts#email",
+      "boundary": "src/server/inbound-email.ts#envelope recipient and agent owner",
+      "subsystem": "src/server/email",
+      "attack_class": "ATTACK-CLASSES.md#Access control"
+    },
+    "surface": "src/worker.ts#email",
+    "boundary": "src/server/inbound-email.ts#envelope recipient and agent owner",
+    "subsystem": "src/server/email",
+    "attack_class": "Access control",
+    "starting_paths": [
+      "src/worker.ts",
+      "src/server/inbound-email.ts",
+      "src/db/agents.ts",
+      "src/db/inbox.ts"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Access control",
+    "selected_companion_blocks": [
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Core discipline",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Envelope and payload identity mismatch",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Universal moves",
+      "PROTOCOLS-RPC-AND-MESSAGING.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-mail-retry",
+    "reviewed_paths": [
+      "src/worker.ts",
+      "src/server/inbound-email.ts",
+      "src/db/agents.ts",
+      "src/db/inbox.ts",
+      "src/lib/invitation-parse.ts",
+      "src/db/occurrences.ts",
+      "src/server/routes/inbox.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-mail-retry",
+        "reviewed_paths": [
+          "src/worker.ts",
+          "src/server/inbound-email.ts",
+          "src/db/agents.ts",
+          "src/db/inbox.ts",
+          "src/lib/invitation-parse.ts",
+          "src/db/occurrences.ts"
+        ],
+        "invariant": "The envelope recipient selects the owner, while a claimed organizer must not acquire authority to revoke that owner's approval merely by supplying matching MIME identities.",
+        "method": "source",
+        "result": "Email routing uses the envelope recipient and requires exactly one active matching agent (src/server/inbound-email.ts:18-25; src/db/agents.ts:90-97). In contrast, senderVerified is only equality between parsed From and ORGANIZER (src/lib/invitation-parse.ts:410); a higher-sequence message with matching stored addresses can remove an approval and cancel pending occurrences (src/db/inbox.ts:267-289). Whether forged organizer headers reach the Worker requires provider-side validation.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-02",
+        "reviewed_paths": [
+          "src/worker.ts",
+          "src/server/inbound-email.ts",
+          "src/db/inbox.ts",
+          "src/lib/invitation-parse.ts",
+          "src/db/occurrences.ts",
+          "src/server/routes/inbox.ts"
+        ],
+        "invariant": "Independently validate source trace for inbox-calendar-update-trusts-claimed-organizer-address",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Repository source does not establish the deployed email provider's sender-authentication, forwarding, rejection, or delivery policy for mail claiming another organizer's From address.; A decisive dummy-message/D1 lifecycle check requires target-controlled execution. Run-5 has no established OS sandbox with all required network, environment, read-only, scratch-write, and resource controls, so no such check was run.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "inbox-calendar-update-trusts-claimed-organizer-address"
+    ],
+    "unresolved": [],
+    "hardening": [
+      "Consider explicit MIME nesting, decoded-size and aggregate parsed-field limits after the rawSize check; this review did not establish a shared-resource finding."
+    ]
+  },
+  {
+    "coverage_id": "wrangler.jsonc%23env%20top-level%2C%20preview%2C%20production::src%2Fserver%2Froutes%2Fdev.ts%23DEV_MAIL_PEEK%20and%20src%2Fserver%2Fclient-ip.ts::wrangler.jsonc::CLOUD-AND-DEPLOYMENT.md%23Security-control%20precedence%20drift",
+    "canonical_refs": {
+      "surface": "wrangler.jsonc#env top-level, preview, production",
+      "boundary": "src/server/routes/dev.ts#DEV_MAIL_PEEK and src/server/client-ip.ts",
+      "subsystem": "wrangler.jsonc",
+      "attack_class": "CLOUD-AND-DEPLOYMENT.md#Security-control precedence drift"
+    },
+    "surface": "Default build ships DEV_MAIL_PEEK=1 dev mail reader (carried needs_validation)",
+    "boundary": "env precedence drift vs dev-only route",
+    "subsystem": "wrangler.jsonc",
+    "attack_class": "Security-control precedence drift",
+    "starting_paths": [
+      "wrangler.jsonc",
+      "src/server/routes/dev.ts",
+      "src/email/index.ts",
+      "package.json"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "CLOUD-AND-DEPLOYMENT.md#Security-control precedence drift"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "prior_needs_validation",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunt-deploy",
+    "reviewed_paths": [
+      "wrangler.jsonc",
+      "src/server/routes/dev.ts",
+      "src/server/client-ip.ts",
+      "src/email/index.ts",
+      "src/email/dev.ts",
+      "src/server/app.ts",
+      "src/server/auth/login.ts",
+      "scripts/deploy.sh",
+      "package.json",
+      "tests/worker/dev-mail.test.ts",
+      "src/server/middleware/origin.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-deploy",
+        "reviewed_paths": [
+          "wrangler.jsonc",
+          "src/server/routes/dev.ts",
+          "src/server/client-ip.ts",
+          "src/email/index.ts",
+          "src/email/dev.ts",
+          "src/server/app.ts",
+          "src/server/auth/login.ts",
+          "scripts/deploy.sh",
+          "package.json",
+          "tests/worker/dev-mail.test.ts"
+        ],
+        "invariant": "A remotely reachable deployment must not enable the unauthenticated mail-code reader or client-controlled rate-limit IP.",
+        "method": "source",
+        "result": "Top-level wrangler.jsonc:23 enables DEV_MAIL_PEEK, while the preview and production vars omit it. The route is mounted at src/server/app.ts:78 and gates solely on that value at src/server/routes/dev.ts:11-17; src/server/client-ip.ts:5-7 also accepts a client-supplied IP when enabled. scripts/deploy.sh:20 explicitly selects a deploy environment before building. No generated configuration or deployed binding was inspected.",
+        "artifact": null
+      },
+      {
+        "agent_id": "validate-08",
+        "reviewed_paths": [
+          "wrangler.jsonc",
+          "src/server/app.ts",
+          "src/server/routes/dev.ts",
+          "src/email/index.ts",
+          "src/email/dev.ts",
+          "src/server/client-ip.ts",
+          "src/server/middleware/origin.ts",
+          "scripts/deploy.sh"
+        ],
+        "invariant": "Independently validate source trace for wrangler.jsonc:default-local-config-targets-production-worker-with-DEV_MAIL_PEEK",
+        "method": "source",
+        "result": "Phase 3 decision: needs_validation; Run-5 has no established OS sandbox with the required network isolation, empty allowlisted environment, read-only target and toolchain, scratch-only writes, and resource limits. A default build or target-controlled test cannot be run to verify its generated configuration or local behavior. Prior local-test assertions are not independent run-5 evidence.; Source does not establish that any remotely reachable deployment uses the top-level variables or an override enabling DEV_MAIL_PEEK. Deployed bindings, routing and mail-service secrets are unknown; a configured Resend transport would leave the dev outbox empty.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "wrangler.jsonc:default-local-config-targets-production-worker-with-DEV_MAIL_PEEK"
+    ],
+    "unresolved": [
+      "Whether any remotely reachable build or deployment uses the top-level vars, or an override sets DEV_MAIL_PEEK=1; the generated configuration and deployed bindings are unavailable."
+    ]
+  }
+]

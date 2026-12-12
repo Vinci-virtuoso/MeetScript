@@ -1,12 +1,11 @@
 <!doctype html>
-<!-- MeetScript security audit review page (run-1), from the factory drawing-sheet template. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeetScript - Audit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
   :root {
     --ink: #1d2733; --muted: #5b6673; --line: #1d2733; --hair: #c9d1da;
@@ -67,131 +66,14 @@
 </style>
 </head>
 <body>
-<div class="fx-sheet">
-  <div class="fx-cols ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
-  <div class="fx-rows ste-skip"><span>A</span><span>B</span><span>C</span><span>D</span></div>
-  <div class="fx-inner">
-
-    <section class="fx-panel">
-      <header class="fx-head"><div class="fx-letter">A</div><div class="fx-title">Verdict</div><div class="fx-tag ste-skip">run-3 · complete</div></header>
-      <div class="fx-body">
-        <p><strong class="fx-ok">No finding blocks the deploy: the audit found only four low findings, and the fix threshold is medium.</strong></p>
-        <table>
-          <thead><tr><th>Item</th><th>Value</th></tr></thead>
-          <tbody>
-            <tr><td>Profile</td><td><code>standard</code>, scoped to the fix tickets and the earlier findings, no budget</td></tr>
-            <tr><td>Run status</td><td class="fx-ok"><code>complete</code></td></tr>
-            <tr><td>Source ref</td><td><code>45cbd6a008b9700d63f65ddaa5b120b3989d6c7e</code>, clean worktree</td></tr>
-            <tr><td>Confirmed</td><td>4 in total: 0 critical, 0 high, 0 medium, 4 low</td></tr>
-            <tr><td>Needs validation</td><td>5</td></tr>
-            <tr><td>Rejected</td><td>2</td></tr>
-          </tbody>
-        </table>
-        <p class="fx-note">The two rejected records are the two medium findings of run 1. Tickets <code>035</code> and <code>036</code> fixed them. Three other rejected records of run 1 did not change.</p>
-      </div>
-    </section>
-
-    <section class="fx-panel">
-      <header class="fx-head"><div class="fx-letter">B</div><div class="fx-title">Confirmed findings</div><div class="fx-tag ste-skip">findings.json</div></header>
-      <div class="fx-body">
-        <table>
-          <thead><tr><th>Fingerprint</th><th>Title</th><th>Severity</th><th>File and line</th><th>Fix ticket</th></tr></thead>
-          <tbody>
-            <tr><td><code>github-oauth-state-otc-not-browser-bound:login-csrf</code></td><td>The GitHub login is not bound to the browser that started it (login CSRF).</td><td>low</td><td><code>src/server/auth/web.ts:166-186</code></td><td>below threshold</td></tr>
-            <tr><td><code>safeNext-ascii-tab-newline-protocol-relative-open-redirect</code></td><td>The <code>safeNext</code> check lets a redirect to an outside site through after sign-in.</td><td>low</td><td><code>src/components/SignIn.tsx:27-29</code>, <code>src/server/auth/google.ts:69-71</code></td><td>below threshold</td></tr>
-            <tr><td><code>src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session</code></td><td>Web logout revokes the session of the Bearer token, not the session of the cookie.</td><td>low</td><td><code>src/server/auth/web.ts:129-138</code></td><td>below threshold</td></tr>
-            <tr><td><code>src/db/meetings.ts:deleteMeeting:child-rows-not-deleted</code></td><td>Meeting deletion keeps the transcript, minutes, actions, deliveries and guest grants.</td><td>low</td><td><code>src/db/meetings.ts:159</code></td><td>below threshold</td></tr>
-          </tbody>
-        </table>
-        <p class="fx-note">The source of these four findings did not change after run 1. The audit checked them again on the current source.</p>
-      </div>
-    </section>
-
-    <section class="fx-panel fx-wide">
-      <header class="fx-head"><div class="fx-letter">C</div><div class="fx-title">Needs validation</div><div class="fx-tag ste-skip">NEEDS-VALIDATION.md</div></header>
-      <div class="fx-body">
-        <p>These items are not confirmed vulnerabilities. They have no severity. Each item needs one fact that the source does not show.</p>
-        <table>
-          <thead><tr><th>Title</th><th>Open fact</th><th>Validation plan</th></tr></thead>
-          <tbody>
-            <tr><td>The counter of wrong email codes uses a KV read, then a separate KV write.</td><td>Can two verify requests occur between the read and the write? This depends on the KV behavior.</td><td>Send many wrong codes at the same time in the local test worker, then compare the stored count.</td></tr>
-            <tr><td>The guest recap read does not check the deletion mark of the workspace.</td><td>No shipped code makes guest grants. Do live grants for deleted workspaces exist?</td><td>Look for a consumer of the delivery queue, then count live grants with a read-only query.</td></tr>
-            <tr><td>The default build sets <code>DEV_MAIL_PEEK=1</code>, so <code>/api/dev/mail</code> can show login codes.</td><td>Was a default build deployed, or will it be deployed, outside the deploy script?</td><td>Read the variables of the active Worker version with a read-only command.</td></tr>
-            <tr><td>The routes for signed-in users have no row limit and no rate limit for each owner.</td><td>Do WAF rules limit these routes? What is the size limit of the D1 plan?</td><td>Read the WAF rules and the D1 size in the dashboard. Do not send load.</td></tr>
-            <tr><td>A Deepgram API key is in the git history.</td><td>Is the key valid? Is the repository public, or did other persons copy it?</td><td>Find the key in the Deepgram console, look at its use, then replace the key.</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="fx-panel">
-      <header class="fx-head"><div class="fx-letter">D</div><div class="fx-title">Coverage</div><div class="fx-tag ste-skip">coverage-ledger.json</div></header>
-      <div class="fx-body">
-        <h3>Covered</h3>
-        <p>The audit read the source of 13 units. It found records in 12 units and nothing in 1 unit. It checked the fixes of tickets <code>035</code> and <code>036</code>.</p>
-        <p>It also checked all the earlier findings of run 1 again. The final critic found no missed unit.</p>
-        <h3>Deferred</h3>
-        <p>The audit deferred no unit and blocked no unit.</p>
-        <h3>Out of scope</h3>
-        <ul>
-          <li>This audit is a scoped check after the fixes, not a full pass of the codebase.</li>
-          <li>The audit did not read the ignored local files as source, for example <code>.dev.vars</code> and <code>dist/</code>.</li>
-          <li>The audit did not examine memory safety, desktop or mobile surfaces, AI surfaces or message protocols.</li>
-          <li>The audit did not see the Cloudflare edge, the WAF, the KV behavior, the OAuth providers or the deploy settings.</li>
-        </ul>
-        <h3>Sandbox statement</h3>
-        <p>The audit did not run the target code, the build or the tests. It read the recorded build logs and the test source. Thus, no sandbox was necessary.</p>
-        <p class="fx-note ste-skip">"No target code, build, or test was executed. Build/test results were read from the recorded factory build logs ... This satisfies the Universal execution safety rule by not running target code at all." (REPORT.md, section 1)</p>
-      </div>
-    </section>
-
-    <section class="fx-panel">
-      <header class="fx-head"><div class="fx-letter">E</div><div class="fx-title">Hardening notes</div><div class="fx-tag ste-skip">REPORT.md §8</div></header>
-      <div class="fx-body">
-        <p>These notes are not vulnerabilities and not findings. They show places where the defense can be stronger.</p>
-        <ul>
-          <li>The counter of wrong email codes is the only limit for each email address.</li>
-          <li>The <code>createCodeKv</code> wrapper does not wrap <code>getWithMetadata</code>. The current code does not use that method.</li>
-          <li>If KV fails, the delete of the code can also fail. Then the code can stay usable.</li>
-          <li>The test for ticket <code>036</code> looks only at <code>owner_id</code> columns. A different column that refers to users is not found.</li>
-          <li>A person keeps the <code>OWNED_TABLES</code> list by hand. The test finds tables that are not in the list.</li>
-          <li>The notes of run 1 apply where the source did not change.</li>
-        </ul>
-        <p>The run 1 notes are about one shared JWT secret, a rate limit that fails open and a code compare that is not constant-time.</p>
-        <p>They are also about the refresh cookie without the <code>__Host-</code> prefix, diagnostics in default builds, the git history scan and the legacy server.</p>
-      </div>
-    </section>
-
-    <section class="fx-panel fx-wide">
-      <header class="fx-head"><div class="fx-letter">F</div><div class="fx-title">Decision</div><div class="fx-tag ste-skip">fix threshold: medium</div></header>
-      <div class="fx-body">
-        <p>No finding blocks the deploy. The run status is complete. The deploy is the next step.</p>
-        <p>The handoff does not give approval for a Cloudflare deploy. The owner must give a separate approval for the deploy.</p>
-        <ol>
-          <li>Approve this audit to start the deploy step.</li>
-          <li>Give a separate approval before the factory deploys to Cloudflare.</li>
-          <li>Do the owner checks of panel C before the first public use.</li>
-        </ol>
-        <p class="fx-note">WARNING: Replace the Deepgram key in the git history. Other persons can use the key and charge money to the account.</p>
-      </div>
-    </section>
-
-    <div class="fx-actions ste-skip" data-lavish-question="factory-decision">
-      <button type="button" class="fx-approve" onclick="fxDecide('APPROVE', this)">Approve: deploy is next</button>
-      <button type="button" onclick="fxDecide('CHANGES', this)">Request changes</button>
-    </div>
-
-    <div class="fx-titleblock">
-      <div class="fx-tb-title"><small>Title</small><strong>MeetScript: Audit</strong></div>
-      <div><small>Product</small><strong>MeetScript</strong></div>
-      <div><small>Stage</small><strong>Audit</strong></div>
-      <div><small>Source</small><strong class="ste-skip">.spec/audit/run-3/REPORT.md</strong></div>
-      <div><small>Date</small><strong class="ste-skip">2026-12-11</strong></div>
-    </div>
-
-  </div>
-  <div class="fx-cols-b ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
-</div>
+<div class="fx-sheet"><div class="fx-cols ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div><div class="fx-rows ste-skip"><span>A</span><span>B</span><span>C</span><span>D</span></div><div class="fx-inner">
+<section class="fx-panel"><header class="fx-head"><div class="fx-letter">A</div><div class="fx-title">Verdict</div><div class="fx-tag ste-skip">run-5</div></header><div class="fx-body"><p>No confirmed finding blocks deploy, but this incomplete audit is not a deploy gate.</p><table><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>Profile</td><td><code>standard</code>, whole repository, no budget</td></tr><tr><td>Run status</td><td><code>incomplete</code></td></tr><tr><td>Source ref</td><td><code>4721e40f3e6ef436584facffeaffb59dc671756b</code>; the unrelated change to <code>.spec/factory.md</code> is not in the review.</td></tr><tr><td>Confirmed</td><td>0 critical, 0 high, 0 medium, 0 low; 0 total</td></tr><tr><td>Needs validation</td><td>22</td></tr><tr><td>Rejected</td><td>0</td></tr></tbody></table></div></section>
+<section class="fx-panel"><header class="fx-head"><div class="fx-letter">B</div><div class="fx-title">Confirmed findings</div><div class="fx-tag ste-skip">0 confirmed</div></header><div class="fx-body"><table><thead><tr><th>Fingerprint</th><th>Title</th><th>Severity</th><th>File and line</th><th>Fix ticket</th></tr></thead><tbody><tr><td colspan="5">None. The audit confirms no findings.</td></tr></tbody></table></div></section>
+<section class="fx-panel fx-wide"><header class="fx-head"><div class="fx-letter">C</div><div class="fx-title">Needs validation</div><div class="fx-tag ste-skip">22 leads</div></header><div class="fx-body"><p>These leads have no severity. The audit does not confirm them as vulnerabilities.</p><table><thead><tr><th>Title</th><th>Open fact</th><th>Plan to check</th></tr></thead><tbody><tr><td><code>Action listings may expose rows from a tombstoned workspace</code></td><td>A retained action row after the workspace tombstone is not observed.</td><td><ol><li>Use dummy rows to compare the action, home, and meeting lists after the tombstone.</li></ol></td></tr><tr><td><code>Concurrent account deletion may orphan an agent email routing rule</code></td><td>The rule race is not observed; the live zone and token setup are unknown.</td><td><ol><li>Pause a mock rule write during dummy account deletion. Ask the owner to check the live setup.</li></ol></td></tr><tr><td><code>Chat may return retained messages after workspace tombstoning</code></td><td>A retained chat response and a new chat message are not observed.</td><td><ol><li>Use dummy chat rows to test a read and a write after the workspace tombstone.</li></ol></td></tr><tr><td><code>Recipient suppression leaves existing guest grants usable</code></td><td>The owner policy for old grants is unknown; a guest read is not observed.</td><td><ol><li>Ask the owner about old grants. Test a dummy guest read after recipient suppression.</li></ol></td></tr><tr><td><code>Potential GitHub login CSRF through an unbound one-time code</code></td><td>A session cookie in a second browser is not observed.</td><td><ol><li>Use dummy GitHub replies and separate browser contexts to check the cookie and account.</li></ol></td></tr><tr><td><code>Existing guest grants may remain usable after guest-link access is disabled</code></td><td>The owner policy for old links is unknown; a guest read is not observed.</td><td><ol><li>Ask the owner about old links. Test a dummy guest read after the switch changes.</li></ol></td></tr><tr><td><code>Guest recap read may bypass the workspace deletion tombstone</code></td><td>A guest read after the tombstone is not observed; live grants are unknown.</td><td><ol><li>Test a dummy guest read after the tombstone. Ask the owner to check the grant setup.</li></ol></td></tr><tr><td><code>Home may show meetings from a tombstoned workspace</code></td><td>A stale home response during deletion is not observed.</td><td><ol><li>Use dummy rows to compare the home and meeting responses after the tombstone.</li></ol></td></tr><tr><td><code>Concurrent invitation update may leave approval for stale details</code></td><td>The update and approval race has no observed database result.</td><td><ol><li>Pause a dummy approval. Apply a new invitation. Inspect the approval and event rows.</li></ol></td></tr><tr><td><code>Inbox approval may schedule into a deleted workspace</code></td><td>An approval and event in a deleted workspace are not observed.</td><td><ol><li>Approve a dummy invitation after the workspace tombstone. Inspect the resulting rows.</li></ol></td></tr><tr><td><code>Claimed organizer identity may revoke an approved invitation</code></td><td>The mail provider policy and the local result are unknown.</td><td><ol><li>Ask the owner about sender checks; test a dummy calendar update and its approval state.</li></ol></td></tr><tr><td><code>Deepgram key-like literal remains in reachable Git history</code></td><td>The key status and access to the Git history are unknown.</td><td><ol><li>Ask the key owner to check the provider inventory and repository access in private.</li></ol></td></tr><tr><td><code>Concurrent wrong-code requests may lose attempt-counter updates</code></td><td>Lost counts and later use of a valid code are not observed.</td><td><ol><li>Gate six dummy wrong code checks at one read. Check the count and valid code.</li></ol></td></tr><tr><td><code>Sign-in next may resolve off-origin after an ASCII tab</code></td><td>The off-site browser route and response location are not observed.</td><td><ol><li>Test the tab input with dummy sign-in data and a local browser.</li></ol></td></tr><tr><td><code>Suppressions beyond the first 200 may not exclude recap recipients</code></td><td>Recipient selection with more than 200 suppressions is not observed; a live sender is unknown.</td><td><ol><li>Use dummy rows to check recipient selection. Ask the owner about the live sender.</li></ol></td></tr><tr><td><code>Meeting deletion appears to leave derived rows behind</code></td><td>The child row counts after meeting deletion are not observed.</td><td><ol><li>Delete a dummy meeting in a local test. Count its retained child rows.</li></ol></td></tr><tr><td><code>Content retention may leave readable action and chat copies</code></td><td>A readable old copy is not observed; action use and chat policy are unknown.</td><td><ol><li>Use dummy old content to check reads. Ask the owner about the policy for chat.</li></ol></td></tr><tr><td><code>Web logout may leave the cookie&#x27;s refresh session live when its Bearer token is stale or expired</code></td><td>The session state and refresh result after logout are not observed.</td><td><ol><li>Use dummy sessions to log out with an old token. Check the cookie session.</li></ol></td></tr><tr><td><code>Authenticated create routes have no visible per-owner row cap</code></td><td>The effect of repeated writes and live rate rules are unknown.</td><td><ol><li>Make a small number of dummy writes. Ask the owner about live rate rules.</li></ol></td></tr><tr><td><code>An in-flight recap send may outlive recipient suppression or workspace deletion</code></td><td>A send after suppression or deletion is not observed; the live sender is unknown.</td><td><ol><li>Pause a dummy send. Suppress the recipient or delete the workspace. Resume the send.</li></ol></td></tr><tr><td><code>Expired workspace invitations may continue to authorize reads</code></td><td>A read with an expired invite is not observed.</td><td><ol><li>Use dummy users and an expired invite to check the member read.</li></ol></td></tr><tr><td><code>Top-level Worker configuration could expose the development mail reader if deployed</code></td><td>The live Worker setup and access to the mail reader are unknown.</td><td><ol><li>Build a local default Worker. Ask the owner to check the live setup.</li></ol></td></tr></tbody></table></div></section>
+<section class="fx-panel"><header class="fx-head"><div class="fx-letter">D</div><div class="fx-title">Coverage</div><div class="fx-tag ste-skip">source only</div></header><div class="fx-body"><p>The audit checked the whole repository with the standard profile. The ledger lists 7 covered units and 23 candidate units.</p><p>The covered units include the code limit for sign-in, the join link, and the check of the account deletion tables.</p><p>The audit deferred the deletion of recorded audio objects in R2. The scheduled dispatch unit is blocked by missing facts about the consumer and deploy.</p><p>No unit is out of scope. The final independent review did not run.</p><p>The policy permits source review and local checks in a sandbox. This run used source review only.</p><p>The full OS sandbox and the safe transfer of test evidence were not ready. The audit used no live service, Cloudflare API, credentials, deploy, or target tests.</p></div></section>
+<section class="fx-panel"><header class="fx-head"><div class="fx-letter">E</div><div class="fx-title">Hardening notes</div><div class="fx-tag ste-skip">not findings</div></header><div class="fx-body"><p>These notes are not vulnerabilities.</p><ol><li>Keep capture off until separate approval. Check the deploy setup, mail route, and audio life cycle with dummy users in an approved sandbox.</li><li>Do not use <code>npm run verify</code> with network access in this audit.</li></ol></div></section>
+<section class="fx-panel"><header class="fx-head"><div class="fx-letter">F</div><div class="fx-title">Decision</div><div class="fx-tag ste-skip">partial pass</div></header><div class="fx-body"><p>No confirmed finding blocks deploy. Deploy is next only after a complete audit; this partial pass does not authorize deploy.</p><p>The audit is a partial pass because the R2 audio deletion boundary had no review and the final independent review did not run.</p></div></section>
+<div class="fx-actions ste-skip" data-lavish-question="factory-decision"><button type="button" class="fx-approve" onclick="fxDecide('APPROVE', this)">Approve audit review</button><button type="button" onclick="fxDecide('CHANGES', this)">Request changes</button></div><div class="fx-titleblock"><div class="fx-tb-title"><small>Title</small><strong>MeetScript: Audit</strong></div><div><small>Product</small><strong>MeetScript</strong></div><div><small>Stage</small><strong>Audit</strong></div><div><small>Source</small><strong class="ste-skip">.spec/audit/run-5/REPORT.md</strong></div><div><small>Date</small><strong class="ste-skip">2026-12-12</strong></div></div></div><div class="fx-cols-b ste-skip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
   // Factory decision: one prompt with a fixed marker the factory reads (FACTORY-DECISION: APPROVE|CHANGES).
