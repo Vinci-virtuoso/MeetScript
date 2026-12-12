@@ -15,7 +15,10 @@ Inbox and Join preview build: full verify after tickets 038-042
 - The full suite `npm run verify` passes.
 - Do not weaken or skip a test.
 
-## Blocked
+## Verification
+`npm run verify` exited 0: 378 Vitest tests and 374 Playwright tests passed. The production dependency audit found 0 vulnerabilities.
+
+## First failure (resolved)
 verify failed: npm run verify
 Failure lines:
  ❯  unit  tests/unit/deploy.test.ts (5 tests | 1 failed) 27ms

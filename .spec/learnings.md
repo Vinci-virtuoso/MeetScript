@@ -137,3 +137,4 @@
 - 041: calendar changes advance recipientListRevision. Reapproval must send the revision from the refreshed inbox row, not reuse the previous approval.
 - 042: The capture-off preview field lives outside the join form and unmounts on close. Keep its value separate from the meeting request.
 - 2026-12-12 043 blocked: verify failed: npm run verify
+- 043: The deploy config test expects `src/worker.ts` as main for inbound mail and cron. Astro still generates the assets config; leave it unset in `wrangler.jsonc`.
