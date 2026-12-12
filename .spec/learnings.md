@@ -136,3 +136,4 @@
 - 040: routing_rule_cleanup is independent of OWNED_TABLES. The cascade returns the queued rule id for immediate cleanup; cron uses next_attempt_at to retry without delaying the 204.
 - 041: calendar changes advance recipientListRevision. Reapproval must send the revision from the refreshed inbox row, not reuse the previous approval.
 - 042: The capture-off preview field lives outside the join form and unmounts on close. Keep its value separate from the meeting request.
+- 2026-12-12 043 blocked: verify failed: npm run verify
