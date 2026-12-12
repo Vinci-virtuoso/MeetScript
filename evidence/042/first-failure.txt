@@ -1,0 +1,31 @@
+Running 1 test using 1 worker
+
+  ✘  1 [chromium] › tests/e2e/join.spec.ts:282:5 › mobile 390 px › S-15 unavailable: the link preview is editable but cannot join (6.6s)
+
+
+  1) [chromium] › tests/e2e/join.spec.ts:282:5 › mobile 390 px › S-15 unavailable: the link preview is editable but cannot join 
+
+    Error: expect(locator).toBeEditable() failed
+
+    Locator:  getByTestId('join-dialog').getByLabel('Google Meet link')
+    Expected: editable
+    Received: disabled
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeEditable" getByTestId('join-dialog').getByLabel('Google Meet link') with timeout 5000ms
+      - waiting for getByTestId('join-dialog').getByLabel('Google Meet link')
+        14 × locator resolved to <input disabled type="url" inputmode="url" data-disabled="" data-slot="input" id="join-url-unavailable" placeholder="https://meet.google.com/abc-defg-hij" class="h-11 w-full min-w-0 rounded-lg border border-input bg-card px-3 py-1 text-base transition-colors file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-ev…/>
+           - unexpected value "disabled"
+
+
+      291 |       await expect(dialog.getByText("Your agent cannot join meetings until the private pilot ends. The sample meeting shows what you will get.")).toBeVisible();
+      292 |       const link = dialog.getByLabel("Google Meet link");
+    > 293 |       await expect(link).toBeEditable();
+          |                          ^
+      294 |       const description = "Preview only: this link isn't saved and your agent won't join yet.";
+      295 |       await expect(dialog.getByText(description, { exact: true })).toBeVisible();
+      296 |       await expect(link).toHaveAttribute("aria-describedby", /\S+/);
+        at /home/ubuntu/Tropos/MeetScript/tests/e2e/join.spec.ts:293:26
+
+    Error Context: test-results/join-mobile-390-px-S-15-un-46c72-is-editable-but-cannot-join-chromium/error-context.md

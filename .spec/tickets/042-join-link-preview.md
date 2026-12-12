@@ -38,3 +38,23 @@ labelled preview; nothing is saved and the agent does not join.
 - Update `tests/e2e/join.spec.ts` (the test around "Live capture is not open yet.") from "disabled"
   to the new preview behavior. Do not weaken other assertions.
 - The server gate (`isCaptureEnabled`) stays as it is.
+
+## Evidence
+
+- `evidence/042/S-15-default-desktop.png`
+- `evidence/042/S-15-default-mobile.png`
+- `evidence/042/S-15-duplicate-desktop.png`
+- `evidence/042/S-15-duplicate-mobile.png`
+- `evidence/042/S-15-error-desktop.png`
+- `evidence/042/S-15-error-mobile.png`
+- `evidence/042/S-15-loading-desktop.png`
+- `evidence/042/S-15-loading-mobile.png`
+- `evidence/042/S-15-quota-desktop.png`
+- `evidence/042/S-15-quota-mobile.png`
+- `evidence/042/S-15-scheduled-desktop.png`
+- `evidence/042/S-15-scheduled-mobile.png`
+- `evidence/042/S-15-success-desktop.png`
+- `evidence/042/S-15-success-mobile.png`
+- `evidence/042/S-15-unavailable-desktop.png`
+- `evidence/042/S-15-unavailable-mobile.png`
+- `evidence/042/first-failure.txt`

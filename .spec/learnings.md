@@ -135,3 +135,4 @@
 - 039: migration 0037 retires agent addresses on update and delete. Ticket 040 can record the cleanup rule id before the cascade and use routingClient(env).deleteRule(id); a missing configuration returns no client, not a confirmed deletion.
 - 040: routing_rule_cleanup is independent of OWNED_TABLES. The cascade returns the queued rule id for immediate cleanup; cron uses next_attempt_at to retry without delaying the 204.
 - 041: calendar changes advance recipientListRevision. Reapproval must send the revision from the refreshed inbox row, not reuse the previous approval.
+- 042: The capture-off preview field lives outside the join form and unmounts on close. Keep its value separate from the meeting request.
