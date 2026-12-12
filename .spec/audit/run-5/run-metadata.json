@@ -2,7 +2,7 @@
   "run_id": "run-5",
   "repo": "MeetScript",
   "target": "/home/ubuntu/Tropos/MeetScript",
-  "source_ref": "4721e40f3e6ef436584facffeaffb59dc671756b (reviewed source; unrelated .spec/factory.md worktree change excluded)",
+  "source_ref": "14c2c446f044591213617c721d593730b6ddb9a0 (clean worktree at audit start; application source unchanged from 4721e40f; factory status log excluded)",
   "profile": "standard",
   "scope_paths": [
     "."
@@ -35,6 +35,6 @@
     "NEEDS-VALIDATION.md": "parent"
   },
   "run_status": "incomplete",
-  "incomplete_reason": "post_wave_coverage_critic_found_unreviewed_recorded_audio_R2_deletion_boundary_and_final_clean_critic_not_run",
-  "coverage_critic": "critic-wave8-post proposed unreviewed R2 object deletion; final-clean critic not run"
+  "coverage_critic": "critic-wave10-post found scheduled-response and inbound-email-retention units; both deferred, final-clean critic not run",
+  "incomplete_reason": "wave_10_post_critic_found_two_unreviewed_lifecycle_boundaries_and_distinct_final_clean_critic_not_run"
 }

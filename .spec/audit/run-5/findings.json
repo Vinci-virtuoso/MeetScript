@@ -1259,6 +1259,98 @@
   },
   {
     "verdict": "needs_validation",
+    "fingerprint": "src/db/recording-chunks.ts:audio-deletion-discards-r2-keys",
+    "title": "Audio deletion may discard R2 keys without deleting objects",
+    "description": "Source inspection shows that owner-confirmed workspace deletion can mark its audio step done after deleting D1 chunk rows, without an R2 deletion call. Account deletion also deletes those rows. If corresponding R2 objects exist, the checked-in retention pass would no longer discover their keys from those rows. Object existence, persistence in an applicable deployment, and any subsequent access path remain unverified.",
+    "claimed_root_cause": "Workspace and account deletion discard recording-chunk rows without deleting referenced R2 objects or preserving their keys for retry.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "src/server/routes/workspaces.ts",
+        "line": 158,
+        "scope": "Owner-confirmed workspace deletion request",
+        "description": "An authenticated caller reaches the deletion route only after owner authorization and exact workspace-name confirmation."
+      },
+      {
+        "kind": "propagation",
+        "file": "src/server/deletion.ts",
+        "line": 89,
+        "scope": "Workspace audio cleanup step",
+        "description": "After tombstoning the workspace, the runner deletes chunk and capture-session rows; this step has no R2 deletion call."
+      },
+      {
+        "kind": "propagation",
+        "file": "src/db/recording-chunks.ts",
+        "line": 136,
+        "scope": "Owner- and workspace-scoped chunk-row deletion",
+        "description": "The SQL deletes recording_chunks rows without returning their r2_key values."
+      },
+      {
+        "kind": "sink",
+        "file": "src/server/deletion.ts",
+        "line": 144,
+        "scope": "Audio-step completion",
+        "description": "If the D1-only audio step succeeds, its state is set to done; overall job completion still requires the other steps."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "docs/cloudflare-rebuild/PRD.md",
+        "line": 46,
+        "description": "The proposed deletion contract calls for tombstoning and removal of R2 chunks as well as D1 content."
+      },
+      {
+        "file": "src/server/routes/workspaces.ts",
+        "line": 162,
+        "description": "Deletion requires the submitted workspace name to match exactly, in addition to authentication and owner authorization."
+      },
+      {
+        "file": "src/server/deletion.ts",
+        "line": 125,
+        "description": "Workspace tombstoning precedes cleanup, fencing application reads while steps run."
+      },
+      {
+        "file": "src/db/users.ts",
+        "line": 116,
+        "description": "Account deletion batches owner-row deletes, including recording_chunks at line 89, without an R2 operation."
+      },
+      {
+        "file": "src/server/auth/login.ts",
+        "line": 74,
+        "description": "The account-deletion callback invokes the D1 cascade."
+      },
+      {
+        "file": "src/db/retention.ts",
+        "line": 37,
+        "description": "Retention discovers keys from recording_chunks; when supplied a callback, it deletes objects before deleting their rows."
+      },
+      {
+        "file": "src/server/cron.ts",
+        "line": 20,
+        "description": "Cron supplies an R2 deletion callback only if RECORDINGS is bound."
+      },
+      {
+        "file": "wrangler.jsonc",
+        "line": 21,
+        "description": "Checked-in local capture is disabled; preview and production also set CAPTURE_ENABLED to false, and no checked-in environment configures a RECORDINGS binding."
+      },
+      {
+        "file": "src/server/routes/meetings.ts",
+        "line": 410,
+        "description": "The current audio endpoint does not stream a stored object and instead returns audio_unavailable."
+      }
+    ],
+    "blockers": [
+      "The checked-in configuration does not establish a recorded-audio object, RECORDINGS binding, or later object access or restore path in an applicable deployment. Source alone cannot establish retained, accessible audio.",
+      "No approved OS sandbox establishing network isolation, allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit resource limits is available for a dummy-object test. No trusted descriptor-based artifact promoter is established; target code was not executed."
+    ],
+    "validation_plan": {
+      "local": "Only after all specified sandbox controls are established, use disposable D1 data and a private dummy-object bucket to create a matching chunk row and object. Invoke owner workspace deletion and account deletion separately, checking row removal, object existence, and reported deletion state. Stop at that result; use no participant audio or retained scratch evidence without trusted promotion.",
+      "deployment": "Have the owner review authorized deployment configuration and deletion/read-back records, without probing live services for this audit, to determine whether an applicable environment has recorded-audio objects, an R2 binding, and any access or restore path after deletion."
+    }
+  },
+  {
+    "verdict": "needs_validation",
     "fingerprint": "src/db/retention.ts:content-purge-omits-derived-actions-and-chat",
     "title": "Content retention may leave readable action and chat copies",
     "description": "An authenticated owner may still read meeting-derived action titles or stored chat answers after the workspace retention pass removes their source transcript and minutes. The privacy notice includes actions in its default 90-day period, but does not specify a separate chat-message period. The notice is marked draft for owner approval (src/pages/privacy.astro:23,67). This is a same-owner lifecycle issue, not cross-owner access.",
@@ -1365,6 +1457,88 @@
   },
   {
     "verdict": "needs_validation",
+    "fingerprint": "src/db/retention.ts:expired-audio-ledger-deleted-without-r2-binding",
+    "title": "Cron can erase expired recording keys without deleting their R2 objects",
+    "description": "If a workspace has an expired recording row and its audio object still exists, a cron pass without a RECORDINGS binding deletes the D1 row without deleting the object. Later retention passes cannot recover the key from that row. Whether such objects exist or remain accessible after expiry is unknown.",
+    "claimed_root_cause": "The R2 deletion callback is optional, but deletion of expired recording-key rows is unconditional.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "src/server/cron.ts",
+        "line": 38,
+        "scope": "scheduled",
+        "description": "The external scheduled event starts a system cron pass; this is not a user-request entrypoint."
+      },
+      {
+        "kind": "propagation",
+        "file": "src/server/cron.ts",
+        "line": 20,
+        "scope": "runCron",
+        "description": "An absent RECORDINGS binding leaves the audio-deletion callback undefined before retention runs."
+      },
+      {
+        "kind": "propagation",
+        "file": "src/db/retention.ts",
+        "line": 41,
+        "scope": "purgeWorkspace",
+        "description": "Deletion of selected R2 keys runs only when an audio-deletion callback exists."
+      },
+      {
+        "kind": "sink",
+        "file": "src/db/retention.ts",
+        "line": 45,
+        "scope": "purgeWorkspace",
+        "description": "The workspace's expired recording rows are deleted regardless of whether R2 deletion ran."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "src/db/retention.ts",
+        "line": 37,
+        "description": "Retention selects keys by workspace and creation-time cutoff; its returned audioKeys are not a persistent retry ledger."
+      },
+      {
+        "file": "src/db/recording-chunks.ts",
+        "line": 88,
+        "description": "Recording-chunk creation stores the R2 key in D1."
+      },
+      {
+        "file": "migrations/0028_capture_sessions.sql",
+        "line": 24,
+        "description": "The recording-chunk table has an r2_key column."
+      },
+      {
+        "file": "src/schemas/workspaces.ts",
+        "line": 15,
+        "description": "Workspace settings define audio-retention periods."
+      },
+      {
+        "file": "wrangler.jsonc",
+        "line": 21,
+        "description": "The checked-in configuration lists DB but no RECORDINGS binding; it does not establish deployed bindings or historical audio."
+      },
+      {
+        "file": "wrangler.jsonc",
+        "line": 19,
+        "description": "Checked-in capture is disabled, limiting what can be inferred about recorded audio."
+      },
+      {
+        "file": "tests/worker/nfr.test.ts",
+        "line": 269,
+        "description": "The existing test checks removal of expired D1 recording rows, not removal of R2 objects."
+      }
+    ],
+    "blockers": [
+      "No approved OS-enforced sandbox with the required network, environment, read-only, write-boundary, resource and wall-clock controls, or trusted artifact promoter is established; target-controlled fixture code cannot run.",
+      "Source does not establish that historical R2 audio objects exist, that an affected cron pass ran without the binding, or that any surviving object could be read after expiry."
+    ],
+    "validation_plan": {
+      "local": "Only after the parent establishes every required sandbox control, use dummy workspace and expired recording rows plus a fake bucket containing the matching object. Run cron without RECORDINGS, check that the row disappears while the fake object remains, then check that a second pass finds no key. Use no scratch output as retained evidence without the specified parent-side promotion.",
+      "deployment": "Ask the owner to review deployed binding history, non-sensitive recording-object inventory, applicable storage lifecycle rules and authorized access policy. Determine whether objects survived an affected expiration and who, if anyone, could read them; do not probe live services."
+    }
+  },
+  {
+    "verdict": "needs_validation",
     "fingerprint": "src/server/auth/web.ts:bearerFor:logout-revokes-bearer-sid-not-cookie-session",
     "title": "Web logout may leave the cookie's refresh session live when its Bearer token is stale or expired",
     "description": "Source shows that logout prefers an Authorization Bearer token over the refresh cookie, ignores the revocation response, clears the cookie, and returns 204. A stale token names the rotated predecessor rather than the cookie's current session; an expired token is rejected before revocation. A party already holding a usable refresh token could benefit if the current session remains live. The prior report's runtime results were not independently reproduced in this run.",
@@ -1452,6 +1626,90 @@
     "validation_plan": {
       "local": "Only after all stated sandbox controls and trusted artifact promotion are established, use dummy local users and a test JWT secret to obtain a token/cookie pair, rotate the cookie once, then POST /auth/web/logout with the original Bearer and current cookie plus an allowed Origin. Inspect the current session's revoked_at before attempting refresh, then refresh with the pre-logout current cookie. Repeat with a locally signed expired Bearer. Control with the current Bearer and with no Bearer. Assert logout status, cookie clearing, row state, and refresh status; stop at these effects. Promote only predeclared bounded evidence through the trusted parent procedure.",
       "deployment": "No live endpoint or deployment check is authorized or needed for this source-derived path. If an owner later assesses deployed relevance, they should first verify that the deployed source and loginbase version match this ref without using real credentials or session tokens in audit evidence."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "src/server/deletion:recipient-lists-survive-workspace-tombstone",
+    "title": "Deleted workspace recipient lists may remain readable in delivery settings",
+    "description": "Source inspection indicates that an authenticated owner may still see a deleted workspace\u2019s approved recipient addresses in GET /api/delivery, even when the deletion job reports completion. This is a same-owner lifecycle issue, not cross-account access; the post-deletion response was not observed.",
+    "claimed_root_cause": "Workspace deletion does not remove recipient lists or their entries, and the owner-scoped delivery-policy query does not exclude lists belonging to tombstoned workspaces.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "src/server/routes/inbox.ts",
+        "line": 149,
+        "scope": "POST /api/inbox/:id/approve",
+        "description": "An authenticated owner approves an inbound invitation; the route checks ownership, invitation state, and workspace existence before creating a workspace-associated list and recipient entries at lines 218\u2013232."
+      },
+      {
+        "kind": "propagation",
+        "file": "src/server/routes/workspaces.ts",
+        "line": 158,
+        "scope": "POST /api/workspaces/delete",
+        "description": "The workspace owner confirms its name and starts or resumes deletion at lines 161\u2013174."
+      },
+      {
+        "kind": "propagation",
+        "file": "src/server/deletion.ts",
+        "line": 124,
+        "scope": "startOrResumeDeletion",
+        "description": "The runner tombstones the workspace before its five cleanup steps; their implementations do not delete recipient lists or entries."
+      },
+      {
+        "kind": "propagation",
+        "file": "src/db/deliveries.ts",
+        "line": 230,
+        "scope": "listDeliveryPolicyLists",
+        "description": "The query at line 236 selects owner-scoped lists and entries without joining workspaces or checking a tombstone; lines 251\u2013254 include non-revoked email addresses."
+      },
+      {
+        "kind": "sink",
+        "file": "src/server/routes/delivery.ts",
+        "line": 91,
+        "scope": "GET /api/delivery",
+        "description": "The authenticated owner receives a policy containing the queried recipient lists through the payload assembled at lines 57\u201372."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "migrations/0020_recipient_lists.sql",
+        "line": 2,
+        "description": "A list stores workspace_id without a workspace foreign-key cascade; entries store email and list_id at lines 16\u201324."
+      },
+      {
+        "file": "src/schemas/workspaces.ts",
+        "line": 225,
+        "description": "The declared deletion steps are access, scheduled joins, audio, content, and indexes; none names recipient-list cleanup."
+      },
+      {
+        "file": "src/server/deletion.ts",
+        "line": 81,
+        "description": "The step implementations at lines 81\u2013110 contain no recipient-list or entry deletion; completion depends on those declared steps at lines 150\u2013159."
+      },
+      {
+        "file": "src/db/meetings.ts",
+        "line": 288,
+        "description": "The content step deletes meetings by owner and workspace; the recipient-list schema does not make meeting deletion cascade to lists."
+      },
+      {
+        "file": "src/server/routes/delivery.ts",
+        "line": 57,
+        "description": "The response places listDeliveryPolicyLists results in policy.recipientLists. Its route checks the authenticated owner, not a workspace lifecycle state."
+      },
+      {
+        "file": "src/server/auth/require-user.ts",
+        "line": 17,
+        "description": "The route requires a Bearer token resolving to an existing user, limiting the claimed exposure to that authenticated account."
+      }
+    ],
+    "blockers": [
+      "No approved OS sandbox establishes isolated-loopback networking, an empty safe allowlisted environment, read-only target and toolchain, scratch-only writes, and explicit low resource and wall-clock limits. Target-controlled local checks therefore cannot run.",
+      "No trusted parent-side, predeclared no-follow artifact promotion path is established; a scratch result could not be retained as decisive evidence."
+    ],
+    "validation_plan": {
+      "local": "Only after all sandbox controls and trusted promotion are established, use dummy owner, workspace, inbound invitation, approval, and recipient data in isolated D1. Record GET /api/delivery policy.recipientLists, submit the owner-authorized workspace deletion with its exact name, verify deletionJob.complete, then compare the same owner\u2019s GET response for the dummy list ID and email. Stop at that observation; use only a predeclared bounded evidence file for parent-side promotion.",
+      "deployment": "If a deployment check is separately authorized, an owner may inspect only a disposable workspace and dummy addresses in an isolated non-production environment, comparing their own delivery-policy response before and after a completed deletion. Do not use existing recipient data or contact a live service for this validation."
     }
   },
   {

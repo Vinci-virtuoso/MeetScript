@@ -1,4 +1,4 @@
-# MeetScript source architecture — 4721e40f
+# MeetScript source architecture — 14c2c446 (application source unchanged from 4721e40f)
 
 Personal-agent meeting web application: owners sign in, manage agent email addresses, approve inbound invitations, schedule meeting attendance, read transcripts, minutes and chat, and share recap links with guests. Guest recipients have narrowly scoped link/email grants; anonymous senders can deliver mail to an agent address but cannot themselves approve attendance. Capture is disabled in all checked-in Wrangler environments. Do not equate mocked/local attendance with real capture.
 
@@ -13,4 +13,4 @@ Prior runs 1 and 3 have compatible ledgers; 2 and 4 contain no ledgers/findings.
 Selected domain guidance: WEB-PROTOCOL-AND-AUTH for OAuth/session; CLIENT-SIDE for navigation; DATA-ISOLATION-AND-LIFECYCLE for guest/deletion/inbox; PROTOCOLS-RPC-AND-MESSAGING for inbound and scheduling; CLOUD-AND-DEPLOYMENT for Worker/email routing; AI-AND-LLM for chat; RESOURCE-EXHAUSTION-AND-AVAILABILITY for MIME growth; SUPPLY-CHAIN-AND-RELEASE for deploy configuration. Native memory safety and mobile/local IPC have no active source boundary. Units record exact selected/excluded class blocks.
 
 ## Resume source comparison
-Reviewed source at 4721e40f differs from prior run-5 source at 3807950b only in `.spec/factory.md`; application code and controls are identical. Later critics identified an unresolved R2 recorded-audio deletion boundary.
+Reviewed source at 4721e40f differs from prior run-5 source at 3807950b only in `.spec/factory.md`; application code and controls are identical. Later critics assigned and independently validated R2 audio deletion and expiry leads and recipient-list deletion. Wave-10 criticism found two additional lifecycle units, deferred in this incomplete run.
