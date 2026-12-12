@@ -137,6 +137,26 @@ function scheduledNotice(dateValue: string, timeValue: string, timeZone: string)
   }
 }
 
+function PreviewLinkField() {
+  const [value, setValue] = React.useState("");
+  return (
+    <div className="grid gap-2">
+      <label htmlFor="join-url-unavailable" className="text-sm font-medium leading-snug text-text">Google Meet link</label>
+      <Input
+        id="join-url-unavailable"
+        type="url"
+        inputMode="url"
+        placeholder="https://meet.google.com/abc-defg-hij"
+        autoComplete="off"
+        aria-describedby="join-preview-description"
+        className="font-mono"
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+    </div>
+  );
+}
+
 function JoinDialogScreen() {
   const [open, setOpen] = React.useState(false);
   const [phase, setPhase] = React.useState<Phase>({ kind: "checking" });
@@ -406,20 +426,7 @@ function JoinDialogScreen() {
         </div>
       )}
 
-      {open && phase.kind === "unavailable" && (
-        <div className="grid gap-2">
-          <label htmlFor="join-url-unavailable" className="text-sm font-medium leading-snug text-text">Google Meet link</label>
-          <Input
-            id="join-url-unavailable"
-            type="url"
-            inputMode="url"
-            placeholder="https://meet.google.com/abc-defg-hij"
-            autoComplete="off"
-            aria-describedby="join-preview-description"
-            className="font-mono"
-          />
-        </div>
-      )}
+      {open && phase.kind === "unavailable" && <PreviewLinkField />}
 
       {phase.kind === "quota" && (
         <div role="alert" className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-[var(--radius-md)] bg-warning-soft px-4 py-3 text-sm leading-snug text-warning">
