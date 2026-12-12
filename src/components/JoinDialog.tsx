@@ -402,10 +402,11 @@ function JoinDialogScreen() {
           <Icon shape={ICON.alert} className="mt-0.5" />
           <p className="font-semibold">Live capture is not open yet.</p>
           <p className="col-start-2">Your agent cannot join meetings until the private pilot ends. The sample meeting shows what you will get.</p>
+          <p id="join-preview-description" className="col-start-2">Preview only: this link isn't saved and your agent won't join yet.</p>
         </div>
       )}
 
-      {phase.kind === "unavailable" && (
+      {open && phase.kind === "unavailable" && (
         <div className="grid gap-2">
           <label htmlFor="join-url-unavailable" className="text-sm font-medium leading-snug text-text">Google Meet link</label>
           <Input
@@ -413,7 +414,8 @@ function JoinDialogScreen() {
             type="url"
             inputMode="url"
             placeholder="https://meet.google.com/abc-defg-hij"
-            disabled
+            autoComplete="off"
+            aria-describedby="join-preview-description"
             className="font-mono"
           />
         </div>

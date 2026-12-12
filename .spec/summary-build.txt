@@ -1,1 +1,1 @@
-build: all tickets done; 35 tickets done in 109 attempts, $72.86
+build: paused: usage limit on gpt-6.2-astra too; re-run factory spawn MeetScript build later; 39 tickets done in 114 attempts, $90.56
