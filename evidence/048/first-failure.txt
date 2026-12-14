@@ -1,0 +1,2 @@
++ test -s .spec/inbox-remediation-release.md
+exit 1
