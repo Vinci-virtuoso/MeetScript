@@ -1,7 +1,7 @@
 ---
 id: 046
 title: Reconcile routing rules when account deletion overlaps address provisioning
-status: ready
+status: doing
 deps: [039, 040, 043]
 verify: "npx vitest run --project worker tests/worker/agent-routing-lifecycle.test.ts tests/worker/agent-address.test.ts tests/worker/agent-address-cleanup.test.ts tests/worker/sec-account-delete-fk.test.ts"
 budget: 8
