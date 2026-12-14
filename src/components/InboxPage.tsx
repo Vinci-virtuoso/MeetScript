@@ -276,7 +276,6 @@ function ParsedEvent({ row }: { row: InboxInvitationDto }) {
         <dt className="font-mono text-caption uppercase tracking-label text-text-muted">Organizer</dt>
         <dd className="break-all">
           {row.organizerEmail ?? "No organizer named"}
-          {row.organizerSignedBy ? ` · signed by ${row.organizerSignedBy}` : ""}
         </dd>
       </div>
       <div className="grid gap-1">
@@ -422,7 +421,7 @@ function Detail({
           )}
         </p>
         <h2 id="invitation-title" className="font-heading text-h2 font-normal leading-heading text-text">
-          {row.state === "needs_approval" || row.state === "received" ? `${row.fromName} invited your agent` : row.title}
+          {row.changeProposal ? "Proposed change to invitation" : row.state === "needs_approval" || row.state === "received" ? `${row.fromName} invited your agent` : row.title}
         </h2>
       </div>
 
@@ -440,7 +439,7 @@ function Detail({
       {row.state === "invalid" && (
         <InfoAlert tone="danger" title="Your agent will not join this invitation." body={holdReason ?? undefined} />
       )}
-      {row.state === "rejected" && <InfoAlert tone="info" title="You rejected this invitation." body="Your agent will not join it and nothing was scheduled." />}
+      {row.state === "rejected" && <InfoAlert tone="info" title="You rejected this invitation." body={row.changeProposal ? "The existing schedule was not changed." : "Your agent will not join it and nothing was scheduled."} />}
       {row.state === "cancelled" && <InfoAlert tone="warning" title="The organizer cancelled this meeting." body="Nothing is scheduled for this invitation." />}
       {row.state === "ignored" && <InfoAlert tone="info" title="This is not an invitation." body={holdReason ?? undefined} />}
       {(row.state === "needs_approval" || row.state === "received") && holdReason && (
@@ -484,7 +483,7 @@ function Detail({
             </div>
           </div>
 
-          <div className="flex min-h-11 items-center justify-between gap-4">
+          {!row.changeProposal && <div className="flex min-h-11 items-center justify-between gap-4">
             <span className="text-sm font-medium leading-snug">
               Approve future invitations from {row.fromName}
             </span>
@@ -512,14 +511,14 @@ function Detail({
                 )}
               />
             </button>
-          </div>
+          </div>}
 
           {failure && <InfoAlert tone="danger" title="The invitation was not changed." body={failure} />}
 
           <div className="flex flex-wrap items-center gap-3">
             <Button type="button" className="rounded-full px-5" onClick={() => void approve()} disabled={pending !== null} aria-busy={pending === "approve" || undefined}>
               <Icon shape={ICONS.check} />
-              {pending === "approve" ? "Approving" : "Approve and schedule"}
+              {pending === "approve" ? "Approving" : row.changeProposal ? "Accept change" : "Approve and schedule"}
             </Button>
             <Button type="button" variant="ghost" className="rounded-full px-5" onClick={() => void reject()} disabled={pending !== null} aria-busy={pending === "reject" || undefined}>
               {pending === "reject" ? "Rejecting" : "Reject"}
@@ -661,7 +660,9 @@ function InboxPage() {
   function onDecided(next: InboxInvitationDto, conflict = false): void {
     setView((current) =>
       current.kind === "ready"
-        ? { ...current, rows: current.rows.map((row) => (row.id === next.id ? next : row)) }
+        ? { ...current, rows: selected?.changeProposal && selected.id !== next.id
+            ? [next, ...current.rows.filter(row => row.id !== selected.id && row.id !== next.id)]
+            : current.rows.map((row) => (row.id === next.id ? next : row)) }
         : current,
     );
     setSelectedId(next.id);

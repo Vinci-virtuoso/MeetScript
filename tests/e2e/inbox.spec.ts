@@ -53,6 +53,7 @@ interface Row {
   organizerEmail: string | null;
   organizerDomain: string | null;
   organizerSignedBy: string | null;
+  changeProposal?: boolean;
   newOrganizer: boolean;
   external: boolean;
   startsAtUtc: number | null;
@@ -80,7 +81,7 @@ function row(patch: Partial<Row> & Pick<Row, "id" | "state" | "fromName" | "subj
     fromAddress: "priya.raman@fennellabs.io",
     organizerEmail: "priya.raman@fennellabs.io",
     organizerDomain: "fennellabs.io",
-    organizerSignedBy: "fennellabs.io",
+    organizerSignedBy: null,
     newOrganizer: true,
     external: false,
     startsAtUtc: START,
@@ -121,7 +122,7 @@ const ROWS: Row[] = [
     fromAddress: "tomas.oyelaran@halvorsen-logistics.com",
     organizerEmail: "tomas.oyelaran@halvorsen-logistics.com",
     organizerDomain: "halvorsen-logistics.com",
-    organizerSignedBy: "halvorsen-logistics.com",
+    organizerSignedBy: null,
     external: true,
     subject: "Customer interview: Halvorsen Logistics · Thu 10 Dec 16:00",
     title: "Customer interview: Halvorsen Logistics",
@@ -371,7 +372,8 @@ for (const viewport of VIEWPORTS) {
 
       const detail = page.getByRole("region", { name: "Invitation detail" });
       await expect(detail.getByRole("heading", { level: 2 })).toHaveText("Priya Raman invited your agent");
-      await expect(detail.getByText("priya.raman@fennellabs.io · signed by fennellabs.io")).toBeVisible();
+      await expect(detail.getByText("priya.raman@fennellabs.io", { exact: true })).toBeVisible();
+      await expect(detail.getByText(/signed by/i)).toHaveCount(0);
       await expect(detail.getByText("meet.google.com/rbq-tyse-mvn")).toBeVisible();
       await expect(detail.getByText("6 people, including your agent")).toBeVisible();
       await expect(detail.getByRole("switch", { name: "Approve future invitations from Priya Raman" })).toHaveAttribute("aria-checked", "false");
@@ -393,6 +395,16 @@ for (const viewport of VIEWPORTS) {
       await expect(list.getByRole("button", { name: /Priya Raman/ })).toHaveCount(0);
       await filters.getByRole("button", { name: "All" }).click();
       await expect(list.getByRole("button", { name: /Priya Raman/ }).first()).toBeVisible();
+    });
+
+    test("S-19 owner review of an unverified change", async ({ page }) => {
+      await signedIn(page);
+      await mockInbox(page, { rows: [{ ...ROWS[0], changeProposal: true,
+        issue: "Unverified cancellation. Accept this change to retire the previous schedule, or reject it to keep the current details." }] });
+      await gotoInbox(page);
+      await expect(page.getByRole("button", { name: "Accept change" })).toBeVisible();
+      await expect(page.getByText(/^Unverified cancellation/)).toBeVisible();
+      await page.screenshot({ path: `evidence/045/proposal-${viewport.width}.png`, fullPage: true });
     });
 
     test("S-19 approval conflict keeps the current invitation open for fresh review", async ({ page }) => {

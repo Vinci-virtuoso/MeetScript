@@ -4,6 +4,7 @@
 // to the workspace and schedules the occurrence. A malformed or ambiguous invitation is held and
 // answers 409; nothing is scheduled without the owner. SQL stays in src/db/.
 import { Hono } from "hono";
+import { acceptChangeProposal } from "../../db/inbox.js";
 import { approveInvitation } from "../../db/approveInvitation.js";
 import {
   rejectInvitation,
@@ -64,7 +65,8 @@ function toDto(invitation: InboxInvitation, ownerEmail: string): InboxInvitation
     receivedAt: invitation.receivedAt,
     organizerEmail: invitation.organizerEmail,
     organizerDomain: invitation.organizerDomain,
-    organizerSignedBy: invitation.organizerSignedBy,
+    organizerSignedBy: null,
+    changeProposal: invitation.changeProposal,
     newOrganizer: invitation.newOrganizer,
     external: fromDomain !== null && ownerDomain !== null && fromDomain !== ownerDomain,
     startsAtUtc: invitation.startsAtUtc,
@@ -153,6 +155,11 @@ inboxRoutes.post("/api/inbox/:id/approve", requireUser(), async (c) => {
 
   if (workspace.deletedAt !== null) {
     throw new ApiError(409, "conflict", "This workspace was deleted.", { current: toDto(invitation, user.email) });
+  }
+  if (invitation.changeProposal) {
+    const updated = await acceptChangeProposal(db, user.id, id, body.recipientListRevision, workspace.id);
+    if (!updated) throw new ApiError(409, "conflict", "This change cannot be accepted as reviewed.");
+    return jsonResponse({ invitation: toDto(updated, user.email), occurrence: null });
   }
   if (invitation.state === "needs_approval" || invitation.state === "received") {
     await approveInvitation(db, user.id, invitation, workspace.id, body.recipientListRevision,

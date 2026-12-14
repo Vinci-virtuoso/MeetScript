@@ -58,6 +58,7 @@ export const InboxInvitationSchema = z.object({
   organizerEmail: z.string().nullable(),
   organizerDomain: z.string().nullable(),
   organizerSignedBy: z.string().nullable(),
+  changeProposal: z.boolean().optional(),
   newOrganizer: z.boolean(),
   external: z.boolean(),
   startsAtUtc: z.number().nullable(),

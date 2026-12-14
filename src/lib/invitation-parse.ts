@@ -17,8 +17,7 @@ export interface ParsedInvitation {
   organizerEmail: string | null;
   organizerDomain: string | null;
   /** The domain the sender's address is on when it matches the organizer; null when it does not. */
-  organizerSignedBy: string | null;
-  senderVerified: boolean;
+  claimedAddressesMatch: boolean;
   meetUrl: string | null;
   meetLinks: string[];
   startsAtUtc: number | null;
@@ -377,7 +376,6 @@ export function parseInvitation(mail: InboundMail): ParsedInvitation {
   const organizerProperty = first("ORGANIZER");
   const organizerEmail = organizerProperty ? addressOf(organizerProperty.value) : null;
   const organizerDomain = domainOf(organizerEmail);
-  const senderDomain = domainOf(fromAddress);
   const attendees = all("ATTENDEE").map((property) => addressOf(property.value)).filter((value): value is string => value !== null);
   const recipients: string[] = [];
   for (const attendee of attendees) if (!recipients.includes(attendee)) recipients.push(attendee);
@@ -407,7 +405,7 @@ export function parseInvitation(mail: InboundMail): ParsedInvitation {
     AUTOMATIC_SUBJECT.test(subject) ||
     ((headerValue(headers, "auto-submitted") ?? "").toLowerCase() !== "" &&
       (headerValue(headers, "auto-submitted") ?? "").toLowerCase() !== "no");
-  const senderVerified = organizerEmail !== null && fromAddress !== "" && organizerEmail === fromAddress;
+  const claimedAddressesMatch = organizerEmail !== null && fromAddress !== "" && organizerEmail === fromAddress;
   const title = summary ? unescapeIcs(summary) : subjectTitle(subject);
 
   const base: ParsedInvitation = {
@@ -422,8 +420,7 @@ export function parseInvitation(mail: InboundMail): ParsedInvitation {
     title,
     organizerEmail,
     organizerDomain,
-    organizerSignedBy: senderVerified ? senderDomain : null,
-    senderVerified,
+    claimedAddressesMatch,
     meetUrl: meetLinks[0] ?? null,
     meetLinks,
     startsAtUtc,
@@ -469,7 +466,7 @@ export function parseInvitation(mail: InboundMail): ParsedInvitation {
       issue: "No organizer is named in the invitation, so an attendee address alone grants no authority.",
     };
   }
-  if (!senderVerified) {
+  if (!claimedAddressesMatch) {
     return {
       ...base,
       issue: "The sender is not the organizer in the invitation, so a person has to approve it.",

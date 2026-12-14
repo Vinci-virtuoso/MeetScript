@@ -1,0 +1,45 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+stdout | tests/worker/inbox-organizer-provenance.test.ts > requires an owner decision for an unknown REQUEST
+{"ts":"2026-12-14T13:47:32.085Z","level":"info","msg":"request","rid":"98762755-b9de-4d61-9037-e1e4106888ce","method":"POST","path":"/api/inbox/01M9TCXZ8N2ZSJFTJ3MTGT0T55/approve","status":200,"ms":52}
+
+stdout | tests/worker/inbox-organizer-provenance.test.ts > requires an owner decision for an unknown CANCEL
+{"ts":"2026-12-14T13:47:32.242Z","level":"info","msg":"request","rid":"04e0ce12-0238-48f1-a32d-def1e72a20c8","method":"POST","path":"/api/inbox/01M9TCXZEQ2ZGFHJS2DPKY7SPA/approve","status":200,"ms":49}
+
+ ❯ |worker| tests/worker/inbox-organizer-provenance.test.ts (2 tests | 2 failed) 355ms
+   × requires an owner decision for an unknown REQUEST 215ms
+   × requires an owner decision for an unknown CANCEL 139ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |worker| tests/worker/inbox-organizer-provenance.test.ts > requires an owner decision for an unknown REQUEST
+AssertionError: expected '01M9TCXZ8N2ZSJFTJ3MTGT0T55' not to be '01M9TCXZ8N2ZSJFTJ3MTGT0T55' // Object.is equality
+ ❯ tests/worker/inbox-organizer-provenance.test.ts:11:27
+      9|   const approved = await a.rows();
+     10|   const proposal = await a.deliver(1, '16', method);
+     11|   expect(proposal.id).not.toBe(first.id);
+       |                           ^
+     12|   expect(proposal).toMatchObject({ state: 'needs_approval', issue: exp…
+     13|   expect(await a.rows()).toContainEqual(approved[0]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  |worker| tests/worker/inbox-organizer-provenance.test.ts > requires an owner decision for an unknown CANCEL
+AssertionError: expected '01M9TCXZEQ2ZGFHJS2DPKY7SPA' not to be '01M9TCXZEQ2ZGFHJS2DPKY7SPA' // Object.is equality
+ ❯ tests/worker/inbox-organizer-provenance.test.ts:11:27
+      9|   const approved = await a.rows();
+     10|   const proposal = await a.deliver(1, '16', method);
+     11|   expect(proposal.id).not.toBe(first.id);
+       |                           ^
+     12|   expect(proposal).toMatchObject({ state: 'needs_approval', issue: exp…
+     13|   expect(await a.rows()).toContainEqual(approved[0]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  13:47:20
+   Duration  11.64s (transform 3.79s, setup 9.50s, import 55ms, tests 355ms, environment 2ms)

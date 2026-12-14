@@ -23,7 +23,7 @@ export async function handleInboundEmail(message: InboundMessage, env: Env, _ctx
     }
     const raw = await new Response(message.raw).text();
     const { invitation, created } = await ingestInvitation(env.DB, {
-      ownerId: agent.ownerId, agentId: agent.id, raw, receivedAt: Date.now(),
+      ownerId: agent.ownerId, agentId: agent.id, raw, receivedAt: Date.now(), provenance: { kind: "unknown" },
     });
     log("info", "invitation_received", { outcome: created ? "stored" : "duplicate", agentId: agent.id, invitationId: invitation.id });
   } catch {

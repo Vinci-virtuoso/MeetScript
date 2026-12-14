@@ -20,3 +20,9 @@ Source-review item **12**, audit run 5: `inbox-calendar-update-trusts-claimed-or
 - If no documented, independently trustworthy delivery signal can bind the sender to the organizer or an authorized delegate, default to **owner review**. An unverified update/cancellation may be shown as a clearly labelled pending proposal; it cannot silently mutate a prior approval, invalidate its schedule, or replace the canonical record. An owner can explicitly accept or dismiss it. Do not base release on an undocumented Cloudflare header or an assertion from the raw email.
 - A trusted or owner-accepted change matches only the intended owner and event series. A reschedule requires fresh approval; a confirmed cancellation retires the schedule once. Stale and duplicate changes stay harmless. First invitations still arrive pending approval; nothing starts capture.
 - Tests exercise policy decisions with typed trusted/unknown fixture inputs and owner decisions; no forged-email examples, provider calls, or attempts to bypass transport checks.
+
+## Evidence
+- `evidence/045/first-failure.txt`
+- `evidence/045/verify.txt`
+- `evidence/045/proposal-390.png`
+- `evidence/045/proposal-1280.png`
