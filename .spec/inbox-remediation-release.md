@@ -46,7 +46,17 @@ Commands below are the dependency runs, not reruns in 048. Worker file lists use
 - **046:** `ba96aaa` tests, `b54a2c3` implementation including migration 0039. `npx vitest run --project worker tests/worker/{agent-routing-lifecycle,agent-address,agent-address-cleanup,sec-account-delete-fk}.test.ts`: 12/12, recorded in `.spec/afk-runs/046-a1-20261214-135416.jsonl`; red trace `evidence/046/first-failure.log`. Missing rule is not confirmation of a failed create: ambiguous retired intents remain on backoff. Transport was simulated.
 - **047:** `32e901d` records only the blocked decision in `.spec/tickets/047-inbox-retention.md`. Planned `npx vitest run --project worker tests/worker/{inbox-retention,nfr,inbox,scheduled}.test.ts`: no implemented retention regression or passing result. Frozen S-4 says seven days after the event and allows shorter workspace periods. Owner/design approval needed for undated and invalid invites, cancellations, recurrence, replay metadata and duplicate behavior after forgetting a fingerprint. Preserve minimal future scheduling authority separately. Factory status is not evidence of a purge.
 
-**Full local suite (049): pending.** Ticket 049 records `npm run verify` here on this checkout. No full run in 048; no assertions changed. After build, an independent defensive reviewer must inspect the final diff (044 approval batch and liveness, 045 provenance and owner review, 046 intent migration and cleanup identity, and the still absent 047 purge), compare tests to these claims and record reviewed revision, findings and disposition. That sign-off is outstanding and distinct from owner deployment approval.
+**Full local suite (049): PASSED.** Ticket 049 ran `npm run verify` on checkout `a462c9a` from `2026-12-14T19:44:32Z` to `2026-12-14T20:40:27Z` (55m 54.86s wall, exit code 0). `src/` and `migrations/` were not changed. The release verification runs the mocked chromium Playwright project with two workers and keeps the motion project serial with one worker, so all 315 chromium tests and 63 motion tests still run. Each step of the pipeline:
+
+- `npm run dev:vars`: written.
+- `npm run typecheck` (`wrangler types && astro check && tsc -p tsconfig.web.json`): 245 files, 0 errors, 0 warnings, 597 hints.
+- `vitest run` (unit and worker projects): 44 test files passed (44), 390 tests passed (390), 280.01 s. Includes the new `tests/unit/verify-throughput.test.ts` guard on the Playwright worker limits.
+- `npm run build` (`scripts/og-image.mjs` + `astro build`): completed, server built in 12.50 s.
+- `npm run db:migrate` (local D1): no migrations to apply.
+- `playwright test`: 378 passed (49.5 m), 315 chromium and 63 motion. Slowest motion files: typewriter 12.3 m, carousel 10.2 m, scene-ride 6.8 m. The carousel pins-and-seeks case passed in 1.1 m without a retry.
+- `npm audit --omit=dev`: found 0 vulnerabilities.
+
+The first failure traces are `evidence/049/first-failure.txt` (carousel frame sampling) and `evidence/049/throughput-first-failure.txt` (missing parallel worker limits). No test was weakened or skipped and the Playwright suite still discovers all 378 tests. After build, an independent defensive reviewer must still inspect the final diff (044 approval batch and liveness, 045 provenance and owner review, 046 intent migration and cleanup identity, and the still absent 047 purge), compare tests to these claims and record reviewed revision, findings and disposition. That sign-off is outstanding and distinct from owner deployment approval.
 
 ## First five-minute cron: read-only estimate before enabling
 
