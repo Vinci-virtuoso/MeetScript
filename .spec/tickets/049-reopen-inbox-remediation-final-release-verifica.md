@@ -1,7 +1,7 @@
 ---
 id: 049
 title: Inbox remediation: final release verification
-status: blocked
+status: ready
 deps: [048]
 verify: "npm run verify"
 scope_out: [".spec/design/*", ".lavish/design.html", "src/**", "migrations/**", "scripts/deploy.sh", "wrangler*.jsonc"]
