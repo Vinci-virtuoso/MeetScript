@@ -143,3 +143,4 @@
 - 045: Email Routing supplies unknown organizer provenance. Accepting a change proposal returns the canonical invitation and no occurrence; scheduling a reschedule needs a separate approval at its new recipientListRevision.
 - 046: A missing routing rule during a retired-address sweep does not settle an unacknowledged create. Keep its address-scoped intent on capped backoff so a late rule is still found.
 - 048: Record the 049 full-suite result in `.spec/inbox-remediation-release.md`; it does not close the blocked 047 privacy decision or authorize a live smoke test.
+- 2026-12-14 049 blocked: verify timed out after 60m: npm run verify
