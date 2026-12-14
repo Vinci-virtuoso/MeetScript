@@ -1,5 +1,6 @@
 import { addressCandidates, recordRoutingAttempt, rotateAddress, type Agent } from "../db/agents.js";
 import { deferRule, dueRules, forgetRule } from "../db/routingRuleCleanup.js";
+import { claimRoutingCreate, dueRetiredIntents, deferIntent, forgetIntent } from "../db/routingCreateIntents.js";
 import { can } from "../policy/can.js";
 import { log } from "./log.js";
 
@@ -38,8 +39,8 @@ export function routingClient(env: Config, transport: typeof fetch = fetch): Cli
         const body = await request<(Rule & { id: string })[]>(`?page=${page}&per_page=50`, "GET");
         for (const entry of body.result) {
           const matches = entry.matchers.length === 1 && entry.matchers.some(m => m.type === "literal" && m.field === "to" && m.value.toLowerCase() === rule.matchers[0]!.value);
-          if (!matches && entry.name !== rule.name) continue;
-          if (!matches || !entry.enabled || entry.actions.length !== 1 || !entry.actions.some(a => a.type === "worker" && a.value.length === 1 && a.value[0] === env.EMAIL_WORKER_NAME)) throw new Error("Routing rule conflict");
+          if (!matches) continue;
+          if (entry.name !== rule.name || !entry.enabled || entry.actions.length !== 1 || !entry.actions.some(a => a.type === "worker" && a.value.length === 1 && a.value[0] === rule.actions[0]!.value[0])) throw new Error("Routing rule conflict");
           return entry.id;
         }
         if (body.result_info?.total_pages ? page >= body.result_info.total_pages : body.result.length < 50) return null;
@@ -65,23 +66,43 @@ export async function removeRetiredRule(env: Config, id: string, at = Date.now()
   await forgetRule(env.DB, id);
 }
 
+function agentRule(id: string, address: string, worker: string): Rule {
+  return { name: `meetscript-agent-${id}`, enabled: true,
+    matchers: [{ type: "literal", field: "to", value: address.toLowerCase() }], actions: [{ type: "worker", value: [worker] }] };
+}
+
 export async function reconcileRetiredRules(env: Config, at: number) {
   const client = routingClient(env);
   for (const row of await dueRules(env.DB, at)) {
     await removeRetiredRule(env, row.rule_id, at, client);
   }
+  for (const intent of await dueRetiredIntents(env.DB, at)) {
+    try {
+      const id = await client?.findRuleByName(agentRule(intent.agent_id, intent.address, intent.worker));
+      if (client && id) {
+        await client.deleteRule(id);
+        await forgetIntent(env.DB, intent.address);
+        continue;
+      }
+    } catch {
+      log("warn", "agent_routing_cleanup", { outcome: "deferred" });
+    }
+    // Absence alone cannot close an unacknowledged create: it may still arrive.
+    await deferIntent(env.DB, intent.address, at);
+  }
 }
 
 export async function provisionAddress(env: Config, agent: Agent, client = routingClient(env)) {
   if (!can({ id: agent.userId, email: "" }, "agent.write", agent) || agent.addressStatus !== "pending") return;
-  const rule = { name: `meetscript-agent-${agent.id}`, enabled: true,
-    matchers: [{ type: "literal", field: "to", value: agent.address }], actions: [{ type: "worker", value: [env.EMAIL_WORKER_NAME] }] };
+  const rule = agentRule(agent.id, agent.address, env.EMAIL_WORKER_NAME);
   let id = null;
   try {
     if (client) {
-      // A domain rotation can leave the previous rule holding this agent's stable name.
-      if (agent.routingRuleId) await client.deleteRule(agent.routingRuleId);
-      id = await client.findRuleByName(rule) ?? await client.createRule(rule);
+      const claimed = await claimRoutingCreate(env.DB, agent, env.EMAIL_WORKER_NAME, Date.now());
+      id = await client.findRuleByName(rule);
+      if (!id && claimed) {
+        id = await client.createRule(rule);
+      }
     }
   } catch {
     log("warn", "agent_routing_failed", { outcome: "pending" });

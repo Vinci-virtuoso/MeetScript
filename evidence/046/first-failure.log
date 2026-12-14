@@ -1,0 +1,58 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+stderr | tests/worker/agent-routing-lifecycle.test.ts > reconciles a lost create response when the address is deleted
+{"ts":"2026-12-14T13:55:26.597Z","level":"warn","msg":"agent_routing_failed","outcome":"pending"}
+
+ ❯ |worker| tests/worker/agent-routing-lifecycle.test.ts (3 tests | 3 failed) 157ms
+   × reconciles a lost create response when the address is deleted 108ms
+   × reconciles a lost create response when the address is rotated 29ms
+   × reconciles a lost create response when the address is current 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |worker| tests/worker/agent-routing-lifecycle.test.ts > reconciles a lost create response when the address is deleted
+AssertionError: expected [ 'other', 'old' ] to deeply equal [ 'other' ]
+
+- Expected
++ Received
+
+  [
+    "other",
++   "old",
+  ]
+
+ ❯ tests/worker/agent-routing-lifecycle.test.ts:35:34
+     33|     await reconcileRetiredRules(config, Date.now() + 86400001);
+     34|     expect(transport.mock.calls.filter(([, init]) => init?.method === …
+     35|     expect(rules.map(r => r.id)).toEqual(state === 'current' ? ['other…
+       |                                  ^
+     36|     expect((await findAgentByInboundAddress(env.DB, address))?.id).toB…
+     37|   } finally { vi.unstubAllGlobals(); }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  |worker| tests/worker/agent-routing-lifecycle.test.ts > reconciles a lost create response when the address is rotated
+ FAIL  |worker| tests/worker/agent-routing-lifecycle.test.ts > reconciles a lost create response when the address is current
+Error: D1_ERROR: retired agent address: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+ ❯ D1DatabaseSessionAlwaysPrimary._sendOrThrow cloudflare-internal:d1-api:193:19
+ ❯ cloudflare-internal:d1-api:455:19
+ ❯ createAgent src/db/agents.ts:117:3
+
+ ❯ tests/worker/agent-routing-lifecycle.test.ts:9:17
+
+Caused by: Error: retired agent address: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_TRIGGER)
+ ❯ D1DatabaseSessionAlwaysPrimary._sendOrThrow cloudflare-internal:d1-api:194:24
+ ❯ cloudflare-internal:d1-api:455:19
+ ❯ createAgent src/db/agents.ts:117:3
+ ❯ tests/worker/agent-routing-lifecycle.test.ts:9:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed (3)
+   Start at  13:55:14
+   Duration  12.19s (transform 4.75s, setup 9.79s, import 59ms, tests 157ms, environment 0ms)
+
