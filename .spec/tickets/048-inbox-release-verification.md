@@ -1,7 +1,7 @@
 ---
 id: 048
 title: Record inbox remediation evidence and remaining release decisions
-status: ready
+status: doing
 deps: [044, 045, 046, 047]
 verify: "test -s .spec/inbox-remediation-release.md"
 budget: 8
