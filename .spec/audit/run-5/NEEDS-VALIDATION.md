@@ -1,6 +1,6 @@
 # Needs validation
 
-25 independently source-validated leads without severity. No live traffic, real accounts, outbound mail or provider calls; run bounded dummy checks only once all OS sandbox and artifact controls are proven.
+28 independently source-validated leads without severity. No live traffic, real accounts, outbound mail or provider calls; run bounded dummy checks only once all OS sandbox and artifact controls are proven.
 
 ## 1. Action listings may expose rows from a tombstoned workspace
 Fingerprint: `action-list-selectors-omit-workspace-tombstone`
@@ -654,9 +654,6 @@ The top-level configuration enables DEV_MAIL_PEEK and shares the production Work
 - local: Only after the specified sandbox and trusted evidence-promotion controls are established, build without CLOUDFLARE_ENV in an isolated disposable work copy and inspect the generated configuration and Wrangler environment selection offline. If needed, test the route with dummy messages and bindings on isolated loopback; do not use real accounts or mail codes.
 - deployment: The deployment owner should inspect active Worker version variables, routing and mail-transport secret names read-only, and compare them with final generated configurations for maintained and alternate deployment paths. Verify DEV_MAIL_PEEK is disabled on every reachable version. Do not deploy or request mail codes.
 
-## Coverage gap
-The post-wave critic found an unreviewed recorded-audio R2 object deletion boundary (`src/server/deletion.ts`, `src/db/recording-chunks.ts`); see the deferred unit in `coverage-ledger.json`. No verdict is assigned. The scheduled dispatch unit is blocked on consumer/deployment visibility. A distinct final-clean critic did not run.
-
 ## 23. Audio deletion may discard R2 keys without deleting objects
 Fingerprint: `src/db/recording-chunks.ts:audio-deletion-discards-r2-keys`
 
@@ -748,3 +745,96 @@ If a workspace has an expired recording row and its audio object still exists, a
 **Safe resolution plan:**
 - local: Only after the parent establishes every required sandbox control, use dummy workspace and expired recording rows plus a fake bucket containing the matching object. Run cron without RECORDINGS, check that the row disappears while the fake object remains, then check that a second pass finds no key. Use no scratch output as retained evidence without the specified parent-side promotion.
 - deployment: Ask the owner to review deployed binding history, non-sensitive recording-object inventory, applicable storage lifecycle rules and authorized access policy. Determine whether objects survived an affected expiration and who, if anyone, could read them; do not probe live services.
+
+## 26. GET /api/home returns nextOccurrence for a tombstoned workspace
+Fingerprint: `findNextOccurrence:workspace-tombstone-not-fenced`
+
+The workspace deletion runner writes the workspace tombstone before any cleanup step, and its stated contract is that every read and send is fenced from that moment even while a step is running or failed. findNextOccurrence, used by GET /api/home, joins meeting_occurrences to meeting_events but never checks workspaces.deleted_at, so between the tombstone write and the later 'scheduled' cleanup step — or after that step fails — the home endpoint still returns the deleted workspace's next scheduled occurrence with its event title and timezone to the same owner who deleted it.
+
+**Possible boundary:** findNextOccurrence omits the workspace tombstone predicate (workspaces.deleted_at IS NULL) that sibling read paths apply, so a tombstoned workspace's still-scheduled occurrence and its retained meeting_events title/timezone are returned by GET /api/home until the separate 'scheduled' cleanup step cancels the occurrence, and indefinitely if that step keeps failing.
+
+**Ordered source trace:**
+- entrypoint: `src/server/routes/home.ts:87` (homeRoutes.get('/api/home')) — The authenticated owner's home handler reads the next occurrence via findNextOccurrence(db, user.id, Date.now()) without resolving the workspace or checking its tombstone.
+- propagation: `src/db/meeting-occurrences.ts:203` (findNextOccurrence) — The query selects meeting_occurrences o JOIN meeting_events e, filtered only by o.owner_id, o.starts_at_utc >= from and o.state IN ('scheduled','approved'); it has no join to workspaces and no deleted_at predicate, so a tombstoned workspace's still-scheduled row still matches.
+- sink: `src/server/routes/home.ts:107` (homeRoutes.get('/api/home') response) — The matched row's id, title, startsAt and timeZone are returned as nextOccurrence without any deletion-state marking, presenting a deleted workspace's occurrence as live.
+
+**Source evidence:**
+- `src/db/meeting-occurrences.ts:203` — findNextOccurrence query lacks any workspaces join or deleted_at predicate; only owner_id, starts_at_utc and state IN ('scheduled','approved') filter the join to meeting_events.
+- `src/server/routes/home.ts:87` — The home handler calls findNextOccurrence directly; no workspace tombstone check or post-filter wraps the result.
+- `src/server/routes/home.ts:107` — nextOccurrence emits {id,title,startsAt,timeZone} from the unfenced row.
+- `src/db/workspaces.ts:143` — tombstoneWorkspace sets workspaces.deleted_at, the marker every fenced read must test.
+- `src/server/deletion.ts:125` — startOrResumeDeletion writes the tombstone before any cleanup step; the comment at line 124 states every read and send is fenced from that moment, whatever happens to a step.
+- `src/db/meeting-occurrences.ts:227` — cancelOccurrencesForWorkspace (the later 'scheduled' step, deletion.ts:83-84) only cancels state IN ('scheduled','rescheduled'); until it runs, or if it fails, the occurrence remains scheduled and matchable.
+- `src/db/meetings.ts:218` — Sibling read meetingWhere applies the intended fence: NOT EXISTS (SELECT 1 FROM workspaces w ... w.deleted_at IS NOT NULL).
+- `src/server/routes/meetings.ts:269` — ownedMeeting rejects reads whose workspace.deletedAt !== null, demonstrating the deletion contract for reads.
+
+**Decisive blockers:**
+- The source deterministically shows findNextOccurrence omits the workspace tombstone predicate, but a confirmed verdict requires an executed reproduction: run tombstoneWorkspace then findNextOccurrence against a dummy-tenant D1 database and observe the still-scheduled occurrence being returned. run-5 has no OS-enforced sandbox (external network, empty allowlisted environment, read-only target/toolchain, scratch-only writes, explicit resource and wall-clock limits) and no trusted artifact promoter, so no target or fixture execution is authorized.
+- The deployed D1 behavior of the 'scheduled' cleanup step — whether a failed step leaves occurrences scheduled indefinitely until a later resume succeeds, and whether a concurrent GET /api/home can actually observe the window between tombstone and cancellation — is not source-visible and must be observed in the environment.
+
+**Safe resolution plan:**
+- local: Using a throwaway D1 fixture with dummy principals: create owners A and B; create workspace W (owner A) with a future scheduled meeting_occurrence O and its meeting_event E; call tombstoneWorkspace(A, W, now) then findNextOccurrence(A, now) and assert it returns O (the fence bypass); call cancelOccurrencesForWorkspace(A, W, now) and assert findNextOccurrence(A, now) now returns null; also assert findNextOccurrence(B, now) never returns O. No production data is touched.
+- deployment: In a throwaway/staging environment only, with dummy owner data: create a dummy workspace with a future scheduled occurrence, delete it, and observe GET /api/home as that owner while the deletion job is between the tombstone write and the 'scheduled' step, and after forcing the 'scheduled' step to fail; it should currently return nextOccurrence (event title and time) while the fix returns null from the tombstone moment.
+
+## 27. GET /api/scheduled returns retained occurrence and event details after workspace deletion (missing workspace tombstone predicate)
+Fingerprint: `scheduled-list-missing-workspace-tombstone-predicate`
+
+After a workspace is deleted, the workspace tombstone (workspaces.deleted_at) fences the owner's meeting reads, but the scheduled read path does not apply the same lifecycle predicate. listScheduledOccurrences and countScheduledOccurrences join meeting_occurrences to meeting_events and workspaces without filtering w.deleted_at IS NULL, and workspace deletion never deletes meeting_events or meeting_occurrences rows (its scheduled step only marks occurrences state='cancelled' with cancelled_by='workspace_deleted'). As a result GET /api/scheduled continues to return the deleted workspace's occurrences together with retained event details (title, organizerEmail/organizerName, recurrence_rule and meet_url, plus state, cancelledBy and blockedReason) that the deletion contract fences for the sibling owner meeting reads. The read is owner-scoped and authenticated; the returned DTO does not serialize workspaceDeletedAt itself (it is consumed internally to derive blockedReason).
+
+**Possible boundary:** The scheduled read path omits the workspace tombstone predicate that sibling meeting read paths enforce, while workspace deletion retains meeting_events and meeting_occurrences rows, so GET /api/scheduled returns deleted-workspace event details after the tombstone.
+
+**Ordered source trace:**
+- entrypoint: `src/server/routes/scheduled.ts:143` (scheduledRoutes.get('/api/scheduled')) — An authenticated owner (requireUser plus requireCan schedule.write with ownerId=user.id) requests GET /api/scheduled; the handler parses the time window and reads the occurrence list without adding a workspace lifecycle filter.
+- propagation: `src/server/routes/scheduled.ts:179` (listScheduledOccurrences + countScheduledOccurrences) — The handler calls listScheduledOccurrences and countScheduledOccurrences with only ownerId and the time window; no deleted_at predicate is supplied.
+- propagation: `src/db/occurrences.ts:82` (listScheduledOccurrences WHERE clause) — The query filters only o.owner_id, the o.starts_at_utc window and e.cancelled_at IS NULL; it never filters w.deleted_at IS NULL, so occurrences of a tombstoned workspace are still returned.
+- propagation: `src/db/occurrences.ts:70` (SCHEDULED_SELECT join and projection) — The join selects e.organizer_email, e.recurrence_rule, e.title, o.meet_url and w.deleted_at from meeting_events and workspaces, so retained event details accompany each returned occurrence.
+- sink: `src/server/routes/scheduled.ts:188` (jsonResponse rows.map(toDto)) — The handler serializes each row through toDto and returns title, organizerEmail/organizerName, recurrenceRule, meetUrl and workspaceName to the caller after workspace deletion; the row also carries state='cancelled', cancelledBy='workspace_deleted' and blockedReason='The workspace was deleted, so the occurrence cannot run.' workspaceDeletedAt itself is selected but not serialized in the DTO.
+
+**Source evidence:**
+- `src/db/occurrences.ts:82` — listScheduledOccurrences WHERE clause lacks w.deleted_at IS NULL; it only has owner_id, the starts_at_utc window and e.cancelled_at IS NULL.
+- `src/db/meetings.ts:218` — The sibling meeting list adds AND NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.id = meetings.workspace_id AND w.owner_id = ? AND w.deleted_at IS NOT NULL), proving the intended tombstone fence for read paths.
+- `src/server/routes/meetings.ts:269` — The sibling meeting detail throws 404 not_found when workspace.deletedAt !== null.
+- `src/server/deletion.ts:93` — The content deletion step (key === 'content') removes transcripts, minutes, action items, recap versions and meetings at lines 94-99, but no deletion step removes meeting_events; occurrence/event rows are retained.
+- `src/db/meeting-occurrences.ts:227` — cancelOccurrencesForWorkspace only sets state='cancelled' with cancelled_by='workspace_deleted' for scheduled/rescheduled occurrences; it never deletes meeting_occurrences rows.
+- `src/db/workspaces.ts:143` — tombstoneWorkspace writes deleted_at before cleanup (called first in startOrResumeDeletion), which is the lifecycle predicate the scheduled read path ignores.
+- `src/schemas/scheduled.ts:36` — ScheduledOccurrenceSchema (the response DTO) contains title, organizerEmail, recurrenceRule, meetUrl, workspaceName, blockedReason and cancelledBy but no workspaceDeletedAt field; workspace_deleted_at is consumed internally to derive blockedReason and is not serialized.
+
+**Decisive blockers:**
+- No OS-enforced sandbox with the required controls (external network disabled, empty allowlisted environment, read-only target and toolchain, scratch-only writes, low CPU/memory/process/file-size/disk/wall-clock limits) is established in run-5, and no trusted descriptor-based no-follow artifact promotion allowlist exists; therefore the bounded local dummy-tenant check that would observe GET /api/scheduled returning deleted-workspace rows cannot be executed or promoted.
+- Whether the deletion contract requires the scheduled read path to hide deleted-workspace occurrences and their event fields (title, organizerEmail, recurrenceRule, meetUrl, workspaceName) from the owner, versus the schedule's intentional 'cancelled' / 'cancelled by Workspace Deleted' view (ScheduledPage.tsx renders cancelledBy and blockedReason), and exactly which event fields must be withheld after deletion, is a product-policy determination not settled from source alone.
+
+**Safe resolution plan:**
+- local: With the parent-approved OS sandbox, create two dummy tenants in a local D1; for tenant A create a workspace, an inbox-sourced meeting_event with organizer_email and meet_url, and a scheduled occurrence inside the query window. Run POST /api/workspaces/delete to completion, then GET /api/scheduled for tenant A and record exactly which fields (title, organizerEmail/organizerName, recurrenceRule, meetUrl, workspaceName, state, cancelledBy, blockedReason) are returned for the deleted workspace, and assert GET /api/meetings returns empty for the same workspace. Record the exact response rows in a predeclared scratch-relative file for trusted parent-side promotion; stop at that result.
+- deployment: Owner-observed check: sign in as the owner, delete a workspace via the typed confirmation, then open /app/scheduled and record whether the deleted workspace's occurrences and their organizer/Meet details still render and how they are labelled (cancelled by Workspace Deleted). Compare with the Meetings page, which must already be empty for that workspace. Do not create live invitations or trigger attendance.
+
+## 28. Agent inbox invitation emails are retained indefinitely, not '7 days after the event'
+Fingerprint: `src/db/retention.ts:purgeExpiredContent:inbound-messages-never-deleted`
+
+The user-facing privacy notice (src/pages/privacy.astro:24) tells owners that 'Invitation emails to your agent' are kept '7 days after the event', and the product PRD (docs/agent-infrastructure/PRD.md:75) proposes seven-day retention for the raw invitation payload after event finalization. The only periodic retention mechanism is runCron -> purgeExpiredContent (src/server/cron.ts:22, src/db/retention.ts:76), but purgeWorkspace deletes only recording_chunks, transcript_segments, transcripts and minutes (src/db/retention.ts:45,51,57,63). No time-based DELETE exists for inbound_messages or invitation_approvals: the only single-row DELETE FROM inbound_messages is the uncalled deleteInboundMessage helper (src/db/inbound-messages.ts:135, referenced only from tests/worker/db.test.ts:260), and the only other removal is the whole-account cascade (src/db/users.ts:99,116). The checked-in ingest path already discards the raw payload (payload_key and payload_expires_at are written NULL at src/db/inbox.ts:306 and reset NULL at :275), but the normalized invitation row - from address, subject, title, organizer email/domain, Meet URL, start/end, timezone, sequence/recurrence, and the parse_detail JSON carrying attendee addresses and attachment names - persists in D1 until account deletion, and listInboxInvitations (src/db/inbox.ts:201-203) keeps returning it with no age filter. An anonymous external sender that knows an agent address can also drive unbounded row growth by varying the calendar UID (or, for UID-less mail, the subject/startsAt/Meet links that feed fingerprintOf at src/lib/invitation-parse.ts:416-418), because nothing ever expires the table.
+
+**Possible boundary:** The retention cleanup for the agent inbox is missing: purgeExpiredContent enumerates workspaces and deletes only audio/transcript/minutes content, and there is no other time-based DELETE for inbound_messages or invitation_approvals, so the '7 days after the event' retention stated in the privacy notice is never enforced for the persisted invitation rows.
+
+**Ordered source trace:**
+- entrypoint: `src/server/inbound-email.ts:25` (handleInboundEmail) — The wired Worker email handler ingests a delivered invitation and persists a new inbound_messages row via ingestInvitation; this is the data the 7-day policy covers.
+- propagation: `src/server/cron.ts:22` (runCron) — The scheduled cron pass (exported as scheduled in src/worker.ts:5, trigger '*/5 * * * *' in wrangler.jsonc:11) invokes purgeExpiredContent, the only periodic retention/deletion mechanism.
+- propagation: `src/db/retention.ts:45` (purgeWorkspace) — purgeWorkspace deletes only recording_chunks (45), transcript_segments (51), transcripts (57) and minutes (63); inbound_messages and invitation_approvals are never selected or deleted.
+- sink: `src/db/inbox.ts:201` (listInboxInvitations) — The inbox read path returns the owner's inbound_messages rows with only an owner filter (WHERE m.owner_id = ? at :203) and no age/retention cutoff, so invitation rows survive indefinitely past the promised 7-day boundary.
+
+**Source evidence:**
+- `src/pages/privacy.astro:24` — Stated boundary: 'Invitation emails to your agent ... 7 days after the event'.
+- `docs/agent-infrastructure/PRD.md:75` — FR-A07: 'Proposed raw invitation payload retention is seven days after event finalization, while normalized schedule metadata lasts only as needed.'
+- `src/worker.ts:5` — Default export wires fetch, scheduled (retention cron) and email (inbound invitation ingest), so both producer and purge are reachable in production.
+- `wrangler.jsonc:11` — The cron trigger '*/5 * * * *' runs the scheduled handler every five minutes (repeated in preview and production envs).
+- `src/db/retention.ts:45` — purgeWorkspace deletes recording_chunks only (transcript_segments/transcripts/minutes at 51/57/63); no inbound_messages statement exists in the retention module.
+- `src/db/retention.ts:82` — purgeExpiredContent selects id/privacy days from workspaces and loops purgeWorkspace; inbound invitation expiry is absent.
+- `src/db/inbound-messages.ts:135` — The only single-row DELETE FROM inbound_messages is deleteInboundMessage, which has no production caller (referenced only in tests/worker/db.test.ts:260).
+- `src/db/users.ts:116` — deleteUserCascade is the only production removal of inbound_messages (table listed in OWNED_TABLES at line 99) - i.e. account deletion, not the 7-day retention.
+- `src/db/inbox.ts:201` — listInboxInvitations orders by received_at with no time/retention filter, so expired rows remain listed and readable.
+
+**Decisive blockers:**
+- No OS-enforced sandbox is established in run-5 (external networking disable, empty allowlisted environment, read-only target and toolchain, scratch-only writes, and CPU/memory/process/file-size/disk/wall-clock limits are not all proven), so target-controlled code - the retention purge plus a dummy D1 harness that would prove a stale inbound_messages row survives purgeExpiredContent - must not run, and the decisive local observation cannot be produced.
+- The parent promotion allowlist is empty (per-file 0 bytes, cumulative 0 bytes) and no trusted no-follow promoter is established, so no scratch-produced evidence file could be promoted to artifacts even if a local check ran; method=source and artifact=null are the only permitted outputs.
+
+**Safe resolution plan:**
+- local: In a bounded dummy-tenant harness mirroring tests/worker/nfr.test.ts (cloudflare:test D1 with migrations applied by tests/setup.ts), insert an inbound_messages row with ends_at_utc more than 7 days before a fixed 'now', run purgeExpiredContent(env.DB, now) directly and, separately, runCron(env, now); assert SELECT COUNT(*) FROM inbound_messages WHERE id = ? still returns 1 to confirm the overrun (and 0 after any fix). Repeat for invitation_approvals and for an external sender varying calendar_uid (and, for UID-less mail, subject/startsAt/meetLinks) to observe unbounded row accumulation. Read-only against the target; all writes confined to the scratch D1 fixture and rolled back/removed afterward.
+- deployment: Owner-observed, read-only check only (not a live probe from here): query D1 for stale rows, e.g. SELECT COUNT(*) FROM inbound_messages WHERE COALESCE(ends_at_utc, received_at) < (unixepoch('subsec')*1000 - 7*24*60*60*1000), compare against the privacy-notice promise, and confirm the retention cron removes them after the fix is deployed. Non-destructive; scoped to the owner's own tenant.

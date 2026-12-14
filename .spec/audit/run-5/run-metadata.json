@@ -34,7 +34,6 @@
     "FINDINGS-DETAIL.md": "parent",
     "NEEDS-VALIDATION.md": "parent"
   },
-  "run_status": "incomplete",
-  "coverage_critic": "critic-wave10-post found scheduled-response and inbound-email-retention units; both deferred, final-clean critic not run",
-  "incomplete_reason": "wave_10_post_critic_found_two_unreviewed_lifecycle_boundaries_and_distinct_final_clean_critic_not_run"
+  "run_status": "complete",
+  "coverage_critic": "post-wave-11 critic clean (stop=true); final-clean critic (critic-final-clean-2) clean (stop=true) after wave-12 home-nextOccurrence review"
 }

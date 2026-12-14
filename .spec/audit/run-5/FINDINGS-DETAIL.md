@@ -1,3 +1,3 @@
 # Confirmed medium-or-higher findings
 
-None. This incomplete source-only run confirmed no vulnerabilities; prior-run confirmations were not carried as current confirmations without a qualifying current bounded result.
+None. This complete source-only run confirmed no vulnerabilities; all 28 records are needs_validation leads without severity.

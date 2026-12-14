@@ -1,7 +1,7 @@
 ---
 type: factory-state
-stage: built
-updated: 2026-12-12T09:06:58+00:00
+stage: audited
+updated: 2026-12-14T11:39:45+00:00
 mode: web-handoff
 kind: web
 audit_resume: run-5
@@ -28,3 +28,4 @@ audit_resume: run-5
 - 2026-12-11T19:59:55+00:00 gated
 - 2026-12-11T20:06:36+00:00 building
 - 2026-12-12T09:06:58+00:00 built
+- 2026-12-14T11:39:45+00:00 audited

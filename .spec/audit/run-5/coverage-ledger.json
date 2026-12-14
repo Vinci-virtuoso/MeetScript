@@ -688,14 +688,57 @@
     "prior_status": "new",
     "attempts": [],
     "wave": 11,
-    "status": "deferred",
-    "agent_id": null,
-    "reviewed_paths": [],
-    "local_checks": [],
-    "result_fingerprints": [],
-    "unresolved": [
-      "Early stop after wave-10 post-wave critic: The privacy table says invitation emails are kept seven days after the event (src/pages/privacy.astro:24). Ingestion stores invitation details (src/db/inbox.ts:305-335), while the cron retention pass deletes only audio, transcripts, segments and minutes (src/db/retention.ts:24-75); the inbox listing reads inbound messages without an age cutoff (src/db/inbox.ts:198-212). The resulting retained-row lifecycle needs validation without executing target code."
-    ]
+    "status": "candidate",
+    "agent_id": "hunt-invite-retention",
+    "reviewed_paths": [
+      "src/pages/privacy.astro",
+      "docs/agent-infrastructure/PRD.md",
+      "src/server/cron.ts",
+      "src/db/retention.ts",
+      "src/server/inbound-email.ts",
+      "src/db/inbox.ts",
+      "src/db/inbound-messages.ts",
+      "src/db/users.ts",
+      "src/worker.ts",
+      "wrangler.jsonc",
+      "src/server/routes/inbox.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-invite-retention",
+        "reviewed_paths": [
+          "src/pages/privacy.astro",
+          "docs/agent-infrastructure/PRD.md",
+          "src/server/cron.ts",
+          "src/db/retention.ts",
+          "src/server/inbound-email.ts",
+          "src/db/inbox.ts",
+          "src/db/inbound-messages.ts",
+          "src/db/users.ts"
+        ],
+        "invariant": "The stated invitation retention ('Invitation emails to your agent ... 7 days after the event', src/pages/privacy.astro:24) is enforced by a time-based deletion of inbound_messages in the scheduled retention pass.",
+        "method": "source",
+        "result": "purgeExpiredContent (src/db/retention.ts:76) deletes only recording_chunks (line 45), transcript_segments (51), transcripts (57) and minutes (63). No DELETE FROM inbound_messages exists in any retention/cron path; the only single-row delete is deleteInboundMessage (src/db/inbound-messages.ts:135), referenced only from tests/worker/db.test.ts:260, and the only other production removal is the whole-account cascade (src/db/users.ts:99,116). No 7-day constant and no ends_at_utc/received_at cutoff is read anywhere in the purge path.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunt-invite-retention",
+        "reviewed_paths": [
+          "src/worker.ts",
+          "wrangler.jsonc",
+          "src/db/inbox.ts",
+          "src/server/routes/inbox.ts"
+        ],
+        "invariant": "Both the invitation producer and the retention pass are wired into the deployed Worker, and the inbox read path hides invitations past the 7-day boundary.",
+        "method": "source",
+        "result": "src/worker.ts:5 exports both email: handleInboundEmail and scheduled, and wrangler.jsonc:11 (also preview/production) triggers crons '*/5 * * * *', so invitations are ingested and the retention pass actually runs. listInboxInvitations (src/db/inbox.ts:201) selects with only an m.owner_id filter and no age/retention cutoff, and src/server/routes/inbox.ts exposes approve/reject only (no delete), so expired invitation rows remain stored and listed.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "src/db/retention.ts:purgeExpiredContent:inbound-messages-never-deleted"
+    ],
+    "unresolved": []
   },
   {
     "coverage_id": "src%2Fserver%2Fcron.ts%23recording%20retention%20expiration::src%2Fdb%2Fretention.ts%23R2%20deletion%20callback::src%2Fdb%2Fretention::DATA-ISOLATION-AND-LIFECYCLE.md%23Retention%20and%20queued-work%20overrun",
@@ -1826,6 +1869,92 @@
     "unresolved": []
   },
   {
+    "coverage_id": "src%2Fserver%2Froutes%2Fhome.ts%23GET%20%2Fapi%2Fhome%20nextOccurrence%20after%20workspace%20deletion::src%2Fdb%2Fmeeting-occurrences.ts%23findNextOccurrence%20workspace%20tombstone::src%2Fserver%2Froutes%2Fhome.ts::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
+    "canonical_refs": {
+      "surface": "src/server/routes/home.ts#GET /api/home nextOccurrence after workspace deletion",
+      "boundary": "src/db/meeting-occurrences.ts#findNextOccurrence workspace tombstone",
+      "subsystem": "src/server/routes/home.ts",
+      "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass"
+    },
+    "surface": "GET /api/home nextOccurrence after workspace deletion",
+    "boundary": "workspace tombstone versus retained occurrence and event details (findNextOccurrence)",
+    "subsystem": "src/server/routes/home.ts",
+    "attack_class": "Soft-delete and tombstone bypass",
+    "starting_paths": [
+      "src/server/routes/home.ts",
+      "src/db/meeting-occurrences.ts"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Core discipline",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Soft-delete and tombstone bypass",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Universal moves",
+      "DATA-ISOLATION-AND-LIFECYCLE.md#Validation rules"
+    ],
+    "excluded_blocks": [],
+    "prior_status": "new",
+    "attempts": [],
+    "wave": 12,
+    "status": "candidate",
+    "agent_id": "hunt-home-next",
+    "reviewed_paths": [
+      "src/server/routes/home.ts",
+      "src/db/meeting-occurrences.ts",
+      "src/server/deletion.ts",
+      "src/db/workspaces.ts",
+      "src/db/meetings.ts",
+      "src/server/routes/meetings.ts",
+      "src/db/occurrences.ts",
+      "src/server/routes/scheduled.ts",
+      "src/schemas/workspaces.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-home-next",
+        "reviewed_paths": [
+          "src/db/meeting-occurrences.ts"
+        ],
+        "invariant": "findNextOccurrence must exclude occurrences whose workspace is tombstoned (workspaces.deleted_at IS NOT NULL) before returning the next scheduled occurrence.",
+        "method": "source",
+        "result": "The query at meeting-occurrences.ts:203 selects meeting_occurrences o JOIN meeting_events e filtered only by o.owner_id, o.starts_at_utc and o.state IN ('scheduled','approved'); it never joins workspaces and has no deleted_at predicate, so a tombstoned workspace's still-scheduled occurrence matches.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunt-home-next",
+        "reviewed_paths": [
+          "src/server/routes/home.ts"
+        ],
+        "invariant": "GET /api/home must not surface nextOccurrence from a deleted workspace; it must use a tombstone-fenced read or post-filter the returned row.",
+        "method": "source",
+        "result": "home.ts:87 calls findNextOccurrence(db, user.id, Date.now()) and home.ts:107-110 emits {id,title,startsAt,timeZone} directly; there is no workspace resolution, deleted_at check or post-filter, so the unfenced row reaches the response.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunt-home-next",
+        "reviewed_paths": [
+          "src/server/deletion.ts",
+          "src/db/workspaces.ts",
+          "src/db/meetings.ts",
+          "src/server/routes/meetings.ts",
+          "src/db/occurrences.ts",
+          "src/server/routes/scheduled.ts",
+          "src/schemas/workspaces.ts"
+        ],
+        "invariant": "The workspace tombstone is the single fence that must block every read from the moment deletion starts, including while cleanup steps run or fail.",
+        "method": "source",
+        "result": "deletion.ts:125 writes the tombstone before any cleanup step (comment at deletion.ts:124 states every read and send is fenced from that moment), and the 'scheduled' step (deletion.ts:83-84, ordered at schemas/workspaces.ts:227) runs cancelOccurrencesForWorkspace afterwards, which only cancels state IN ('scheduled','rescheduled') (meeting-occurrences.ts:227). Sibling reads implement the fence: meetings.ts:218 adds NOT EXISTS workspaces ... deleted_at IS NOT NULL and routes/meetings.ts:266-268 rejects deleted_at !== null; the scheduled page at least surfaces workspace_deleted_at (occurrences.ts:69-70) and marks it blocked (routes/scheduled.ts:91). findNextOccurrence has neither fence nor marker.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "findNextOccurrence:workspace-tombstone-not-fenced"
+    ],
+    "unresolved": [],
+    "hardening": [
+      "The workspace deletion runner never hard-deletes meeting_events or meeting_occurrences rows: after a successful deletion the occurrence is only soft-cancelled and the event row (title, timezone, organizer_email, recurrence_rule) remains in D1 indefinitely. This is a retention surface to revisit independently of the read fence described by the candidate."
+    ]
+  },
+  {
     "coverage_id": "src%2Fserver%2Froutes%2Finbox.ts%23POST%20%2Fapi%2Finbox%2F%3Aid%2Fapprove::src%2Fdb%2Fworkspaces.ts%23findWorkspace%20tombstone::src%2Fserver%2Finbox::DATA-ISOLATION-AND-LIFECYCLE.md%23Soft-delete%20and%20tombstone%20bypass",
     "canonical_refs": {
       "surface": "src/server/routes/inbox.ts#POST /api/inbox/:id/approve",
@@ -2154,14 +2283,62 @@
     "prior_status": "new",
     "attempts": [],
     "wave": 11,
-    "status": "deferred",
-    "agent_id": null,
-    "reviewed_paths": [],
-    "local_checks": [],
-    "result_fingerprints": [],
-    "unresolved": [
-      "Early stop after wave-10 post-wave critic: Workspace deletion cancels scheduled occurrences but does not remove their rows or events (src/server/deletion.ts:79-104; src/db/meeting-occurrences.ts:219-231). The scheduled query does not filter workspace.deleted_at (src/db/occurrences.ts:69-85), and its response includes title, organizer and Meet URL (src/server/routes/scheduled.ts:108-139,178-189). Whether a completed deletion returns retained details needs validation; no target code was executed."
-    ]
+    "status": "candidate",
+    "agent_id": "hunt-sched-tombstone",
+    "reviewed_paths": [
+      "src/server/routes/scheduled.ts",
+      "src/db/occurrences.ts",
+      "src/db/meetings.ts",
+      "src/server/routes/meetings.ts",
+      "src/server/deletion.ts",
+      "src/db/meeting-occurrences.ts",
+      "src/db/meeting-events.ts",
+      "src/db/workspaces.ts",
+      "src/server/coordinator/scheduler.ts"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunt-sched-tombstone",
+        "reviewed_paths": [
+          "src/server/routes/scheduled.ts",
+          "src/db/occurrences.ts",
+          "src/db/meetings.ts",
+          "src/server/routes/meetings.ts"
+        ],
+        "invariant": "GET /api/scheduled must apply the workspace tombstone predicate (w.deleted_at IS NULL) so a deleted workspace's occurrences and event details are not returned, matching the meeting read fence.",
+        "method": "source",
+        "result": "listScheduledOccurrences (src/db/occurrences.ts:82) and countScheduledOccurrences (src/db/occurrences.ts:90) filter only o.owner_id, the time window and e.cancelled_at IS NULL; neither filters w.deleted_at IS NULL. SCHEDULED_SELECT (src/db/occurrences.ts:70) joins meeting_events and workspaces and selects organizer_email, recurrence_rule, title, meet_url and w.deleted_at. The handler returns these rows through toDto (src/server/routes/scheduled.ts:188). The sibling meeting list adds 'AND NOT EXISTS (SELECT 1 FROM workspaces w WHERE w.id = meetings.workspace_id AND w.owner_id = ? AND w.deleted_at IS NOT NULL)' (src/db/meetings.ts:218), and meeting detail throws 404 on a tombstone (src/server/routes/meetings.ts:269); the scheduled read path has no equivalent predicate.",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunt-sched-tombstone",
+        "reviewed_paths": [
+          "src/server/deletion.ts",
+          "src/db/meeting-occurrences.ts",
+          "src/db/meeting-events.ts",
+          "src/db/workspaces.ts"
+        ],
+        "invariant": "Workspace deletion must remove or fence the retained occurrence/event rows so no read path can return them after the tombstone.",
+        "method": "source",
+        "result": "startOrResumeDeletion writes the tombstone first (src/server/deletion.ts:125), then the scheduled step calls cancelOccurrencesForWorkspace (src/server/deletion.ts:84), which only sets state='cancelled' for state IN ('scheduled','rescheduled') (src/db/meeting-occurrences.ts:226) and never deletes meeting_occurrences rows. The content step (src/server/deletion.ts:94-100) deletes transcripts, minutes, action items, recap versions and meetings, but never meeting_events; meeting_events rows persist with organizer_email, title, timezone, recurrence_rule and (via occurrences) meet_url. Only account deletion removes these tables (src/db/users.ts OWNED_TABLES).",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunt-sched-tombstone",
+        "reviewed_paths": [
+          "src/server/coordinator/scheduler.ts",
+          "src/db/occurrences.ts"
+        ],
+        "invariant": "The scheduler must recheck the workspace tombstone before acting on a due occurrence, so a deleted workspace's occurrence cannot be dispatched.",
+        "method": "source",
+        "result": "authorityBlocker (src/server/coordinator/scheduler.ts:189) returns 'The workspace was deleted, so the occurrence cannot run.' when occurrence.workspaceDeletedAt !== null, and this runs before claimOccurrenceDispatch and dispatch (src/server/coordinator/scheduler.ts:123). The dispatch/attendance boundary is therefore fenced even when the scheduled deletion step failed; the missing predicate's impact is limited to the read leakage of retained event details, not a later join.",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "scheduled-list-missing-workspace-tombstone-predicate"
+    ],
+    "unresolved": []
   },
   {
     "coverage_id": "src%2Fserver%2Froutes%2Fscheduled.ts%23scheduled%20dispatch%20and%20cancellation::src%2Fserver%2Fcoordinator%2Fscheduler.ts%23dispatch%20claim%20and%20consent::src%2Fserver%2Fscheduler::ATTACK-CLASSES.md%23Business%20logic",
