@@ -144,3 +144,6 @@
 - 046: A missing routing rule during a retired-address sweep does not settle an unacknowledged create. Keep its address-scoped intent on capped backoff so a late rule is still found.
 - 048: Record the 049 full-suite result in `.spec/inbox-remediation-release.md`; it does not close the blocked 047 privacy decision or authorize a live smoke test.
 - 2026-12-14 049 blocked: verify timed out after 60m: npm run verify
+- 049: Playwright's 2-core default caps workers at one; set global workers to 2 and the motion project to workers 1 so mocked browser tests finish inside the 60 minute verify cap while software WebGL stays serial.
+- 049: npm run verify rewrites evidence PNGs with tiny byte noise on every green run; run git checkout -- evidence/ before committing so only intentional evidence changes remain.
+- 049: the full release suite takes about 56 minutes on the 2-core runner; record timestamps and each step's totals in the release note, and keep the 047 retention decision and independent reviewer sign-off explicitly outstanding.
