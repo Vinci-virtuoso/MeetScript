@@ -19,3 +19,9 @@ Source-review item **22**, audit run 5: `src/db/retention.ts:purgeExpiredContent
 - Do not remove the minimum authority needed for an approved future occurrence, accidentally re-open a retired invitation, or touch other owners' schedules. Distinguish invitation email data from any separately justified future scheduling record. Preserve only the minimum replay-prevention metadata needed, under a documented lifetime.
 - Use a bounded, retry-safe cron batch and an injectable clock. Record counts only; no email contents, addresses or meeting links in logs. Provide a read-only way to estimate the first purge by class, without querying production during the build.
 - Fixed-clock tests cover the exact cut-off, future and rescheduled meetings, recurring and undated cases, owner isolation, no destructive effect on valid scheduled records, and retries. No production cleanup runs under this ticket.
+
+## Blocked
+
+047 requires the public privacy notice to explain the actual retention rules. The frozen S-4 copy in `.lavish/design.html` says only "7 days after the event" and "Workspace owners can shorten every period above." There is no event end for an undated invitation, and the notice gives no separate lifetime for replay metadata. Architecture sections 3 and 10 freeze that copy and require a decision rather than a unilateral change.
+
+Please approve revised S-4 retention copy covering the fallback clock and replay window, including what happens to a duplicate after that window. For example, after forgetting an undated delivery's last fingerprint, ingest cannot distinguish an exact redelivery from a first invitation. No cleanup or product change was made pending that decision.
