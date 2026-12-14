@@ -412,12 +412,12 @@ describe("inbox approval", () => {
     const { invitation } = await ingestInvitation(env.DB, {
       ownerId: owner.userId,
       agentId: owner.agentId,
-      raw: mail(),
+      raw: mail({ icsBody: ics().replaceAll("20261209T", "20991209T") }),
     });
 
     const response = await callAndWait(
       `/api/inbox/${invitation.id}/approve`,
-      { method: "POST", body: JSON.stringify({ workspaceId: owner.workspaceId, recipientListRevision: 2 }) },
+      { method: "POST", body: JSON.stringify({ workspaceId: owner.workspaceId, recipientListRevision: invitation.recipientListRevision }) },
       owner.token,
     );
     expect(response.status).toBe(200);
@@ -426,11 +426,11 @@ describe("inbox approval", () => {
     expect(body.invitation.workspaceId).toBe(owner.workspaceId);
     expect(body.invitation.eventRevision).toBe(1);
     expect(body.invitation.consentVersion).toBe(CONSENT_VERSION);
-    expect(body.invitation.recipientListRevision).toBe(2);
+    expect(body.invitation.recipientListRevision).toBe(invitation.recipientListRevision);
     expect(body.invitation.approvedAt).toBeGreaterThan(0);
     expect(body.occurrence.state).toBe("scheduled");
-    expect(body.occurrence.startsAtUtc).toBe(START);
-    expect(body.occurrence.endsAtUtc).toBe(END);
+    expect(body.occurrence.startsAtUtc).toBe(Date.UTC(2099, 11, 9, 14));
+    expect(body.occurrence.endsAtUtc).toBe(Date.UTC(2099, 11, 9, 14, 45));
 
     const approval = await findInvitationApproval(env.DB, owner.userId, invitation.id);
     expect(approval).not.toBeNull();
@@ -438,7 +438,7 @@ describe("inbox approval", () => {
     expect(approval?.workspaceId).toBe(owner.workspaceId);
     expect(approval?.eventRevision).toBe(1);
     expect(approval?.consentVersion).toBe(CONSENT_VERSION);
-    expect(approval?.recipientListRevision).toBe(2);
+    expect(approval?.recipientListRevision).toBe(invitation.recipientListRevision);
 
     const event = await findMeetingEvent(env.DB, owner.userId, body.occurrence.eventId);
     expect(event?.workspaceId).toBe(owner.workspaceId);
@@ -451,7 +451,7 @@ describe("inbox approval", () => {
     // The same approval is idempotent: no second event and no second occurrence.
     const again = await callAndWait(
       `/api/inbox/${invitation.id}/approve`,
-      { method: "POST", body: JSON.stringify({ workspaceId: owner.workspaceId, recipientListRevision: 2 }) },
+      { method: "POST", body: JSON.stringify({ workspaceId: owner.workspaceId, recipientListRevision: invitation.recipientListRevision }) },
       owner.token,
     );
     expect(again.status).toBe(200);

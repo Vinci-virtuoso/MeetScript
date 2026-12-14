@@ -20,7 +20,7 @@ async function inbox() {
       return rows.map(({ title, startsAtUtc, sequence, state, issue }) => ({ title, start: new Date(startsAtUtc).toISOString(), sequence, state, issue }));
     },
     deliver: async (sequence: number, hour = '14', method = 'REQUEST', address = 'host@example.org') => {
-      const raw = [`From: ${address}`, 'Subject: Calendar update', 'Content-Type: text/calendar', '', 'BEGIN:VCALENDAR', `METHOD:${method}`, 'BEGIN:VEVENT', 'UID:shared', `SEQUENCE:${sequence}`, `SUMMARY:Review at ${hour}`, `DTSTART:20261212T${hour}0000Z`, `DTEND:20261212T${hour}4500Z`, `ORGANIZER:mailto:${address}`, 'LOCATION:https://meet.google.com/abc-defg-hij', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const raw = [`From: ${address}`, 'Subject: Calendar update', 'Content-Type: text/calendar', '', 'BEGIN:VCALENDAR', `METHOD:${method}`, 'BEGIN:VEVENT', 'UID:shared', `SEQUENCE:${sequence}`, `SUMMARY:Review at ${hour}`, `DTSTART:20991212T${hour}0000Z`, `DTEND:20991212T${hour}4500Z`, `ORGANIZER:mailto:${address}`, 'LOCATION:https://meet.google.com/abc-defg-hij', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       return (await ingestInvitation(env.DB, { ownerId, agentId: agent.id, raw })).invitation;
     },
     rows: () => listInboxInvitations(env.DB, ownerId),
@@ -35,7 +35,7 @@ it('keeps only the latest sequence for this owner, agent and organizer', async (
   const a = await inbox(), b = await inbox();
   const initial = await a.deliver(0), other = await b.deliver(0);
   const moved = await a.deliver(1, '16');
-  expect(moved).toMatchObject({ id: initial.id, sequence: 1, title: 'Review at 16', startsAtUtc: Date.UTC(2026,11,12,16), state: 'needs_approval' });
+  expect(moved).toMatchObject({ id: initial.id, sequence: 1, title: 'Review at 16', startsAtUtc: Date.UTC(2099,11,12,16), state: 'needs_approval' });
   await a.deliver(0); await a.deliver(1, '18', 'CANCEL');
   expect(await a.rows()).toEqual([moved]);
   expect(await b.rows()).toEqual([other]);

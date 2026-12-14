@@ -1,0 +1,37 @@
+
+ RUN  v4.1.11 /home/ubuntu/Tropos/MeetScript
+
+Using secrets defined in .dev.vars
+stdout | tests/worker/inbox-approval-fences.test.ts > fences workspace deletion at the decision batch
+{"ts":"2026-12-14T13:35:43.411Z","level":"info","msg":"request","rid":"b97f5bef-af86-4e91-9b5a-9e1106b251ec","method":"POST","path":"/api/inbox/01M9TC8B3333B8ZQMV5H9EQJXG/approve","status":200,"ms":148}
+
+ ❯ |worker| tests/worker/inbox-approval-fences.test.ts (3 tests | 1 failed | 2 skipped) 366ms
+   × fences workspace deletion at the decision batch 361ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  |worker| tests/worker/inbox-approval-fences.test.ts > fences workspace deletion at the decision batch
+AssertionError: expected 200 to be 409 // Object.is equality
+
+- Expected
++ Received
+
+- 409
++ 200
+
+ ❯ tests/worker/inbox-approval-fences.test.ts:34:27
+     32|   const reviewed = await f.deliver(0);
+     33|   const response = await f.approve(reviewed.id, reviewed.recipientList…
+     34|   expect(response.status).toBe(409);
+       |                           ^
+     35|   expect(await response.json()).toMatchObject({ current: { id: reviewe…
+     36|   await f.untouched(reviewed.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 skipped (3)
+   Start at  13:35:31
+   Duration  11.66s (transform 4.25s, setup 9.03s, import 64ms, tests 366ms, environment 0ms)
+
