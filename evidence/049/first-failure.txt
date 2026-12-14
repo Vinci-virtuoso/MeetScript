@@ -1,0 +1,84 @@
+  1) [motion] › tests/e2e/landing-carousel.spec.ts:461:3 › the carousel › pins the stage and seeks the Player frame by frame in small scroll steps
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   1
+
+      506 |     // The title and description cross-fade above the stage as the journeys change.
+      507 |     const captions = new Set(samples.map((entry) => entry.caption));
+    > 508 |     expect(captions.size).toBeGreaterThan(1);
+          |                           ^
+      509 |     for (const caption of captions) expect(TITLES).toContain(caption);
+      510 |     expect(samples.some((entry) => entry.captionOpacity > 0.05 && entry.captionOpacity < 0.99)).toBe(true);
+      511 |   });
+        at /home/ubuntu/Tropos/MeetScript/tests/e2e/landing-carousel.spec.ts:508:27
+
+    Error Context: test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #1 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 18.137764060661134
+    Received:   18.137764060661134
+
+      474 |     const samples = await glideAndSample(page);
+      475 |     for (let index = 1; index < samples.length; index++) {
+    > 476 |       expect(samples[index].snapshot.frame).toBeGreaterThan(samples[index - 1].snapshot.frame);
+          |                                             ^
+      477 |       expect(Math.abs(samples[index].snapshot.playerFrame - samples[index].snapshot.frame)).toBeLessThanOrEqual(2);
+      478 |       expect(samples[index].stageTop).toBe(0);
+      479 |       expect(samples[index].y).toBeGreaterThan(samples[index - 1].y);
+        at /home/ubuntu/Tropos/MeetScript/tests/e2e/landing-carousel.spec.ts:476:45
+
+    Error Context: test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion-retry1/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion-retry1/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion-retry1/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Retry #2 ───────────────────────────────────────────────────────────────────────────────────────
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1
+    Received:   1
+
+      506 |     // The title and description cross-fade above the stage as the journeys change.
+      507 |     const captions = new Set(samples.map((entry) => entry.caption));
+    > 508 |     expect(captions.size).toBeGreaterThan(1);
+          |                           ^
+      509 |     for (const caption of captions) expect(TITLES).toContain(caption);
+      510 |     expect(samples.some((entry) => entry.captionOpacity > 0.05 && entry.captionOpacity < 0.99)).toBe(true);
+      511 |   });
+        at /home/ubuntu/Tropos/MeetScript/tests/e2e/landing-carousel.spec.ts:508:27
+
+    Error Context: test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion-retry2/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion-retry2/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/landing-carousel-the-carou-c79c1-frame-in-small-scroll-steps-motion-retry2/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  Slow test file: [motion] › tests/e2e/landing-typewriter.spec.ts (11.8m)
+  Slow test file: [motion] › tests/e2e/landing-scene-ride.spec.ts (6.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 failed
+    [motion] › tests/e2e/landing-carousel.spec.ts:461:3 › the carousel › pins the stage and seeks the Player frame by frame in small scroll steps
+  377 passed (55.3m)

@@ -212,22 +212,22 @@ async function sample(page: Page): Promise<Sample> {
 
 /** Scroll in small steps and read the stage after each, inside one call so the snap cannot settle. */
 async function glideAndSample(page: Page, count = 14): Promise<Sample[]> {
-  return page.evaluate(async (readCount) => {
+  return page.evaluate(async (minimumSamples) => {
     const read = (window as unknown as { __journeyCarousel: () => Snapshot }).__journeyCarousel;
     const style = (element: Element): CSSStyleDeclaration => getComputedStyle(element);
     const number = (value: string): number => Number.parseFloat(value) || 0;
     const matrix = (element: Element): DOMMatrixReadOnly => new DOMMatrixReadOnly(style(element).transform);
     const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
     const out: Sample[] = [];
-    for (let index = 0; index < readCount; index++) {
-      // Three small wheel steps, then read: the scroll never ends, so ScrollTrigger does not snap.
-      for (let step = 0; step < 3; step++) {
-        window.scrollBy(0, 12);
-        await wait(24);
-      }
-      await wait(70);
+    const startY = window.scrollY;
+    const travel = window.innerHeight * 0.95 * 3;
+    const maxY = startY + travel * 0.9;
+    let lastFrame = -1;
+    let lastY = startY;
+
+    const readSample = (): Sample => {
       const stage = document.querySelector(".jc-stage") as HTMLElement;
-      out.push({
+      return {
         snapshot: read(),
         y: Math.round(window.scrollY),
         stageTop: Math.round(stage.getBoundingClientRect().top),
@@ -246,7 +246,40 @@ async function glideAndSample(page: Page, count = 14): Promise<Sample[]> {
           opacity: number(style(photo).opacity),
           rotate: (Math.atan2(matrix(photo).b, matrix(photo).a) * 180) / Math.PI,
         })),
-      });
+      };
+    };
+
+    // A slow software renderer can starve the scrub's requestAnimationFrame loop while the test
+    // polls. Keep a slow forward trickle of scroll events alive so the snap timer never fires
+    // between samples, and read only once the island's drawn frame has actually advanced.
+    const keepAlive = window.setInterval(() => {
+      if (window.scrollY < maxY) window.scrollBy(0, 1);
+    }, 40);
+    try {
+      const deadline = performance.now() + 90000;
+      while (performance.now() < deadline) {
+        if (out.length >= minimumSamples && lastFrame >= 75) break;
+        if (out.length >= 32 || window.scrollY >= maxY) break;
+        // Three small wheel steps, then read: the scroll never ends, so ScrollTrigger does not snap.
+        for (let step = 0; step < 3; step++) {
+          window.scrollBy(0, 20);
+          await wait(24);
+        }
+        await wait(60);
+        const until = performance.now() + 8000;
+        while (performance.now() < until) {
+          const state = read();
+          if (state.frame > lastFrame + 0.5 && window.scrollY > lastY) break;
+          await wait(16);
+        }
+        const sample = readSample();
+        if (sample.snapshot.frame <= lastFrame || sample.y <= lastY) continue;
+        out.push(sample);
+        lastFrame = sample.snapshot.frame;
+        lastY = sample.y;
+      }
+    } finally {
+      window.clearInterval(keepAlive);
     }
     return out;
   }, count);
