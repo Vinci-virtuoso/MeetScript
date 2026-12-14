@@ -19,7 +19,7 @@ async function fixture() {
       return db.batch(statements);
     } } as D1Database;
   }
-  const deliver = async (sequence: number, year = 2099, beforeBatch?: () => Promise<unknown>) => (await ingestInvitation(beforeWrite(beforeBatch), { ownerId, agentId: agent.id, raw: [
+  const deliver = async (sequence: number, year = 2099, beforeBatch?: () => Promise<unknown>) => (await ingestInvitation(beforeWrite(beforeBatch), { ownerId, agentId: agent.id, provenance: { kind: 'trusted', organizerEmail: 'host@example.org' }, raw: [
     'From: host@example.org', 'Subject: Calendar', 'Content-Type: text/calendar', '', 'BEGIN:VCALENDAR', 'METHOD:REQUEST', 'BEGIN:VEVENT', 'UID:review', `SEQUENCE:${sequence}`, `SUMMARY:Version ${sequence}`, `DTSTART:${year}1212T140000Z`, `DTEND:${year}1212T150000Z`, 'ORGANIZER:mailto:host@example.org', 'LOCATION:https://meet.google.com/abc-defg-hij', 'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n') })).invitation;
   return { deliver, occurrences: () => listMeetingOccurrences(db, ownerId), approval: (id: string) => findInvitationApproval(db, ownerId, id), remove: () => tombstoneWorkspace(db, ownerId, ws.id, Date.now()),

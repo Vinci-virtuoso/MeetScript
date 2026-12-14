@@ -210,7 +210,7 @@ describe("invitation parsing", () => {
     expect(parsed.title).toBe("Design crit: onboarding flow v3");
     expect(parsed.organizerEmail).toBe(ORGANIZER);
     expect(parsed.organizerDomain).toBe("fennellabs.io");
-    expect(parsed.senderVerified).toBe(true);
+    expect(parsed.claimedAddressesMatch).toBe(true);
     expect(parsed.meetUrl).toBe("https://meet.google.com/rbq-tyse-mvn");
     expect(parsed.meetLinks).toEqual(["https://meet.google.com/rbq-tyse-mvn"]);
     expect(parsed.startsAtUtc).toBe(START);
@@ -258,7 +258,7 @@ describe("invitation parsing", () => {
       raw: mail({ from: "priya.raman@fennellabs-lookalike.example", fromName: "Priya Raman" }),
     });
     expect(parsed.state).toBe("needs_approval");
-    expect(parsed.senderVerified).toBe(false);
+    expect(parsed.claimedAddressesMatch).toBe(false);
     expect(parsed.issue).toMatch(/sender is not the organizer/i);
   });
 
@@ -266,7 +266,7 @@ describe("invitation parsing", () => {
     const parsed = parseInvitation({ raw: mail({ organizer: null, from: "maya.okafor@fennellabs.io" }) });
     expect(parsed.state).toBe("needs_approval");
     expect(parsed.organizerEmail).toBeNull();
-    expect(parsed.senderVerified).toBe(false);
+    expect(parsed.claimedAddressesMatch).toBe(false);
     expect(parsed.issue).toMatch(/no organizer/i);
   });
 
