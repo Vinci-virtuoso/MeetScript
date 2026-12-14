@@ -141,3 +141,4 @@
 - 044: Inbox recipientListRevision is the server-issued review version, starting at 1. Calendar changes must advance it even when the recipients stay the same.
 - 044: Inbound invalidation must select the approval and its pending occurrences inside the update batch. A decision can commit after the series read.
 - 045: Email Routing supplies unknown organizer provenance. Accepting a change proposal returns the canonical invitation and no occurrence; scheduling a reschedule needs a separate approval at its new recipientListRevision.
+- 046: A missing routing rule during a retired-address sweep does not settle an unacknowledged create. Keep its address-scoped intent on capped backoff so a late rule is still found.
