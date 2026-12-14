@@ -10,6 +10,9 @@ export default defineConfig({
   testDir: "tests/e2e",
   testMatch: "**/*.spec.{js,ts}",
   fullyParallel: true,
+  // The 2-core release runner defaults to one worker. Two workers finish the mocked browser
+  // project well inside the 60 minute verify cap; the motion project overrides this to one.
+  workers: 2,
   retries: 0,
   reporter: [["list"]],
   use: {
@@ -21,12 +24,12 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: MOTION_SPECS },
+    { name: "chromium", use: { ...devices["Desktop Chrome"] }, testIgnore: MOTION_SPECS, workers: 2 },
     // The landing motion specs time real frames on software WebGL (no GPU) and under CPU and
     // network throttling. On a 2-core machine running the whole suite, a frame deadline can be
     // missed under load and pass on its own; these files alone get two retries. A test that
     // fails three times still fails the run, and Playwright reports any retry as flaky.
-    { name: "motion", use: { ...devices["Desktop Chrome"] }, testMatch: MOTION_SPECS, retries: 2 },
+    { name: "motion", use: { ...devices["Desktop Chrome"] }, testMatch: MOTION_SPECS, retries: 2, workers: 1 },
   ],
   webServer: {
     command: "npm run preview",
