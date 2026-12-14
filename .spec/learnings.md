@@ -138,3 +138,5 @@
 - 042: The capture-off preview field lives outside the join form and unmounts on close. Keep its value separate from the meeting request.
 - 2026-12-12 043 blocked: verify failed: npm run verify
 - 043: The deploy config test expects `src/worker.ts` as main for inbound mail and cron. Astro still generates the assets config; leave it unset in `wrangler.jsonc`.
+- 044: Inbox recipientListRevision is the server-issued review version, starting at 1. Calendar changes must advance it even when the recipients stay the same.
+- 044: Inbound invalidation must select the approval and its pending occurrences inside the update batch. A decision can commit after the series read.
