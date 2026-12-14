@@ -1,7 +1,7 @@
 ---
 id: 045
 title: Require trustworthy sender provenance or owner review for changes to approved invites
-status: ready
+status: doing
 deps: [044, 038]
 verify: "npx vitest run --project worker tests/worker/inbox-organizer-provenance.test.ts tests/worker/inbox-updates.test.ts tests/worker/inbound-email.test.ts"
 budget: 8
