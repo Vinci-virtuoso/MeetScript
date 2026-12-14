@@ -140,3 +140,4 @@
 - 043: The deploy config test expects `src/worker.ts` as main for inbound mail and cron. Astro still generates the assets config; leave it unset in `wrangler.jsonc`.
 - 044: Inbox recipientListRevision is the server-issued review version, starting at 1. Calendar changes must advance it even when the recipients stay the same.
 - 044: Inbound invalidation must select the approval and its pending occurrences inside the update batch. A decision can commit after the series read.
+- 045: Email Routing supplies unknown organizer provenance. Accepting a change proposal returns the canonical invitation and no occurrence; scheduling a reschedule needs a separate approval at its new recipientListRevision.
