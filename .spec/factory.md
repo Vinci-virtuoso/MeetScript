@@ -1,7 +1,7 @@
 ---
 type: factory-state
-stage: gated
-updated: 2026-12-14T13:33:54+00:00
+stage: building
+updated: 2026-12-14T13:34:15+00:00
 mode: web-handoff
 kind: web
 audit_resume: run-5
@@ -32,3 +32,4 @@ reopen_head: 47bb288d8baa246db82819019d8a74d3e1932d25
 - 2026-12-12T09:06:58+00:00 built
 - 2026-12-14T11:39:45+00:00 audited
 - 2026-12-14T13:33:54+00:00 gated
+- 2026-12-14T13:34:15+00:00 building

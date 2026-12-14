@@ -2,7 +2,7 @@
 id: 044
 title: Bind invitation approval to the reviewed version and a live workspace
 type: remediation
-status: ready
+status: doing
 deps: [041, 043]
 verify: "npx vitest run --project worker tests/worker/inbox-approval-fences.test.ts tests/worker/inbox-updates.test.ts tests/worker/inbox.test.ts tests/worker/scheduled.test.ts"
 budget: 8
