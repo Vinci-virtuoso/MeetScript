@@ -1,7 +1,7 @@
 ---
 id: 047
 title: Enforce invitation retention without deleting active schedules
-status: doing
+status: done
 deps: [044, 045]
 verify: "npx vitest run --project worker tests/worker/inbox-retention.test.ts tests/worker/nfr.test.ts tests/worker/inbox.test.ts tests/worker/scheduled.test.ts"
 budget: 8
