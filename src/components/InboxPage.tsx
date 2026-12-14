@@ -14,6 +14,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { AgentResponseSchema, type AgentDto } from "@/schemas/agent";
 import {
   InboxDecisionResponseSchema,
+  InboxInvitationSchema,
   InboxResponseSchema,
   inboxApproveUrl,
   inboxRejectUrl,
@@ -318,7 +319,7 @@ function Detail({
 }: {
   row: InboxInvitationDto;
   agent: AgentDto | null;
-  onDecided: (next: InboxInvitationDto) => void;
+  onDecided: (next: InboxInvitationDto, conflict?: boolean) => void;
 }) {
   const badge = stateBadge(row.state);
   const needsDecision = row.state === "needs_approval" || row.state === "received";
@@ -332,7 +333,7 @@ function Detail({
   const [pending, setPending] = React.useState<null | "approve" | "reject" | "future">(null);
   const [failure, setFailure] = React.useState<string | null>(null);
   const [toast, setToast] = React.useState<string | null>(null);
-  const [recapRevision, setRecapRevision] = React.useState(String(row.recipientListRevision || 1));
+  const recapRevision = String(row.recipientListRevision);
   const workspaceLabelId = React.useId();
   const recapLabelId = React.useId();
 
@@ -343,8 +344,7 @@ function Detail({
   React.useEffect(() => {
     setFuture(false);
     setFailure(null);
-    setRecapRevision(String(row.recipientListRevision || 1));
-  }, [row.id, row.recipientListRevision]);
+  }, [row.id]);
 
   const workspaceItems =
     agent?.defaultWorkspaceId && agent.defaultWorkspaceName
@@ -361,11 +361,15 @@ function Detail({
     try {
       const response = await apiFetch(inboxApproveUrl(row.id), {
         method: "POST",
-        body: JSON.stringify({ workspaceId, recipientListRevision: Number(recapRevision) || 1 }),
+        body: JSON.stringify({ workspaceId, recipientListRevision: row.recipientListRevision }),
       });
       const parsed = InboxDecisionResponseSchema.parse(await response.json());
       onDecided(parsed.invitation);
     } catch (error) {
+      if (error instanceof ApiClientError && error.status === 409) {
+        const current = InboxInvitationSchema.safeParse(error.fields.current);
+        if (current.success) onDecided(current.data, true);
+      }
       setFailure(error instanceof ApiClientError ? error.message : "The invitation could not be approved.");
     } finally {
       setPending(null);
@@ -473,8 +477,8 @@ function Detail({
               <FieldLabel id={recapLabelId}>Send the recap to</FieldLabel>
               <Select
                 value={recapRevision}
-                items={[{ value: String(row.recipientListRevision || 1), label: listLabel }]}
-                onValueChange={setRecapRevision}
+                items={[{ value: recapRevision, label: listLabel }]}
+                onValueChange={() => { /* The invitation supplies the only reviewed list. */ }}
                 labelId={recapLabelId}
               />
             </div>
@@ -654,13 +658,17 @@ function InboxPage() {
               ? "invalid"
               : "default";
 
-  function onDecided(next: InboxInvitationDto): void {
+  function onDecided(next: InboxInvitationDto, conflict = false): void {
     setView((current) =>
       current.kind === "ready"
         ? { ...current, rows: current.rows.map((row) => (row.id === next.id ? next : row)) }
         : current,
     );
     setSelectedId(next.id);
+    if (conflict) {
+      if (filter === "needs_approval" && next.state !== "needs_approval") setFilter("all");
+      return;
+    }
     if (next.state === "accepted" && next.startsAtUtc !== null) {
       setToast(`Scheduled for ${dayWord(next.startsAtUtc)} at ${clockTime(next.startsAtUtc)}.`);
     } else if (next.state === "rejected") {

@@ -21,3 +21,8 @@ Source-review items **10 and 11**, audit run 5: `inbox-approval-not-version-fenc
 - Normal approval still works and retrying the same successful decision is idempotent. A legitimate subsequent change invalidates that approval; only a fresh explicit owner decision can restore scheduling authority.
 - A deleted workspace cannot receive an approval or occurrence. Preserve the scheduler's separate deleted-workspace guard. Do not re-enable capture.
 - Regression evidence: fixture-based repository/service tests for revision and workspace-state transitions plus the existing inbox and scheduler tests. No live endpoints, attack replay, or remote data.
+
+## Evidence
+- `evidence/044/first-failure.txt`: original approval returned 200 instead of 409.
+- `evidence/044/verify.txt`: local inbox and scheduler regression results.
+- `evidence/044/conflict-390.png` and `evidence/044/conflict-1280.png`: refreshed invitation awaiting a fresh owner decision.

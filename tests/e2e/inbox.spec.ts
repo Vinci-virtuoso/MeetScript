@@ -395,6 +395,24 @@ for (const viewport of VIEWPORTS) {
       await expect(list.getByRole("button", { name: /Priya Raman/ }).first()).toBeVisible();
     });
 
+    test("S-19 approval conflict keeps the current invitation open for fresh review", async ({ page }) => {
+      await signedIn(page);
+      const mock = await mockInbox(page);
+      const current = { ...mock.rows[0], title: "Updated design review", recipientListRevision: 3 };
+      await page.route("**/api/inbox/inv-1/approve", route => route.fulfill({ status: 409, contentType: "application/json",
+        body: JSON.stringify({ error: "conflict", message: "This invitation cannot be approved as reviewed. Check the current details and workspace.", current }),
+      }), { times: 1 });
+      await gotoInbox(page);
+      const detail = page.getByRole("region", { name: "Invitation detail" });
+      await detail.getByRole("button", { name: "Approve and schedule" }).click();
+      await expect(detail.getByText(current.title)).toBeVisible();
+      await expect(detail.getByText("The invitation was not changed.")).toBeVisible();
+      expect(mock.calls).toHaveLength(0);
+      await page.screenshot({ path: `evidence/044/conflict-${viewport.width}.png`, fullPage: true });
+      await detail.getByRole("button", { name: "Approve and schedule" }).click();
+      expect(mock.calls.at(-1)?.body).toEqual({ workspaceId: "ws-1", recipientListRevision: 3 });
+    });
+
     test("S-19 default: the selected invitation drives the detail pane", async ({ page }) => {
       await signedIn(page);
       await mockInbox(page);

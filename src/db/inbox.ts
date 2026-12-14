@@ -2,8 +2,6 @@
 // by owner_id, so an invitation never leaves its owner's scope here, and the (agent, fingerprint)
 // unique index is the one dedupe point for a duplicate delivery. The parser lives in
 // src/lib/invitation-parse.ts; this module only stores its result and the owner's decision.
-import { pendingEventOccurrences, scheduledCancellation } from "./occurrences.js";
-import { reservationRelease } from "./usage-reservations.js";
 import { newId, nowMs } from "./ids.js";
 import { findOrganizerPolicyByEmail } from "./organizer-policies.js";
 import { parseInvitation, type ParsedInvitation } from "../lib/invitation-parse.js";
@@ -186,7 +184,7 @@ export function toInboxInvitation(row: InboxInvitationRow): InboxInvitation {
     recipients: detail.recipients ?? [],
     attachments: detail.attachments ?? [],
     recipientListId: row.approval_recipient_list_id ?? row.recipient_list_id,
-    recipientListRevision: row.approval_recipient_list_revision ?? row.recipient_list_revision,
+    recipientListRevision: row.approval_recipient_list_revision ?? Math.max(1, row.recipient_list_revision),
     issue: row.issue,
     eventId: row.approval_event_id ?? row.event_id,
     eventRevision: row.approval_event_revision,
@@ -226,6 +224,7 @@ async function findDelivery(db: D1Database, ownerId: string, agentId: string, fi
 
 async function detailJson(parsed: ParsedInvitation): Promise<string> {
   return JSON.stringify({
+    method: parsed.method,
     fromName: parsed.fromName,
     links: parsed.meetLinks,
     recipients: parsed.recipients,
@@ -278,15 +277,20 @@ export async function ingestInvitation(db: D1Database, input: IngestInput): Prom
       .bind(parsed.fingerprint, input.receivedAt ?? now, parsed.subject, parsed.state, parsed.title,
         parsed.startsAtUtc, parsed.endsAtUtc, parsed.timezone, parsed.meetUrl, sequence, parsed.recurrenceRule,
         issue, await detailJson(parsed), now, ownerId, agentId, series.id, sequence);
-    const statements = [update, db.prepare(`DELETE FROM invitation_approvals WHERE owner_id = ? AND invitation_id = ? AND changes() > 0`)
-      .bind(ownerId, series.id)];
-    if (series.approval_event_id && series.approval_event_revision !== null) {
-      for (const occurrence of await pendingEventOccurrences(db, ownerId, series.approval_event_id, series.approval_event_revision)) {
-        statements.push(scheduledCancellation(db, ownerId, occurrence.id, occurrence.revision, "organizer", now),
-          reservationRelease(db, ownerId, occurrence.dispatch_key ?? `${occurrence.id}:${occurrence.revision}`, occurrence.id, now, true));
-      }
-    }
-    await db.batch(statements);
+    // Resolve the revoked authority inside the batch: an approval may have committed
+    // since the series read. An older delivery cannot retire a later decision.
+    const changed = `SELECT id FROM inbound_messages WHERE owner_id = ? AND id = ? AND fingerprint = ? AND recipient_list_id IS NULL`;
+    const authority = `SELECT event_id, event_revision FROM invitation_approvals WHERE owner_id = ? AND invitation_id IN (${changed})`;
+    const pending = `owner_id = ? AND state IN ('scheduled','rescheduled','blocked','joining') AND (event_id,event_revision) IN (${authority})`;
+    const key = [ownerId, series.id, parsed.fingerprint];
+    await db.batch([update,
+      db.prepare(`UPDATE usage_reservations SET state = 'released', updated_at = ? WHERE owner_id = ? AND state = 'reserved'
+        AND dispatch_key IN (SELECT COALESCE(dispatch_key,id || ':' || revision) FROM meeting_occurrences WHERE ${pending})`)
+        .bind(now, ownerId, ownerId, ownerId, ...key),
+      db.prepare(`UPDATE meeting_occurrences SET state = 'cancelled', cancelled_by = 'organizer', cancelled_at = ?, dispatch_key = NULL,
+        blocked_reason = NULL, revision = revision + 1, updated_at = ? WHERE ${pending}`).bind(now, now, ownerId, ownerId, ...key),
+      db.prepare(`DELETE FROM invitation_approvals WHERE owner_id = ? AND invitation_id IN (${changed})`).bind(ownerId, ...key),
+    ]);
     const invitation = await findInboxInvitation(db, ownerId, series.id);
     if (!invitation) throw new Error("The updated invitation could not be read back.");
     return { invitation, created: false };
@@ -303,7 +307,7 @@ export async function ingestInvitation(db: D1Database, input: IngestInput): Prom
   const detail = await detailJson(parsed);
   try {
     const inserted = await db
-      .prepare("INSERT INTO inbound_messages (id, owner_id, agent_id, workspace_id, fingerprint, received_at, from_address, subject, parse_state, payload_key, payload_expires_at, organizer_email, organizer_domain, organizer_signed_by, title, starts_at_utc, ends_at_utc, timezone, meet_url, calendar_uid, sequence, recurrence_rule, recipient_list_id, recipient_list_revision, new_organizer, issue, parse_detail, event_id, created_at, updated_at) SELECT ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 0, ?, ?, ?, NULL, ?, ? WHERE NOT EXISTS (SELECT 1 FROM inbound_messages WHERE owner_id = ? AND agent_id = ? AND calendar_uid = ? AND organizer_email IS ? AND from_address = ?)")
+      .prepare("INSERT INTO inbound_messages (id, owner_id, agent_id, workspace_id, fingerprint, received_at, from_address, subject, parse_state, payload_key, payload_expires_at, organizer_email, organizer_domain, organizer_signed_by, title, starts_at_utc, ends_at_utc, timezone, meet_url, calendar_uid, sequence, recurrence_rule, recipient_list_id, recipient_list_revision, new_organizer, issue, parse_detail, event_id, created_at, updated_at) SELECT ?, ?, ?, NULL, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 1, ?, ?, ?, NULL, ?, ? WHERE NOT EXISTS (SELECT 1 FROM inbound_messages WHERE owner_id = ? AND agent_id = ? AND calendar_uid = ? AND organizer_email IS ? AND from_address = ?)")
       .bind(
         id,
         input.ownerId,
@@ -347,35 +351,9 @@ export async function ingestInvitation(db: D1Database, input: IngestInput): Prom
   return { invitation, created: true };
 }
 
-export interface InvitationBinding {
-  workspaceId: string;
-  eventId: string;
-  recipientListId: string;
-  recipientListRevision: number;
-}
-
-/** Mark the owner's decision and bind an approved invitation to its workspace and event. */
-export async function decideInvitation(
-  db: D1Database,
-  ownerId: string,
-  id: string,
-  state: string,
-  binding?: InvitationBinding,
-): Promise<InboxInvitation | null> {
-  const current = await findInboxInvitation(db, ownerId, id);
-  if (!current) return null;
-  const now = nowMs();
-  if (binding) {
-    await db
-      .prepare("UPDATE inbound_messages SET parse_state = ?, workspace_id = ?, event_id = ?, recipient_list_id = ?, recipient_list_revision = ?, issue = NULL, updated_at = ? WHERE id = ? AND owner_id = ?")
-      .bind(state, binding.workspaceId, binding.eventId, binding.recipientListId, binding.recipientListRevision, now, id, ownerId)
-      .run();
-  } else {
-    await db
-      .prepare("UPDATE inbound_messages SET parse_state = ?, updated_at = ? WHERE id = ? AND owner_id = ?")
-      .bind(state, now, id, ownerId)
-      .run();
-  }
+export async function rejectInvitation(db: D1Database, ownerId: string, id: string): Promise<InboxInvitation | null> {
+  await db.prepare(`UPDATE inbound_messages SET parse_state = 'rejected', updated_at = ?
+    WHERE id = ? AND owner_id = ? AND parse_state <> 'accepted'`).bind(nowMs(), id, ownerId).run();
   return findInboxInvitation(db, ownerId, id);
 }
 
